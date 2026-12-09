@@ -1,0 +1,129 @@
+# Arhitektura sajta
+
+## Kako sajt radi
+
+Montessori matematika je statički sajt bez servera i bez build koraka. Svaka stranica je obična HTML datoteka koja učitava CSS tokene, zajednički bazni stil i Web Components (sopstvene HTML elemente kao `<bead-bar>`).
+
+Početna stranica pravi listu lekcija iz `lessons.js`. Stranica lekcije sadrži samo zaglavlje i prazan `<main>`; skripta na dnu stranice napravi listu zadataka i preda je funkciji `initLesson()` iz `sequencer.js`. Sequencer prikazuje jedan zadatak po jedan, broji zadatke ("3 / 20"), prikazuje dugme "Sledeći →" kad komponenta javi da je zadatak rešen (događaj `solved`) i na kraju prikazuje ekran sa čestitkom. Naslov lekcije sequencer čita iz `lessons.js`, tako da je ime lekcije zapisano samo na jednom mestu.
+
+Sve komponente nasleđuju zajedničku baznu klasu (`base-elements.js`) koja rešava ono što je svima isto: Shadow DOM, prevod Latinica/Ćirilica, poruke povratne informacije i događaj `solved`. Svaka komponenta zato sadrži samo ono što je za nju posebno: šta prikazuje i kako proverava odgovor.
+
+Svi tekstovi za dete su u `i18n.js`. Sve boje i veličine su u `tokens.css`. Za razvoj je potreban lokalni server (`npm run serve`) jer ES moduli ne rade kad se HTML fajl otvori direktno iz fajl sistema.
+
+```mermaid
+flowchart LR
+  lessons[lessons.js] --> index[index.html]
+  lessons --> seq[sequencer.js]
+  page[lesson-XXX.html] -->|lista zadataka| seq
+  seq -->|pravi element| comp[komponente bead-*.js]
+  comp --> base[base-elements.js]
+  base --> i18n[i18n.js]
+  comp --> math[math.js]
+  comp --> styles[component-styles.js]
+  tokens[tokens.css] -.->|CSS promenljive prolaze kroz Shadow DOM| comp
+  tokens -.-> page
+```
+
+## Stablo foldera
+
+```
+site/                         Jedino ovo ide na hosting
+  index.html                  Početna stranica — generiše listu lekcija iz lessons.js
+  styleguide.html             Živi vodič kroz stil: tokeni i sve komponente
+  lessons/
+    lessons.js                Jedini izvor istine o lekcijama (id, naslov lat/ćir, fajl, akcentna tema)
+    lesson-001.html …         Jedna stranica po lekciji: samo lista zadataka + initLesson()
+  components/
+    base-elements.js          Bazne klase ScriptAwareElement i ActivityElement (zajednička logika)
+    bead-bar.js               Prikazuje niz perli (1–19) u Montessori bojama
+    bead-builder.js           Aktivnost: napravi broj dodavanjem perli (+ / −)
+    bead-count-input.js       Aktivnost: vidiš niz perli, upiši broj
+    bead-choice.js            Aktivnost: vidiš niz perli, izaberi broj od tri ponuđena
+    bead-match.js             Aktivnost: poveži nizove perli sa brojevima
+    bead-add-input.js         Aktivnost: a + b, upiši zbir
+    bead-add-build.js         Aktivnost: a + b, prevuci/tapni traku sa zbirom
+    bead-add-equation.js      Aktivnost: upiši a, b i zbir ispod traka
+  scripts/
+    sequencer.js              Tok lekcije: jedan zadatak po jedan, brojač, čestitka; makeTasks()
+    i18n.js                   Svi tekstovi (lat + ćir), t(), setScript(), initScript()
+    math.js                   Čiste matematičke funkcije (add, clamp, shuffle)
+    component-styles.js       Zajednički CSS za komponente (dugmad, input, poruke, boje perli)
+  styles/
+    tokens.css                Svi CSS tokeni: boje, razmaci, radijusi, animacija, akcentne teme lekcija
+    base.css                  Reset, @font-face (Nunito), zaglavlje, početna strana, .task-card
+    lesson.css                Raspored stranice lekcije (zadatak, "Sledeći" / "Ponovi sve", čestitka)
+  assets/fonts/               Self-hosted Nunito woff2 fajlovi
+
+input/                        Fotografije radnih listova — privatno, nije na hostingu
+docs/                         Dokumentacija za vlasnika projekta
+tests/                        Playwright testovi (jedan fajl po lekciji + shared.spec.js)
+```
+
+## Kako dodati novu lekciju
+
+1. Dodaj folder `input/lesson-XXX/` sa fotografijama i `instructions.md`.
+2. Dodaj novi red u `site/lessons/lessons.js` (`id`, `title: { lat, cyr }`, `file`, `accent`).
+3. Ako želiš novu boju lekcije, dodaj temu u `tokens.css` (npr. `[data-accent="sky"] { --accent: …; }`).
+4. Kopiraj `site/lessons/lesson-003.html` u `lesson-XXX.html` i promeni:
+   - `<body data-accent="…">` — isto ime teme kao u `lessons.js`,
+   - `<script type="module" src="../components/…">` — komponente koje lekcija koristi,
+   - listu `tasks` na dnu.
+5. Zadatke praviš sa `makeTasks(ime-komponente, ključ-uputstva, lista-atributa)`:
+
+   ```js
+   const tasks = [
+     ...makeTasks('bead-add-input', 'instrAdd', shuffle([{ a: 4, b: 1 }, { a: 3, b: 7 }])),
+   ];
+   initLesson({ tasks });
+   ```
+
+6. Dodaj test `tests/lesson-XXX.spec.js`.
+7. Dokumentuj lekciju u `docs/lessons.md` i `docs/changelog.md`.
+
+## Kako dodati novu komponentu
+
+1. Proveri `docs/components.md` — možda je dovoljno proširiti postojeću.
+2. Napravi `site/components/nova-komponenta.js` i nasledi `ActivityElement` (aktivnost) ili `ScriptAwareElement` (samo prikaz):
+
+   ```js
+   class MojaAktivnost extends ActivityElement {
+     _init()   { this._n = this._intAttr('n', 1, 10, 1); }   // čitanje atributa
+     _check(v) {
+       if (v === this._n) { this._setFeedback('success', 'correctMsg', v); this._markSolved(); }
+       else { this._setFeedback('retry', 'retryMsg'); this._render(); }
+     }
+     _render() { this.shadowRoot.innerHTML = `…${this._feedbackHTML()}…`; }
+   }
+   customElements.define('moja-aktivnost', MojaAktivnost);
+   ```
+
+3. Za izgled koristi gotove delove iz `component-styles.js` (`stageCSS`, `buttonCSS`, `numberInputCSS`, `feedbackCSS`, `beadColorsCSS`) — dodaj samo ono što je posebno.
+4. Nove tekstove dodaj u `i18n.js` u **oba** pisma.
+5. Dodaj JSDoc komentar sa `@attr` za svaki atribut.
+6. Dodaj komponentu u `docs/components.md` i `site/styleguide.html`.
+
+## Kako promeniti boje i fontove
+
+- Sve boje i veličine su u `site/styles/tokens.css`. Izmeni samo taj fajl.
+- Boje perli (`--bead-color-N`) su Montessori standard — ne menjaj ih bez potvrde nastavnika.
+- Boje UI elemenata (`--color-primary`, `--color-success`…) slobodnije menjati.
+- Boja pojedinačne lekcije: teme `[data-accent="purple|teal|orange"]` na dnu `tokens.css`.
+- Font (`Nunito`) je self-hosted u `site/assets/fonts/`. Da promeniš font: dodaj woff2 u taj folder i ažuriraj `@font-face` u `base.css`.
+
+## Ključne odluke
+
+| Odluka | Razlog |
+|--------|--------|
+| Vanilla JS + Web Components | Nema build koraka, nema zavisnosti, lako čitljivo |
+| Shadow DOM po komponenti | Stilovi su izolovani, nema sukoba klasa |
+| Bazne klase u `base-elements.js` | Pravila (jedan `solved` događaj, zaključavanje, prevod poruka) napisana su jednom, ne u svakoj komponenti posebno |
+| Poruka se čuva kao i18n ključ, ne kao gotov tekst | Kad dete promeni pismo, i već prikazana poruka se prevede |
+| Zajednički CSS u `component-styles.js` | Shadow DOM ne vidi stilove stranice; ovako se dugme menja na jednom mestu |
+| `lessons.js` kao jedini izvor | Početna strana, naslov lekcije i naslov taba uvek sinhronizovani |
+| Jedna klasa `.task-card` za sve zadatke | Isti izgled u svim lekcijama; nova komponenta ne traži izmenu CSS-a |
+| Akcentne teme u `tokens.css` | Nema sirovih boja u HTML fajlovima lekcija |
+| Self-hosted Nunito | Bez CDN zavisnosti, radi offline |
+
+## Izgled zadatka
+
+Sequencer svakom zadatku doda klasu `.task-card` (bela kartica sa senkom, definisana u `base.css`). Zato sve komponente izgledaju isto, i nova komponenta automatski dobija karticu bez izmene CSS-a. Style guide koristi istu klasu.

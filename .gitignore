@@ -1,0 +1,15 @@
+# Fotografije udžbenika su privatni izvorni materijal
+input/
+
+# Node / alati
+node_modules/
+test-results/
+playwright-report/
+coverage/
+
+# Lična Claude podešavanja
+.claude/settings.local.json
+
+# OS
+.DS_Store
+Thumbs.db

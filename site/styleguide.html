@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Style Guide – Montessori matematika</title>
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/base.css">
+  <script type="module" src="components/bead-bar.js"></script>
+  <script type="module" src="components/bead-builder.js"></script>
+  <script type="module" src="components/bead-count-input.js"></script>
+  <script type="module" src="components/bead-choice.js"></script>
+  <script type="module" src="components/bead-match.js"></script>
+  <script type="module" src="components/bead-add-input.js"></script>
+  <script type="module" src="components/bead-add-build.js"></script>
+  <script type="module" src="components/bead-add-equation.js"></script>
+  <style>
+    .sg-section { margin-block: var(--space-8); }
+    .sg-section h2 {
+      font-size: var(--font-size-title);
+      font-weight: 800;
+      color: var(--color-primary);
+      margin-bottom: var(--space-5);
+      padding-bottom: var(--space-3);
+      border-bottom: 2px solid var(--color-border);
+    }
+    .sg-note { color: var(--color-text-muted); margin-bottom: var(--space-5); }
+    .sg-row {
+      display: flex;
+      gap: var(--space-4);
+      flex-wrap: wrap;
+      align-items: flex-start;
+    }
+    .sg-column { display: flex; flex-direction: column; gap: var(--space-3); }
+
+    .color-chip { display: flex; flex-direction: column; gap: var(--space-2); min-width: 120px; }
+    .color-chip__swatch {
+      width: 100%;
+      height: 60px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--color-border);
+    }
+    .color-chip__name { font-size: 0.8rem; font-weight: 700; color: var(--color-text-muted); }
+    .color-chip__token { font-size: 0.75rem; color: var(--color-text-muted); word-break: break-all; }
+
+    .type-row {
+      margin-bottom: var(--space-4);
+      padding: var(--space-4);
+      background: var(--color-surface);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--color-border);
+    }
+    .type-row__label { font-size: 0.75rem; font-weight: 700; color: var(--color-text-muted); margin-bottom: var(--space-2); }
+    .type--h1    { font-size: var(--font-size-page-h1); font-weight: 800; line-height: 1.1; }
+    .type--title { font-size: var(--font-size-title);   font-weight: 800; line-height: 1.1; }
+    .type--instr { font-size: var(--font-size-instr);   font-weight: 700; }
+    .type--body  { font-size: var(--font-size-body); }
+    .type--num   { font-size: var(--font-size-num); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+
+    /* Component demos: same card as in lessons, same max width as .task-wrap */
+    .sg-demo { max-width: 560px; }
+    .sg-demo code { display: block; margin-bottom: var(--space-3); color: var(--color-text-muted); }
+  </style>
+</head>
+<body>
+  <header class="page-header">
+    <h1>Style Guide</h1>
+  </header>
+
+  <main>
+    <div class="container">
+
+      <section class="sg-section">
+        <h2>Boje Montessori perli (1–10)</h2>
+        <p class="sg-note">Ove boje su ISKLJUČIVO za matematičke vizuale (perle). Nikad ih ne koristiti za UI elemente.</p>
+        <div class="sg-row" id="bead-chips"></div>
+      </section>
+
+      <section class="sg-section">
+        <h2>UI paleta</h2>
+        <div class="sg-row" id="ui-chips"></div>
+      </section>
+
+      <section class="sg-section">
+        <h2>Akcentne boje lekcija</h2>
+        <p class="sg-note">Lekcija bira temu sa <code>&lt;body data-accent="…"&gt;</code>; teme su u <code>tokens.css</code>.</p>
+        <div class="sg-row" id="accent-chips"></div>
+      </section>
+
+      <section class="sg-section">
+        <h2>Tipografija</h2>
+        <div class="type-row"><div class="type-row__label">--font-size-page-h1 · weight 800</div><div class="type--h1">Brojevi do 10</div></div>
+        <div class="type-row"><div class="type-row__label">--font-size-title · weight 800</div><div class="type--title">Postavi perle</div></div>
+        <div class="type-row"><div class="type-row__label">--font-size-instr · weight 700</div><div class="type--instr">Postavi onoliko perli koliko odgovara prikazanom broju.</div></div>
+        <div class="type-row"><div class="type-row__label">--font-size-body</div><div class="type--body">Montessori matematika za prvi razred.</div></div>
+        <div class="type-row"><div class="type-row__label">--font-size-num · weight 800 · tabular-nums</div><div class="type--num">7</div></div>
+      </section>
+
+      <section class="sg-section">
+        <h2>Komponenta: &lt;bead-bar&gt;</h2>
+        <div class="sg-column" id="bead-bars"></div>
+      </section>
+
+      <section class="sg-section sg-demo">
+        <h2>Komponenta: &lt;bead-builder&gt;</h2>
+        <code>target="3"</code>
+        <bead-builder class="task-card" target="3"></bead-builder>
+      </section>
+
+      <section class="sg-section sg-demo">
+        <h2>Komponenta: &lt;bead-count-input&gt;</h2>
+        <code>count="5"</code>
+        <bead-count-input class="task-card" count="5"></bead-count-input>
+      </section>
+
+      <section class="sg-section sg-demo">
+        <h2>Komponenta: &lt;bead-choice&gt;</h2>
+        <code>count="15" options="5,15,16"</code>
+        <bead-choice class="task-card" count="15" options="5,15,16"></bead-choice>
+      </section>
+
+      <section class="sg-section sg-demo">
+        <h2>Komponenta: &lt;bead-match&gt;</h2>
+        <code>pairs="[1,10,15]"</code>
+        <bead-match class="task-card" pairs="[1,10,15]"></bead-match>
+      </section>
+
+      <section class="sg-section sg-demo">
+        <h2>Komponenta: &lt;bead-add-input&gt;</h2>
+        <code>a="3" b="5"</code>
+        <bead-add-input class="task-card" a="3" b="5"></bead-add-input>
+      </section>
+
+      <section class="sg-section sg-demo">
+        <h2>Komponenta: &lt;bead-add-build&gt;</h2>
+        <code>a="4" b="2"</code>
+        <bead-add-build class="task-card" a="4" b="2"></bead-add-build>
+      </section>
+
+      <section class="sg-section sg-demo">
+        <h2>Komponenta: &lt;bead-add-equation&gt;</h2>
+        <code>a="4" b="3"</code>
+        <bead-add-equation class="task-card" a="4" b="3"></bead-add-equation>
+      </section>
+
+    </div>
+  </main>
+
+  <script type="module">
+    const beadColors = ['Crvena', 'Zelena', 'Roze', 'Žuta', 'Svetloplava',
+                        'Ljubičasta', 'Bela/Krem', 'Braon', 'Tamno plava', 'Zlatna']
+      .map((name, i) => [`${i + 1} – ${name}`, `--bead-color-${i + 1}`]);
+
+    const uiColors = [
+      ['Pozadina', '--color-bg'], ['Površina', '--color-surface'],
+      ['Tekst', '--color-text'], ['Tekst blago', '--color-text-muted'],
+      ['Primary', '--color-primary'], ['Primary meko', '--color-primary-soft'],
+      ['Primary tamno', '--color-primary-dk'], ['Tekst na primary', '--color-on-primary'],
+      ['Sunce', '--color-sun'], ['Koral', '--color-coral'], ['Mint', '--color-mint'], ['Nebo', '--color-sky'],
+      ['Uspeh', '--color-success'], ['Uspeh meko', '--color-success-soft'],
+      ['Pokušaj ponovo', '--color-retry'], ['Pokušaj ponovo meko', '--color-retry-soft'],
+      ['Okvir', '--color-border'],
+    ];
+
+    /** Renders one color swatch; the color is applied through the CSS variable. */
+    function renderChips(containerId, list, wrap = (chip) => chip) {
+      const container = document.getElementById(containerId);
+      for (const [name, token] of list) {
+        const chip   = document.createElement('div');
+        chip.className = 'color-chip';
+        const swatch = document.createElement('div');
+        swatch.className = 'color-chip__swatch';
+        swatch.style.background = `var(${token})`;
+        const label  = document.createElement('span');
+        label.className = 'color-chip__name';
+        label.textContent = name;
+        const code   = document.createElement('span');
+        code.className = 'color-chip__token';
+        code.textContent = token;
+        chip.append(swatch, label, code);
+        container.append(wrap(chip, name));
+      }
+    }
+
+    renderChips('bead-chips', beadColors);
+    renderChips('ui-chips', uiColors);
+    // Accent chips: data-accent on the chip activates that theme's --accent variable.
+    renderChips('accent-chips', ['purple', 'teal', 'orange'].map((n) => [n, '--accent']),
+      (chip, name) => { chip.dataset.accent = name; return chip; });
+
+    const bars = document.getElementById('bead-bars');
+    for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 19]) {
+      const row = document.createElement('div');
+      row.textContent = `count="${n}" `;
+      const bar = document.createElement('bead-bar');
+      bar.setAttribute('count', n);
+      row.append(bar);
+      bars.append(row);
+    }
+  </script>
+</body>
+</html>
