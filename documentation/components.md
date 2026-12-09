@@ -1,6 +1,6 @@
 # Katalog komponenti
 
-Sve Web Components su u `site/components/`. Svaka koristi Shadow DOM za izolaciju stilova i čita boje iz `tokens.css` preko CSS custom properties. Zajednički CSS (dugmad, polje za broj, poruke, boje perli) je u `site/scripts/component-styles.js`.
+Sve Web Components su u `docs/components/`. Svaka koristi Shadow DOM za izolaciju stilova i čita boje iz `tokens.css` preko CSS custom properties. Zajednički CSS (dugmad, polje za broj, poruke, boje perli) je u `docs/scripts/component-styles.js`.
 
 ## Zajedničko za sve komponente: `base-elements.js`
 
@@ -19,7 +19,7 @@ Svaka aktivnost:
 
 ## `<bead-bar>`
 
-**Fajl:** `site/components/bead-bar.js`
+**Fajl:** `docs/components/bead-bar.js`
 **Lekcije:** lesson-001, lesson-002, lesson-003 (unutar drugih komponenti)
 
 Prikazuje Montessori niz perli. Za 1–10: N kružića u standardnoj boji. Za 11–19: gornji red od 10 zlatnih kružića + donji red od (N−10) kružića u boji za taj broj jedinica.
@@ -52,7 +52,7 @@ CSS promenljive koje roditelj može da postavi: `--bead-size` (prečnik perle), 
 
 ## `<bead-builder>`
 
-**Fajl:** `site/components/bead-builder.js`
+**Fajl:** `docs/components/bead-builder.js`
 **Lekcije:** lesson-001
 
 **Aktivnost:** Dete vidi ciljni broj i klika + da dodaje perle jednu po jednu dok niz ne odgovara broju. Online adaptacija fizičke aktivnosti lepljenja perli iz radnog lista.
@@ -91,7 +91,7 @@ CSS promenljive koje roditelj može da postavi: `--bead-size` (prečnik perle), 
 
 ## `<bead-count-input>`
 
-**Fajl:** `site/components/bead-count-input.js`
+**Fajl:** `docs/components/bead-count-input.js`
 **Lekcije:** lesson-001, lesson-002
 
 **Aktivnost:** Dete vidi niz perli i upisuje odgovarajući broj u polje za unos.
@@ -128,7 +128,7 @@ CSS promenljive koje roditelj može da postavi: `--bead-size` (prečnik perle), 
 
 ## `<bead-choice>`
 
-**Fajl:** `site/components/bead-choice.js`
+**Fajl:** `docs/components/bead-choice.js`
 **Lekcije:** lesson-002
 
 **Aktivnost:** Dete vidi niz perli (može biti teen broj 11–19) i bira tačan broj kliktanjem jednog od tri ponuđena dugmeta.
@@ -170,7 +170,7 @@ CSS promenljive koje roditelj može da postavi: `--bead-size` (prečnik perle), 
 
 ## `<bead-match>`
 
-**Fajl:** `site/components/bead-match.js`
+**Fajl:** `docs/components/bead-match.js`
 **Lekcije:** lesson-002
 
 **Aktivnost:** Levo su nizovi perli, desno brojevi (oba stupca su promešana). Dete tapne niz pa broj (ili broj pa niz) da ih spoji.
@@ -197,7 +197,7 @@ CSS promenljive koje roditelj može da postavi: `--bead-size` (prečnik perle), 
 
 ## `<bead-add-input>`
 
-**Fajl:** `site/components/bead-add-input.js`
+**Fajl:** `docs/components/bead-add-input.js`
 **Lekcije:** lesson-003
 
 **Aktivnost:** `[niz a] + [niz b] = [ polje ]` — dete upisuje zbir.
@@ -223,7 +223,7 @@ CSS promenljive koje roditelj može da postavi: `--bead-size` (prečnik perle), 
 
 ## `<bead-add-build>`
 
-**Fajl:** `site/components/bead-add-build.js`
+**Fajl:** `docs/components/bead-add-build.js`
 **Lekcije:** lesson-003
 
 **Aktivnost:** `[niz a] + [niz b] =`, ispod je prazno polje i paleta traka 1–10. Dete prevuče (ili samo tapne) traku čiji broj perli je jednak zbiru.
@@ -249,7 +249,7 @@ CSS promenljive koje roditelj može da postavi: `--bead-size` (prečnik perle), 
 
 ## `<bead-add-equation>`
 
-**Fajl:** `site/components/bead-add-equation.js`
+**Fajl:** `docs/components/bead-add-equation.js`
 **Lekcije:** lesson-003
 
 **Aktivnost:** Ispod svakog niza dete upisuje broj perli, a na kraju zbir: `[a] + [b] = [zbir]`.
@@ -272,3 +272,99 @@ CSS promenljive koje roditelj može da postavi: `--bead-size` (prečnik perle), 
 
 - Nema dugme "Pokušaj ponovo" (kao i `bead-add-input`).
 - Na najužem ekranu (360px) se niz od 8 perli prelama u dva reda; od 390px staje u jedan red.
+
+---
+
+## `<strip-board>`
+
+**Fajl:** `docs/components/strip-board.js`
+**Lekcije:** lesson-004 (unutar `strip-board-build` i `strip-board-table`)
+
+Montessori **tabla sa trakama** (prikaz, ne aktivnost): red polja 1–18 sa debelom linijom posle 10. Plava traka (prvi sabirak) počinje od polja 1, crvena traka (drugi sabirak) se nadovezuje na nju. Polje gde se crvena traka završava je zbir.
+
+### Atributi
+
+| Atribut | Tip | Podrazumevano | Primer | Opis |
+|---------|-----|---------------|--------|------|
+| `blue` | number | `0` | `6` | Dužina plave trake (0–9). |
+| `red` | number | `0` | `5` | Dužina crvene trake (0–9). |
+| `highlight` | boolean | — | `highlight` | Zbirno polje postaje zeleno i „iskoči". |
+
+```html
+<strip-board blue="6" red="5" highlight></strip-board>
+```
+
+### Animacija (pokazuje operaciju sabiranja)
+
+- Kad se tabla pojavi: plava traka raste od polja 1, **zatim** crvena traka raste odmah iza nje (600 ms + 600 ms).
+- Kad se dužina promeni (npr. dugme +), traka se glatko produži/skrati, a crvena se pomera zajedno sa krajem plave.
+- Dugme **„▶ Pokaži ponovo"** i metoda `replay()` ponavljaju spajanje.
+- `prefers-reduced-motion`: bez pokreta, odmah krajnje stanje.
+
+### Pristupačnost
+
+- Tabla je `role="img"` sa opisom „Tabela sa trakama: plava traka 6, crvena traka 5." (prevodi se).
+- Boja nije jedini nosilac značenja: na kraju svake trake piše njena dužina.
+
+### Za programere
+
+- `mountStripBoard(slot, previous)` — roditeljska komponenta posle ponovnog crtanja vraća **istu** tablu, da se animacija ne bi ponavljala pri svakom kliku.
+
+---
+
+## `<strip-board-build>`
+
+**Fajl:** `docs/components/strip-board-build.js`
+**Lekcije:** lesson-004 (Aktivnost 9)
+
+**Aktivnost:** Iznad table piše `a + b = [ ]`. Dete dugmadima − / + pravi plavu traku dužine `a` i crvenu traku dužine `b` (svaki korak se animira na tabli), pa upisuje rezultat.
+
+### Atributi
+
+| Atribut | Tip | Primer | Opis |
+|---------|-----|--------|------|
+| `a` | number | `3` | Prvi sabirak = plava traka (1–9). |
+| `b` | number | `9` | Drugi sabirak = crvena traka (1–9). |
+| `preset` | boolean | `preset` | Trake su već postavljene (primer iz radnog lista). |
+
+### Ponašanje
+
+- „Proveri" (ili Enter) proverava redom: plavu traku → crvenu traku → rezultat. Poruke su ljubazne i konkretne: „Plava traka treba da bude duga 3.", „Crvena traka treba da bude duga 9.", „Upiši broj.", „Pokušaj ponovo."
+- Tačno: „Tačno! 3 + 9 = 12.", zbirno polje na tabli zasvetli, sve se zaključa.
+- „↺ Pokušaj ponovo" vraća trake na početak (ili na primer kod `preset`).
+- Upisani rezultat ostaje kad se pomeraju trake ili menja pismo.
+
+### Tastatura i pristupačnost
+
+- Između − i + stoji samo komadić trake u boji (bez teksta). Za čitač ekrana grupa ima naziv „Plava traka" / „Crvena traka", a dugmad „Produži plavu traku", „Skrati crvenu traku"…; onemogućena su na 0 i 9.
+- Boja nije jedini nosilac značenja: na tabli svaka traka ima ispisanu dužinu.
+- Polje za rezultat ima skriven `<label>` „Koliko je 3 plus 9?".
+
+---
+
+## `<strip-board-table>`
+
+**Fajl:** `docs/components/strip-board-table.js`
+**Lekcije:** lesson-004 (Aktivnosti 10–12)
+
+**Aktivnost:** Jedna tabela sabiranja iz radnog lista (jedna kolona = 9 sabiranja sa istim prvim sabirkom). Iznad je tabla sa trakama.
+
+### Atributi
+
+| Atribut | Tip | Primer | Opis |
+|---------|-----|--------|------|
+| `a` | number | `1` | Prvi sabirak cele tabele (1–9). |
+| `order` | string | `"6,9,4,8,5,2,7,3,1"` | Drugi sabirci redom kao u radnom listu. |
+
+### Ponašanje
+
+- Kad dete uđe u neki red (tap ili Tab), trake tog sabiranja uklize na tablu — dete pročita zbir na kraju crvene trake.
+- „Proveri" (ili Enter u bilo kom redu) proverava sve popunjene redove: tačni postaju zeleni i zaključavaju se; pogrešni postaju narandžasti i **zadržavaju upisani broj**; fokus ide na prvi pogrešan (ili prazan) red.
+- Poruke: „Neki rezultati nisu tačni. Pokušaj ponovo." / „Tačno! Upiši i ostale rezultate." / na kraju „Bravo! Tabela sabiranja sa 1 je gotova."
+- „↺ Pokušaj ponovo" briše samo pogrešne odgovore; tačni ostaju.
+- Raspored: 2 kolone na telefonu, 3 na tabletu (kao kolone u radnom listu).
+
+### Poznata ograničenja
+
+- Na telefonu je tabela viša od ekrana; stranica lekcije se tada skroluje (`main` ima `overflow-y: auto`).
+- Tačan red se više ne može fokusirati, pa njegove trake nije moguće ponovo prikazati na tabli.

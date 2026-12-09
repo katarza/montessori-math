@@ -27,7 +27,8 @@ flowchart LR
 ## Stablo foldera
 
 ```
-site/                         Jedino ovo ide na hosting
+docs/                         Statički sajt — jedino ovo ide na hosting (GitHub Pages: folder /docs)
+  .nojekyll                   Kaže GitHub Pages-u da fajlove objavi bez Jekyll obrade
   index.html                  Početna stranica — generiše listu lekcija iz lessons.js
   styleguide.html             Živi vodič kroz stil: tokeni i sve komponente
   lessons/
@@ -43,6 +44,9 @@ site/                         Jedino ovo ide na hosting
     bead-add-input.js         Aktivnost: a + b, upiši zbir
     bead-add-build.js         Aktivnost: a + b, prevuci/tapni traku sa zbirom
     bead-add-equation.js      Aktivnost: upiši a, b i zbir ispod traka
+    strip-board.js            Animirana Montessori tabla sa trakama (prikaz) + mountStripBoard()
+    strip-board-build.js      Aktivnost: napravi plavu i crvenu traku, upiši zbir
+    strip-board-table.js      Aktivnost: cela tabela sabiranja (9 redova) uz tablu sa trakama
   scripts/
     sequencer.js              Tok lekcije: jedan zadatak po jedan, brojač, čestitka; makeTasks()
     i18n.js                   Svi tekstovi (lat + ćir), t(), setScript(), initScript()
@@ -55,16 +59,16 @@ site/                         Jedino ovo ide na hosting
   assets/fonts/               Self-hosted Nunito woff2 fajlovi
 
 input/                        Fotografije radnih listova — privatno, nije na hostingu
-docs/                         Dokumentacija za vlasnika projekta
+documentation/                Dokumentacija za vlasnika projekta
 tests/                        Playwright testovi (jedan fajl po lekciji + shared.spec.js)
 ```
 
 ## Kako dodati novu lekciju
 
 1. Dodaj folder `input/lesson-XXX/` sa fotografijama i `instructions.md`.
-2. Dodaj novi red u `site/lessons/lessons.js` (`id`, `title: { lat, cyr }`, `file`, `accent`).
+2. Dodaj novi red u `docs/lessons/lessons.js` (`id`, `title: { lat, cyr }`, `file`, `accent`).
 3. Ako želiš novu boju lekcije, dodaj temu u `tokens.css` (npr. `[data-accent="sky"] { --accent: …; }`).
-4. Kopiraj `site/lessons/lesson-003.html` u `lesson-XXX.html` i promeni:
+4. Kopiraj `docs/lessons/lesson-003.html` u `lesson-XXX.html` i promeni:
    - `<body data-accent="…">` — isto ime teme kao u `lessons.js`,
    - `<script type="module" src="../components/…">` — komponente koje lekcija koristi,
    - listu `tasks` na dnu.
@@ -78,12 +82,12 @@ tests/                        Playwright testovi (jedan fajl po lekciji + shared
    ```
 
 6. Dodaj test `tests/lesson-XXX.spec.js`.
-7. Dokumentuj lekciju u `docs/lessons.md` i `docs/changelog.md`.
+7. Dokumentuj lekciju u `documentation/lessons.md` i `documentation/changelog.md`.
 
 ## Kako dodati novu komponentu
 
-1. Proveri `docs/components.md` — možda je dovoljno proširiti postojeću.
-2. Napravi `site/components/nova-komponenta.js` i nasledi `ActivityElement` (aktivnost) ili `ScriptAwareElement` (samo prikaz):
+1. Proveri `documentation/components.md` — možda je dovoljno proširiti postojeću.
+2. Napravi `docs/components/nova-komponenta.js` i nasledi `ActivityElement` (aktivnost) ili `ScriptAwareElement` (samo prikaz):
 
    ```js
    class MojaAktivnost extends ActivityElement {
@@ -100,15 +104,15 @@ tests/                        Playwright testovi (jedan fajl po lekciji + shared
 3. Za izgled koristi gotove delove iz `component-styles.js` (`stageCSS`, `buttonCSS`, `numberInputCSS`, `feedbackCSS`, `beadColorsCSS`) — dodaj samo ono što je posebno.
 4. Nove tekstove dodaj u `i18n.js` u **oba** pisma.
 5. Dodaj JSDoc komentar sa `@attr` za svaki atribut.
-6. Dodaj komponentu u `docs/components.md` i `site/styleguide.html`.
+6. Dodaj komponentu u `documentation/components.md` i `docs/styleguide.html`.
 
 ## Kako promeniti boje i fontove
 
-- Sve boje i veličine su u `site/styles/tokens.css`. Izmeni samo taj fajl.
+- Sve boje i veličine su u `docs/styles/tokens.css`. Izmeni samo taj fajl.
 - Boje perli (`--bead-color-N`) su Montessori standard — ne menjaj ih bez potvrde nastavnika.
 - Boje UI elemenata (`--color-primary`, `--color-success`…) slobodnije menjati.
 - Boja pojedinačne lekcije: teme `[data-accent="purple|teal|orange"]` na dnu `tokens.css`.
-- Font (`Nunito`) je self-hosted u `site/assets/fonts/`. Da promeniš font: dodaj woff2 u taj folder i ažuriraj `@font-face` u `base.css`.
+- Font (`Nunito`) je self-hosted u `docs/assets/fonts/`. Da promeniš font: dodaj woff2 u taj folder i ažuriraj `@font-face` u `base.css`.
 
 ## Ključne odluke
 
@@ -121,7 +125,9 @@ tests/                        Playwright testovi (jedan fajl po lekciji + shared
 | Zajednički CSS u `component-styles.js` | Shadow DOM ne vidi stilove stranice; ovako se dugme menja na jednom mestu |
 | `lessons.js` kao jedini izvor | Početna strana, naslov lekcije i naslov taba uvek sinhronizovani |
 | Jedna klasa `.task-card` za sve zadatke | Isti izgled u svim lekcijama; nova komponenta ne traži izmenu CSS-a |
+| Tabla sa trakama ostaje isti element između crtanja | Animacija spajanja traka se ne ponavlja pri svakom kliku, samo kad treba |
 | Akcentne teme u `tokens.css` | Nema sirovih boja u HTML fajlovima lekcija |
+| Sajt u folderu `docs/`, dokumentacija u `documentation/` | GitHub Pages može da objavi sajt direktno iz foldera `/docs` na grani, bez build koraka i bez posebne grane |
 | Self-hosted Nunito | Bez CDN zavisnosti, radi offline |
 
 ## Izgled zadatka

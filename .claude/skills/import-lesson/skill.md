@@ -11,20 +11,20 @@ Follow CLAUDE.md for every rule; this skill adds the concrete, current way the c
 
 ## 0. Current state of the app (read before building)
 
-Static site, vanilla ES modules, no build step. Lessons use a **single-task sequencer** (one task on screen, "Sledeći →" after it is solved, celebration at the end). There are **no tabs** (see `docs/design-guidelines.md` §5–6 for the lesson layout and flow).
+Static site, vanilla ES modules, no build step. Lessons use a **single-task sequencer** (one task on screen, "Sledeći →" after it is solved, celebration at the end). There are **no tabs** (see `documentation/design-guidelines.md` §5–6 for the lesson layout and flow).
 
 | Piece | File | What it gives you |
 |---|---|---|
-| Lesson list | `site/lessons/lessons.js` | `{ id, title: { lat, cyr }, file, accent }` — single source of truth for page title, document title and home page card. `findLessonByFile()` |
-| Sequencer | `site/scripts/sequencer.js` | `initLesson({ tasks })`, `makeTasks(tag, instrKey, attrsList)`. Handles `?t=N`, task counter, `.task-card`, next button, celebration, script toggle |
-| Base classes | `site/components/base-elements.js` | `ScriptAwareElement` (display), `ActivityElement` (activities) |
-| Shared component CSS | `site/scripts/component-styles.js` | `stageCSS`, `buttonCSS` (`.btn-check`, `.btn-reset`), `numberInputCSS`, `feedbackCSS` (incl. ✓ celebrate + retry wiggle), `beadColorsCSS(prefix, border)`, `srOnlyCSS` |
-| Strings | `site/scripts/i18n.js` | `t()`; keys exist in `lat` and `cyr` |
-| Math | `site/scripts/math.js` | `add`, `clamp`, `shuffle` |
-| Tokens | `site/styles/tokens.css` | colors, spacing, radii, motion, `--bead-color-1…10`, `--bead-color-7-border`, `--color-on-primary`, accent themes `[data-accent="purple|teal|orange"]` |
+| Lesson list | `docs/lessons/lessons.js` | `{ id, title: { lat, cyr }, file, accent }` — single source of truth for page title, document title and home page card. `findLessonByFile()` |
+| Sequencer | `docs/scripts/sequencer.js` | `initLesson({ tasks })`, `makeTasks(tag, instrKey, attrsList)`. Handles `?t=N`, task counter, `.task-card`, next button, celebration, script toggle |
+| Base classes | `docs/components/base-elements.js` | `ScriptAwareElement` (display), `ActivityElement` (activities) |
+| Shared component CSS | `docs/scripts/component-styles.js` | `stageCSS`, `buttonCSS` (`.btn-check`, `.btn-reset`), `numberInputCSS`, `feedbackCSS` (incl. ✓ celebrate + retry wiggle), `beadColorsCSS(prefix, border)`, `srOnlyCSS` |
+| Strings | `docs/scripts/i18n.js` | `t()`; keys exist in `lat` and `cyr` |
+| Math | `docs/scripts/math.js` | `add`, `clamp`, `shuffle` |
+| Tokens | `docs/styles/tokens.css` | colors, spacing, radii, motion, `--bead-color-1…10`, `--bead-color-7-border`, `--color-on-primary`, `--strip-blue`, `--strip-red`, `--strip-label`, accent themes `[data-accent="purple|teal|orange|plum"]` |
 | Layout | `base.css` (`.task-card`, header, home) · `lesson.css` (lesson page, `.btn-next`, `.btn-restart`, celebration) | |
 
-Existing components (details and attributes in `docs/components.md` — always check there first):
+Existing components (details and attributes in `documentation/components.md` — always check there first):
 
 | Component | Child does | Attributes |
 |---|---|---|
@@ -36,12 +36,15 @@ Existing components (details and attributes in `docs/components.md` — always c
 | `bead-add-input` | a + b, types the sum | `a`, `b` 1–9 |
 | `bead-add-build` | a + b, drags/taps the strip with the sum | `a`, `b` 1–9 |
 | `bead-add-equation` | writes a, b and the sum under the bars | `a`, `b` 1–9 |
+| `strip-board` | (display) animated Montessori strip board 1–18: blue strip = first addend, red joins it, sum field lights up; `replay()` | `blue`, `red` 0–9, `highlight` |
+| `strip-board-build` | builds blue + red strip with −/+, writes the sum | `a`, `b` 1–9, `preset` |
+| `strip-board-table` | one addition table (9 rows); focused row slides its strips onto the board | `a` 1–9, `order="6,9,4,…"` |
 
-Existing i18n instruction keys: `instrBuild`, `instrCount`, `instrChoice`, `instrMatch`, `instrJoin`, `instrJoinBuild`, `instrAdd`, `instrAddCount`, `instrAddEquation`. Feedback keys: `bravoMsg`, `tooManyMsg`, `needMore`, `correctMsg`, `addCorrectMsg`, `retryMsg`, `emptyMsg`.
+Existing i18n instruction keys: `instrBuild`, `instrCount`, `instrChoice`, `instrMatch`, `instrJoin`, `instrJoinBuild`, `instrAdd`, `instrAddCount`, `instrAddEquation`, `instrStripBuild`, `instrStripTable`. Feedback keys: `bravoMsg`, `tooManyMsg`, `needMore`, `correctMsg`, `addCorrectMsg`, `retryMsg`, `emptyMsg`, `stripBlueMsg`, `stripRedMsg`, `tableDoneMsg`, `tableRetryMsg`, `tableKeepGoing`.
 
 ## 1. Make sure the project foundation exists (first run only)
 
-If `site/index.html`, `site/styles/tokens.css`, `site/lessons/lessons.js` or `tests/` are missing, create the foundation following the table in step 0 and `docs/architecture.md`. Dev dependencies: `npm install -D http-server prettier eslint @playwright/test` and `npx playwright install chromium` if `node_modules` is missing. `eslint.config.js` is dependency-free (rules + browser globals listed inline).
+If `docs/index.html`, `docs/styles/tokens.css`, `docs/lessons/lessons.js` or `tests/` are missing, create the foundation following the table in step 0 and `documentation/architecture.md`. Dev dependencies: `npm install -D http-server prettier eslint @playwright/test` and `npx playwright install chromium` if `node_modules` is missing. `eslint.config.js` is dependency-free (rules + browser globals listed inline).
 
 ## 2. Read the source
 
@@ -52,9 +55,9 @@ If `site/index.html`, `site/styles/tokens.css`, `site/lessons/lessons.js` or `te
 
 ## 3. Decide
 
-- Lesson id = folder name (e.g. `lesson-004`). If `site/lessons/<id>.html` already exists, update that lesson instead of creating a duplicate.
+- Lesson id = folder name (e.g. `lesson-004`). If `docs/lessons/<id>.html` already exists, update that lesson instead of creating a duplicate.
 - For each task: does an existing component fit (table above)? New examples of an existing type = new attribute objects, not new code. Extend a close component (new optional attribute) before writing a new one. Only if nothing fits, design the smallest new component.
-- Only stop and ask if: the math is ambiguous, a key number is unreadable, or the task needs a Montessori convention that is not in `docs/pedagogy.md` and cannot be shown neutrally.
+- Only stop and ask if: the math is ambiguous, a key number is unreadable, or the task needs a Montessori convention that is not in `documentation/pedagogy.md` and cannot be shown neutrally.
 
 ## 4. Build
 
@@ -121,8 +124,12 @@ Rules learned from the existing code:
 - **Timers** (`setTimeout`) are cleared in `disconnectedCallback` (call `super.disconnectedCallback()`).
 - No unused code: don't leave dead functions, exports or CSS classes behind.
 - Every activity should have a "↺ Pokušaj ponovo" option unless the lesson explicitly hides it (`no-reset`).
+- **Animate the math, not decoration** (see `strip-board`): drive motion with CSS custom properties + `transition` (e.g. `width: calc(var(--red) * var(--field))`), update attributes instead of re-rendering so transitions run, offer a replay button, and give `prefers-reduced-motion` the end state. When a parent re-renders, keep the same animated child element (`mountStripBoard(slot, previous)`) so the animation does not restart on every click.
+- **Workbook concept, interactive form:** keep the workbook material (bead bars, strip board…) and its meaning; replace the paper action (cutting, gluing, coloring) with a direct manipulation (+/−, tap, drag) whose result is shown on the material. Record each adaptation in `documentation/lessons.md` as "nastavnik da potvrdi".
+- **Long workbook columns:** one workbook column/table = one task with several rows (see `strip-board-table`), rather than dozens of one-sum screens. Correct rows lock green, wrong rows turn orange and keep their value.
+- A task taller than the screen is fine: `main` scrolls; don't shrink touch targets below 48px to make it fit.
 
-### 4c. Lesson page `site/lessons/<id>.html`
+### 4c. Lesson page `docs/lessons/<id>.html`
 
 Copy `lesson-003.html` and change only: `<title>`, the component `<script>` tags, `<body data-accent="…">`, `<h1>` fallback text, and the `tasks` list. No `<style>` block, no `titles` object (titles come from `lessons.js`).
 
@@ -160,18 +167,18 @@ initLesson({ tasks });
 
 ## 6. Update documentation (Serbian, Latin script)
 
-- `docs/lessons.md`: the lesson (activities, source page, component, number of tasks, open questions).
-- `docs/components.md`: every new or changed component (attributes table, behavior, keyboard/a11y, lessons, limitations) + `site/styleguide.html` demo in a `.task-card`.
-- `docs/pedagogy.md`: any new provisional convention.
-- `docs/changelog.md`: new entry on top (date, files, new components, open issues).
-- `docs/architecture.md`: only if structure, shared modules or the diagram changed.
+- `documentation/lessons.md`: the lesson (activities, source page, component, number of tasks, open questions).
+- `documentation/components.md`: every new or changed component (attributes table, behavior, keyboard/a11y, lessons, limitations) + `docs/styleguide.html` demo in a `.task-card`.
+- `documentation/pedagogy.md`: any new provisional convention.
+- `documentation/changelog.md`: new entry on top (date, files, new components, open issues).
+- `documentation/architecture.md`: only if structure, shared modules or the diagram changed.
 - If a rule in this skill turned out wrong or a new good practice emerged, update this skill too.
 
 Re-read the docs once as the owner would; fix anything unclear or out of date.
 
 ## 7. Report
 
-Short summary in Serbian (Latin), pointing to `docs/changelog.md` for details:
+Short summary in Serbian (Latin), pointing to `documentation/changelog.md` for details:
 - what was created or changed (files),
 - which tasks from the photos were implemented and how,
 - new components,

@@ -28,3 +28,16 @@ Standard Montessori boja za niz perli, korišćen u ovom radnom listu (potvrđen
 ## Redosled perli u Aktivnosti 2 (str. 9 radnog lista)
 
 Odozgo nadole: **3, 5, 1, 7, 2, 8, 4, 10, 6, 9** (svi brojevi 1–10, permutovani).
+
+## Tabla sa trakama za sabiranje (lesson-004)
+
+| Konvencija | Vrednost | Status | Izvor |
+|------------|----------|--------|-------|
+| Plava traka = prvi sabirak | `--strip-blue` `#5B9BE0` (ivica `#3A78C0`) | **potvrđeno** (značenje) / privremeno (nijansa) | radni list str. 16, primer 6 + 5: plava 6, crvena 5 |
+| Crvena traka = drugi sabirak, nadovezuje se na plavu | `--strip-red` `#EE6F5E` (ivica `#C9503F`) | **potvrđeno** (značenje) / privremeno (nijansa) | radni list str. 16 |
+| Tabla ima polja 1–18, debela linija posle 10 | — | **potvrđeno** | radni list str. 16–19 |
+| Broj trake upisan na kraju trake (tamnoplavo) | `--strip-label` `#1A2D50` | **potvrđeno** | radni list str. 16 |
+| Linija posle 10 je tamna (u radnom listu crvena) | `--color-text` | privremeno | promenjeno da se ne meša sa crvenom trakom drugog sabirka |
+
+Nijanse su meke, bliske svetloplavoj i lososovoj iz radnog lista; broj na traci je tamnoplav (kontrast 4.7:1 na plavoj, 4.6:1 na crvenoj), a tamnija ivica odvaja traku od bele table. Ove boje su matematičke — ne koriste se za dugmad ni poruke.
+

@@ -68,8 +68,11 @@ class StripBoard extends ScriptAwareElement {
     board.style.setProperty('--blue', blue);
     board.style.setProperty('--red', red);
     board.setAttribute('aria-label', t().boardLabel(blue, red));
-    root.querySelector('.strip--blue .strip__label').textContent = blue || '';
-    root.querySelector('.strip--red .strip__label').textContent  = red || '';
+    for (const [color, length] of [['blue', blue], ['red', red]]) {
+      const strip = root.querySelector(`.strip--${color}`);
+      strip.classList.toggle('strip--empty', length === 0);
+      strip.querySelector('.strip__label').textContent = length || '';
+    }
 
     root.querySelectorAll('.num').forEach((cell, i) => {
       cell.classList.toggle('num--sum', this.hasAttribute('highlight') && i + 1 === sum);
@@ -105,8 +108,8 @@ class StripBoard extends ScriptAwareElement {
           display: flex;
           align-items: center;
           justify-content: center;
-          height: 1.9rem;
-          font-size: clamp(0.65rem, 2.6vw, 1rem);
+          height: 2.25rem;
+          font-size: clamp(0.7rem, 2.8vw, 1.1rem);
           font-weight: 800;
           font-variant-numeric: tabular-nums;
           color: var(--color-text);
@@ -129,22 +132,22 @@ class StripBoard extends ScriptAwareElement {
         .num--ten, .field:nth-child(10) { border-right: 3px solid var(--color-text); }
 
         /* Row 2: the track where the strips lie */
-        .track { position: relative; height: 2.25rem; }
+        .track { position: relative; height: clamp(2.75rem, 9vw, 3.75rem); }
         .field { border-right: 1px solid var(--color-border); }
-        .field:last-child { border-right: none; }
+        .field:nth-child(${FIELDS}) { border-right: none; } /* not :last-child — the strips come after */
 
         .strip {
           position: absolute;
-          top: 3px;
-          bottom: 3px;
+          top: var(--space-1);
+          bottom: var(--space-1);
           display: flex;
           align-items: center;
           justify-content: flex-end;
           overflow: hidden;
-          border-radius: 4px;
+          border-radius: var(--radius-sm);
           color: var(--strip-label);
           font-weight: 800;
-          font-size: clamp(0.75rem, 2.8vw, 1.1rem);
+          font-size: clamp(0.9rem, 3.4vw, 1.35rem);
           transition: width var(--duration-slow) var(--ease-out),
                       left  var(--duration-slow) var(--ease-out);
         }
@@ -152,13 +155,17 @@ class StripBoard extends ScriptAwareElement {
           left: 0;
           width: calc(var(--blue) * var(--field));
           background: var(--strip-blue);
+          border: 2px solid var(--strip-blue-edge);
         }
         .strip--red {
           left: calc(var(--blue) * var(--field));
           width: calc(var(--red) * var(--field));
           background: var(--strip-red);
+          border: 2px solid var(--strip-red-edge);
         }
-        .strip__label { padding-inline: 0.2em; }
+        .strip__label { padding-inline: 0.3em; }
+        .strip { box-sizing: border-box; box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.08); }
+        .strip--empty { border-width: 0; box-shadow: none; } /* length 0: no leftover outline */
 
         /* replay(): blue first, then red joins */
         .board--sequence .strip--red {

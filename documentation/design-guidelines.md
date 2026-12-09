@@ -1,6 +1,6 @@
 # Design guidelines
 
-Binding visual and layout rules for every page and component. Read this before any UI work. Accessibility rules in CLAUDE.md always win over aesthetics. The code is the reference implementation of these rules — when in doubt, look at `site/styles/tokens.css`, `site/scripts/component-styles.js` and an existing lesson.
+Binding visual and layout rules for every page and component. Read this before any UI work. Accessibility rules in CLAUDE.md always win over aesthetics. The code is the reference implementation of these rules — when in doubt, look at `docs/styles/tokens.css`, `docs/scripts/component-styles.js` and an existing lesson.
 
 ## 1. Personality
 
@@ -13,7 +13,7 @@ Joyful, modern, playful, clean. The site should feel like a polished children's 
 
 ## 2. Color
 
-Define everything in `site/styles/tokens.css`. Never use raw hex values outside that file — not in components, not in lesson pages, not as `#fff` (use `--color-on-primary`).
+Define everything in `docs/styles/tokens.css`. Never use raw hex values outside that file — not in components, not in lesson pages, not as `#fff` (use `--color-on-primary`).
 
 ### UI palette (current values)
 
@@ -45,6 +45,7 @@ Each lesson has one accent theme, chosen with `<body data-accent="name">` and li
 | `purple` | `#7854C8` | lesson-001 |
 | `teal` | `#1A8E86` | lesson-002 |
 | `orange` | `#E06030` | lesson-003 |
+| `plum` | `#8A3FA0` | lesson-004 (white text 6.4:1) |
 
 To add a theme: add `[data-accent="name"] { … }` in `tokens.css` and a chip in `styleguide.html`.
 
@@ -52,7 +53,7 @@ To add a theme: add `[data-accent="name"] { … }` in `tokens.css` and a chip in
 
 - **Contrast:** every text/background pair ≥ 4.5:1; ≥ 3:1 only for large text (≥ 24px, or ≥ 18.66px bold). Check a new accent with white text before using it, and record the ratio in `styleguide.html`.
 - Bright decoration colors carry **dark** text only.
-- **UI colors are separate from math colors.** Bead colors (`--bead-color-1…10`, plus `--bead-color-7-border` for the cream bead) come only from `docs/pedagogy.md`, are applied only through `beadColorsCSS()`, and are never reused for buttons or feedback, so a child never confuses "the red bead" with "the red button".
+- **UI colors are separate from math colors.** Bead colors (`--bead-color-1…10`, plus `--bead-color-7-border` for the cream bead) come only from `documentation/pedagogy.md`, are applied only through `beadColorsCSS()`; strip board colors (`--strip-blue` = first addend, `--strip-red` = second addend) likewise. Math colors are never reused for buttons, accents or feedback (pick lesson accents far from blue and red), so a child never confuses "the red bead" with "the red button".
 - Feedback colors are fixed: **success = green, try again = orange** in every component. Meaning is never carried by color alone (✓ icon + text).
 - Use soft tints for backgrounds; avoid large areas of fully saturated color (the header band is the exception).
 
@@ -68,7 +69,7 @@ To add a theme: add `[data-accent="name"] { … }` in `tokens.css` and a chip in
 
 ## 3. Typography
 
-- **Nunito** (SIL OFL), self-hosted from `site/assets/fonts/` with `@font-face` in `base.css` and `font-display: swap`; latin, latin-ext and cyrillic; weights 400, 700, 800. No CDN. Fallback `system-ui, sans-serif`.
+- **Nunito** (SIL OFL), self-hosted from `docs/assets/fonts/` with `@font-face` in `base.css` and `font-display: swap`; latin, latin-ext and cyrillic; weights 400, 700, 800. No CDN. Fallback `system-ui, sans-serif`.
 - Sizes are tokens with `clamp()`:
 
 | Token | Use |
@@ -87,7 +88,7 @@ To add a theme: add `[data-accent="name"] { … }` in `tokens.css` and a chip in
 - Spacing scale (8px based): `--space-1: 4px`, `--space-2: 8px`, `--space-3: 12px`, `--space-4: 16px`, `--space-5: 24px`, `--space-6: 32px`, `--space-7: 48px`, `--space-8: 64px`. Only use tokens.
 - Radii: `--radius-sm: 12px` (small chips), `--radius-md: 20px` (inputs, option tiles), `--radius-lg: 32px` (task card, drop zone, bead track), `--radius-pill: 999px` (buttons, script toggle).
 - Shadows: soft navy, never harsh black: `--shadow-card`, `--shadow-raised` (hover/drag). Primary buttons use a tinted shadow `0 4px 14px rgb(var(--color-primary-rgb) / 0.4)`.
-- Icons: the app currently uses text glyphs (`←`, `↺`, `✓`, `+`, `−`) and one emoji on the celebration screen (decorative, `aria-hidden`). If icons are added, use one consistent inline-SVG set in `site/assets/icons/` (rounded 2px strokes); never rely on an emoji for meaning.
+- Icons: the app currently uses text glyphs (`←`, `↺`, `✓`, `+`, `−`) and one emoji on the celebration screen (decorative, `aria-hidden`). If icons are added, use one consistent inline-SVG set in `docs/assets/icons/` (rounded 2px strokes); never rely on an emoji for meaning.
 - Optional decoration (not implemented yet): a few large, low-opacity SVG shapes in the page background (`position: fixed`, `pointer-events: none`, `aria-hidden`), never behind text.
 
 ## 5. Page layout
@@ -112,7 +113,7 @@ To add a theme: add `[data-accent="name"] { … }` in `tokens.css` and a chip in
 ```
 
 - Header order is fixed: home link `←` · `h1` (`flex: 1`, ellipsis) · task counter · script toggle (always top-right).
-- `body` is a full-height flex column with `overflow: hidden`; `main` takes the rest and centers the task vertically and horizontally (`lesson.css`).
+- `body` is a full-height flex column with `overflow: hidden`; `main` takes the rest, centers the task with auto margins and scrolls (`overflow-y: auto`) only when a task is taller than the screen (`lesson.css`).
 - `.task-wrap` (max-width 560px) stacks: instruction `.task-instr` → component → `.btn-next`.
 - There is **no footer navigation** between lessons; the child returns home with `←`.
 
@@ -132,7 +133,7 @@ To add a theme: add `[data-accent="name"] { … }` in `tokens.css` and a chip in
 
 ## 6. Lesson flow: single-task sequencer
 
-Lessons are **not** organized in tabs. `site/scripts/sequencer.js` drives every lesson:
+Lessons are **not** organized in tabs. `docs/scripts/sequencer.js` drives every lesson:
 
 - The lesson page defines one flat `tasks` array with `makeTasks(tag, instrKey, attrsList)` and calls `initLesson({ tasks })`. Workbook activities keep their order as groups; tasks inside a group may be shuffled. The first task is usually fixed so `?t=0` is stable for screenshot tests.
 - One task is on screen. The counter shows "N / total".
@@ -141,7 +142,7 @@ Lessons are **not** organized in tabs. `site/scripts/sequencer.js` drives every 
 - `?t=N` opens task N directly (used by tests; invalid values fall back to the first task).
 - Focus moves to the first control of each new task.
 - Switching Latin ↔ Cyrillic re-translates everything on screen, including an already shown feedback message, without losing the child's progress or typed input.
-- Record which workbook activity each task group comes from in `docs/lessons.md` and as a comment in the lesson page.
+- Record which workbook activity each task group comes from in `documentation/lessons.md` and as a comment in the lesson page.
 
 ## 7. Responsive design
 
@@ -166,12 +167,12 @@ Design mobile-first, optimize for tablet (main device).
 - Micro-interactions: buttons scale to ~0.95 on press, palette strips and lesson cards lift on hover, a new bead "pops" in, the "Sledeći" button pops in.
 - Correct answer: green ✓ with a short scale/rotate "celebrate" animation and text (`feedbackCSS`), once per task. End of lesson: bouncing star on the celebration screen.
 - Try again: orange text with a gentle 300ms wiggle (`feedbackCSS`); a wrong match flashes orange and shakes for 500ms. Never red, never a sound.
-- Math animations should show the operation (beads joining, hops on a number line) and be replayable — the place for future work.
+- Math animations show the operation and are replayable. Reference: `strip-board` — the blue strip grows from 1, then the red strip joins it and the sum field pops; "▶ Pokaži ponovo" replays it. A parent keeps the same animated element across re-renders (`mountStripBoard`) so the animation runs only when it means something.
 - `prefers-reduced-motion: reduce` → no movement (every component disables its animations; `base.css` also shortens all animations globally); end states and text feedback stay.
 
 ## 9. Living style guide
 
-Maintain `site/styleguide.html` (not linked from the child-facing navigation; open it directly). It shows: bead colors, UI palette, lesson accent themes, typography scale, and **every component in a `.task-card`** with its example attributes. Update it whenever tokens or components change. Planned: contrast ratio next to each color pair.
+Maintain `docs/styleguide.html` (not linked from the child-facing navigation; open it directly). It shows: bead colors, UI palette, lesson accent themes, typography scale, and **every component in a `.task-card`** with its example attributes. Update it whenever tokens or components change. Planned: contrast ratio next to each color pair.
 
 ## 10. Visual quality checklist (before finishing any UI task)
 

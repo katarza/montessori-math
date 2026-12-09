@@ -14,6 +14,8 @@
   <script type="module" src="components/bead-add-input.js"></script>
   <script type="module" src="components/bead-add-build.js"></script>
   <script type="module" src="components/bead-add-equation.js"></script>
+  <script type="module" src="components/strip-board-build.js"></script>
+  <script type="module" src="components/strip-board-table.js"></script>
   <style>
     .sg-section { margin-block: var(--space-8); }
     .sg-section h2 {
@@ -74,6 +76,12 @@
         <h2>Boje Montessori perli (1–10)</h2>
         <p class="sg-note">Ove boje su ISKLJUČIVO za matematičke vizuale (perle). Nikad ih ne koristiti za UI elemente.</p>
         <div class="sg-row" id="bead-chips"></div>
+      </section>
+
+      <section class="sg-section">
+        <h2>Boje table sa trakama</h2>
+        <p class="sg-note">Plava = prvi sabirak, crvena = drugi sabirak. Takođe samo za matematiku.</p>
+        <div class="sg-row" id="strip-chips"></div>
       </section>
 
       <section class="sg-section">
@@ -143,6 +151,24 @@
         <bead-add-equation class="task-card" a="4" b="3"></bead-add-equation>
       </section>
 
+      <section class="sg-section sg-demo">
+        <h2>Komponenta: &lt;strip-board&gt;</h2>
+        <code>blue="6" red="5" highlight</code>
+        <strip-board class="task-card" blue="6" red="5" highlight></strip-board>
+      </section>
+
+      <section class="sg-section sg-demo">
+        <h2>Komponenta: &lt;strip-board-build&gt;</h2>
+        <code>a="3" b="9"</code>
+        <strip-board-build class="task-card" a="3" b="9"></strip-board-build>
+      </section>
+
+      <section class="sg-section sg-demo">
+        <h2>Komponenta: &lt;strip-board-table&gt;</h2>
+        <code>a="2" order="7,3,8,2,9,1,4,6,5"</code>
+        <strip-board-table class="task-card" a="2" order="7,3,8,2,9,1,4,6,5"></strip-board-table>
+      </section>
+
     </div>
   </main>
 
@@ -183,9 +209,10 @@
     }
 
     renderChips('bead-chips', beadColors);
+    renderChips('strip-chips', [['Plava traka', '--strip-blue'], ['Crvena traka', '--strip-red']]);
     renderChips('ui-chips', uiColors);
     // Accent chips: data-accent on the chip activates that theme's --accent variable.
-    renderChips('accent-chips', ['purple', 'teal', 'orange'].map((n) => [n, '--accent']),
+    renderChips('accent-chips', ['purple', 'teal', 'orange', 'plum'].map((n) => [n, '--accent']),
       (chip, name) => { chip.dataset.accent = name; return chip; });
 
     const bars = document.getElementById('bead-bars');

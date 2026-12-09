@@ -10,12 +10,12 @@ npm test          # Playwright testovi
 npm run format    # Prettier formatiranje
 ```
 
-Detalji: [`docs/architecture.md`](docs/architecture.md)
+Detalji: [`documentation/architecture.md`](documentation/architecture.md)
 
 ## Struktura projekta
 
 ```
-site/                Jedino ovo se objavljuje na hostingu
+docs/                Statički sajt — jedino ovo se objavljuje (GitHub Pages: grana, folder /docs)
   index.html         Početna strana sa listom lekcija
   styleguide.html    Vizuelni pregled dizajn sistema (boje, tipografija, komponente)
   lessons/           Jedna HTML strana po lekciji
@@ -25,7 +25,7 @@ site/                Jedino ovo se objavljuje na hostingu
   assets/fonts/      Self-hosted Nunito woff2
 
 input/               Fotografije radnih listova – privatno, nije u Gitu
-docs/                Dokumentacija (srpski)
+documentation/       Dokumentacija (srpski)
 tests/               Playwright testovi
 ```
 
@@ -35,9 +35,9 @@ Stavi fotografije u `input/lesson-XXX/`, pokrni `/import-lesson` skill u Claude 
 
 ## Dokumentacija
 
-- [`docs/architecture.md`](docs/architecture.md) – kako sajt radi, kako dodati lekciju/komponentu
-- [`docs/components.md`](docs/components.md) – katalog komponenti sa atributima i primerima
-- [`docs/pedagogy.md`](docs/pedagogy.md) – Montessori konvencije (boje perli, adaptacije)
-- [`docs/lessons.md`](docs/lessons.md) – katalog svih lekcija
-- [`docs/changelog.md`](docs/changelog.md) – šta je promenjeno i kada
-- [`docs/design-guidelines.md`](docs/design-guidelines.md) – vizuelna i layout pravila
+- [`documentation/architecture.md`](documentation/architecture.md) – kako sajt radi, kako dodati lekciju/komponentu
+- [`documentation/components.md`](documentation/components.md) – katalog komponenti sa atributima i primerima
+- [`documentation/pedagogy.md`](documentation/pedagogy.md) – Montessori konvencije (boje perli, adaptacije)
+- [`documentation/lessons.md`](documentation/lessons.md) – katalog svih lekcija
+- [`documentation/changelog.md`](documentation/changelog.md) – šta je promenjeno i kada
+- [`documentation/design-guidelines.md`](documentation/design-guidelines.md) – vizuelna i layout pravila

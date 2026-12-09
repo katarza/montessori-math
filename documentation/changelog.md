@@ -1,8 +1,52 @@
 # Changelog
 
+## 2026-12-09 (7) – lesson-004: veće trake, mekše boje, bez teksta pored dugmadi
+
+- `docs/components/strip-board.js` – tabla i trake veće (traka 44–60px visine, veći brojevi), zaobljene trake sa tamnijom ivicom; prazna traka (dužina 0) nema zaostalu ivicu.
+- `docs/styles/tokens.css` – meke boje traka kao u radnom listu: plava `#5B9BE0`, lososova `#EE6F5E`, tamnije ivice; broj na traci je tamnoplav (kontrast ≥ 4.6:1).
+- `docs/components/strip-board-build.js` – uklonjeni natpisi „Plava traka" / „Crvena traka"; između − i + stoji komadić trake u boji. Naziv ostaje za čitač ekrana.
+- Dokumentacija: `pedagogy.md`, `components.md`, `lessons.md`. Lint čist, 58/58 testova prolazi.
+
+## 2026-12-09 (6) – Nova struktura foldera: sajt u `docs/`, dokumentacija u `documentation/`
+
+| Pre | Sada | Zašto |
+|-----|------|-------|
+| `site/` | `docs/` | GitHub Pages može da objavi sajt direktno iz foldera `/docs` (Settings → Pages → „Deploy from a branch" → folder `/docs`) |
+| `docs/` | `documentation/` | oslobođeno ime `docs/` za sajt |
+
+- Dodat `docs/.nojekyll`: GitHub Pages objavljuje fajlove tačno kakvi jesu.
+- Ažurirano: `package.json` (`serve`, `format`, `lint`), `eslint.config.js`, `CLAUDE.md` (stablo foldera i `@documentation/design-guidelines.md`), `README.md`, skill `import-lesson` (obe kopije), sva dokumentacija. Putanje u starijim unosima ovog changelog-a su takođe prepravljene, da bi linkovi vodili na postojeće fajlove.
+- Kod sajta se nije menjao (sve putanje unutar sajta su relativne). Lint čist, svih 58 testova prolazi.
+
+## 2026-12-09 (5) – lesson-004: Tabele sabiranja
+
+Uvezeno iz `input/lesson-004/` (str. 16–19, Aktivnosti 9–12). Koncept iz radnog lista — **Montessori tabla sa trakama** — zadržan je, a papirne radnje (bojenje, sečenje traka) zamenjene su interaktivnim CSS animacijama koje pokazuju sabiranje: plava traka raste, crvena se nadoveže, zbirno polje zasvetli.
+
+### Nove komponente
+
+- `docs/components/strip-board.js` – animirana tabla sa trakama (prikaz) + dugme „▶ Pokaži ponovo"
+- `docs/components/strip-board-build.js` – Akt. 9: dete pravi trake sa − / + i upisuje rezultat
+- `docs/components/strip-board-table.js` – Akt. 10–12: cela tabela sabiranja (9 redova) po zadatku
+
+### Izmenjene datoteke
+
+- `docs/lessons/lesson-004.html` (novo), `docs/lessons/lessons.js` – lekcija 4, 12 zadataka
+- `docs/styles/tokens.css` – boje traka `--strip-blue`, `--strip-red`, `--strip-label`; nova tema `plum`
+- `docs/styles/lesson.css` – `main` sada skroluje kad je zadatak viši od ekrana (centriranje bez odsecanja vrha); stare lekcije izgledaju isto (screenshot testovi lekcije 3 prolaze bez izmene)
+- `docs/scripts/i18n.js` – 16 novih ključeva (latinica + ćirilica)
+- `docs/styleguide.html` – boje traka, tema plum, 3 nove komponente
+- `tests/lesson-004.spec.js` – 9 testova
+- Dokumentacija: `lessons.md` (dodate i lekcija 3 koja je nedostajala i lekcija 4), `components.md`, `pedagogy.md`, `architecture.md`, `design-guidelines.md`; skill `import-lesson`
+
+### Otvorena pitanja
+
+- Adaptacije (dugmad umesto bojenja, animacija umesto isečenih traka, jedna kolona = jedan zadatak) — nastavnik da potvrdi.
+- Nijanse plave/crvene trake su tamnije od radnog lista zbog kontrasta belog broja — privremeno.
+- Na telefonu je tabela od 9 redova viša od ekrana i skroluje se.
+
 ## 2026-12-09 (4) – Design guidelines usklađene sa aplikacijom
 
-`docs/design-guidelines.md` sada opisuje ono što je stvarno napravljeno:
+`documentation/design-guidelines.md` sada opisuje ono što je stvarno napravljeno:
 
 - **Tabovi su uklonjeni** (§6 je sada „Tok lekcije": jedan zadatak, „Sledeći →", čestitka, `?t=N`). Uklonjeni i footer sa prethodnom/sledećom lekcijom i „progress dots".
 - **Stvarna paleta** (plava pastelna) umesto prvobitne predloga; dodati `--color-border`, `--color-primary-dk`, `--color-on-primary`.
@@ -33,10 +77,10 @@
 
 | Šta | Zašto je višak |
 |-----|----------------|
-| `site/components/lesson-tabs.js` | Lekcije koriste sequencer bez tabova |
-| `site/scripts/nav.js` | Nije bio uključen ni u jednu stranicu; imao grešku `[object Object]` |
-| `site/scripts/feedback.js` | Komponente imaju sopstvenu logiku poruka (`ActivityElement`) |
-| `site/README.md` | Zastarela beleška koja bi se javno objavila sa sajtom |
+| `docs/components/lesson-tabs.js` | Lekcije koriste sequencer bez tabova |
+| `docs/scripts/nav.js` | Nije bio uključen ni u jednu stranicu; imao grešku `[object Object]` |
+| `docs/scripts/feedback.js` | Komponente imaju sopstvenu logiku poruka (`ActivityElement`) |
+| `docs/README.md` | Zastarela beleška koja bi se javno objavila sa sajtom |
 | `isCorrect()` u `math.js` | Nigde se nije pozivala |
 | CSS u `base.css`: `.lesson-nav`, `.activity-card*`, `.btn`, `.btn--primary`, `.btn--ghost`, `.progress-dots*` | Nijedna stranica/komponenta ih nije koristila (dugmad su u `component-styles.js`) |
 | Duplirani CSS za `.btn-restart` u `lesson.css` | Spojen sa `.btn-next` (isti izgled) |
@@ -56,7 +100,7 @@
 
 - `bead-add-input` i `bead-add-equation` i dalje nemaju dugme "Pokušaj ponovo".
 - Na 360px se niz od 8 perli u `bead-add-equation` prelama u dva reda.
-- `setup/import-lesson/SKILL.md` i `docs/design-guidelines.md` i dalje pominju `<lesson-tabs>` i `nav.js` (nisam ih menjao).
+- `setup/import-lesson/SKILL.md` i `documentation/design-guidelines.md` i dalje pominju `<lesson-tabs>` i `nav.js` (nisam ih menjao).
 
 ## 2026-12-09 – Refaktorisanje: clean code / SOLID (bez novog sadržaja)
 
@@ -64,21 +108,21 @@ Izgled i ponašanje lekcija su isti (svi stari testovi prolaze, uključujući po
 
 ### Nove datoteke
 
-- `site/components/base-elements.js` – bazne klase `ScriptAwareElement` i `ActivityElement`. Zajednička logika (Shadow DOM, prevod, poruke, `solved`) je sada na jednom mestu umesto kopirana u 8 komponenti.
+- `docs/components/base-elements.js` – bazne klase `ScriptAwareElement` i `ActivityElement`. Zajednička logika (Shadow DOM, prevod, poruke, `solved`) je sada na jednom mestu umesto kopirana u 8 komponenti.
 - `tests/shared.spec.js` – 6 regresionih testova za ispravljene greške.
 - `eslint.config.js` – `npm run lint` ranije nije radio (nije bilo konfiguracije). Pravilo `no-undef` bi samo uhvatilo grešku sa `clone`.
 
 ### Izmenjene datoteke
 
 - Sve komponente (`bead-*.js`) – nasleđuju baznu klasu; logika podeljena u male metode (`_check`, `_reset`, `_place`…); nema više sirovih boja (hex) u komponentama.
-- `site/scripts/component-styles.js` – novi zajednički CSS: `stageCSS`, `buttonCSS`, `numberInputCSS`, `feedbackCSS`, `beadColorsCSS()`. Boje perli su ranije bile kopirane na 3 mesta.
-- `site/scripts/sequencer.js` – podeljen u male funkcije; naslove čita iz `lessons.js`; nova pomoćna `makeTasks()`; ćelebracija se pravi bez `innerHTML`.
-- `site/lessons/lesson-00{1,2,3}.html` – nema više `<style>` bloka sa bojama ni dupliranih naslova; zadaci se prave sa `makeTasks()`.
-- `site/lessons/lessons.js` – `accent` je ime teme (`purple`, `teal`, `orange`); nova funkcija `findLessonByFile()`.
-- `site/styles/tokens.css` – akcentne teme lekcija, novi tokeni `--color-on-primary` i `--bead-color-7-border`.
-- `site/scripts/i18n.js` – novi ključevi `homeLabel`, `lessonDocTitle` (oba pisma).
-- `site/scripts/math.js` – nova funkcija `add()`.
-- `site/index.html` – kartica lekcije dobija boju preko `data-accent`.
+- `docs/scripts/component-styles.js` – novi zajednički CSS: `stageCSS`, `buttonCSS`, `numberInputCSS`, `feedbackCSS`, `beadColorsCSS()`. Boje perli su ranije bile kopirane na 3 mesta.
+- `docs/scripts/sequencer.js` – podeljen u male funkcije; naslove čita iz `lessons.js`; nova pomoćna `makeTasks()`; ćelebracija se pravi bez `innerHTML`.
+- `docs/lessons/lesson-00{1,2,3}.html` – nema više `<style>` bloka sa bojama ni dupliranih naslova; zadaci se prave sa `makeTasks()`.
+- `docs/lessons/lessons.js` – `accent` je ime teme (`purple`, `teal`, `orange`); nova funkcija `findLessonByFile()`.
+- `docs/styles/tokens.css` – akcentne teme lekcija, novi tokeni `--color-on-primary` i `--bead-color-7-border`.
+- `docs/scripts/i18n.js` – novi ključevi `homeLabel`, `lessonDocTitle` (oba pisma).
+- `docs/scripts/math.js` – nova funkcija `add()`.
+- `docs/index.html` – kartica lekcije dobija boju preko `data-accent`.
 
 ### Ispravljene greške
 
@@ -105,16 +149,16 @@ Izgled i ponašanje lekcija su isti (svi stari testovi prolaze, uključujući po
 ### Novo
 
 **Komponente (nove):**
-- `site/components/bead-choice.js` – aktivnost: vidiš niz perli, tap-uješ tačan broj od 3 ponuđena
+- `docs/components/bead-choice.js` – aktivnost: vidiš niz perli, tap-uješ tačan broj od 3 ponuđena
 
 **Komponente (izmenjene):**
-- `site/components/bead-bar.js` – prošireno na 1–19: za 11–19 prikazuje 2 reda (10 zlatnih + jedinice u Montessori boji)
-- `site/components/bead-count-input.js` – max proširen na 19 (sa 10)
-- `site/scripts/i18n.js` – dodata ključna reč `chooseNum`
+- `docs/components/bead-bar.js` – prošireno na 1–19: za 11–19 prikazuje 2 reda (10 zlatnih + jedinice u Montessori boji)
+- `docs/components/bead-count-input.js` – max proširen na 19 (sa 10)
+- `docs/scripts/i18n.js` – dodata ključna reč `chooseNum`
 
 **Lekcija:**
-- `site/lessons/lesson-002.html` – 15 zadataka: 10 višestrukog izbora (`bead-choice`) + 5 upis broja (`bead-count-input`), isti task-sequencer pattern kao lesson-001
-- `site/lessons/lessons.js` – dodata lesson-002
+- `docs/lessons/lesson-002.html` – 15 zadataka: 10 višestrukog izbora (`bead-choice`) + 5 upis broja (`bead-count-input`), isti task-sequencer pattern kao lesson-001
+- `docs/lessons/lessons.js` – dodata lesson-002
 - `tests/lesson-002.spec.js` – 13 Playwright testova (svi zeleni)
 
 ### Sadržaj po aktivnostima
@@ -137,33 +181,33 @@ Izgled i ponašanje lekcija su isti (svi stari testovi prolaze, uključujući po
 ### Novo (fondacija + prva lekcija)
 
 **Dizajn sistem:**
-- `site/styles/tokens.css` – CSS custom properties: Montessori boje perli, UI paleta, razmaci (8px grid), radijusi, senke, tipografija, animacija
-- `site/styles/base.css` – reset, `@font-face` (Nunito self-hosted), layout klase, focus, reduced-motion
-- `site/assets/fonts/` – Nunito woff2 fajlovi (latin + latin-ext, 400/700/800)
+- `docs/styles/tokens.css` – CSS custom properties: Montessori boje perli, UI paleta, razmaci (8px grid), radijusi, senke, tipografija, animacija
+- `docs/styles/base.css` – reset, `@font-face` (Nunito self-hosted), layout klase, focus, reduced-motion
+- `docs/assets/fonts/` – Nunito woff2 fajlovi (latin + latin-ext, 400/700/800)
 
 **Infrastruktura:**
-- `site/index.html` – početna stranica, lista lekcija generisana iz lessons.js
-- `site/lessons/lessons.js` – jedini izvor istine o lekcijama
-- `site/scripts/math.js` – čiste math funkcije (`isCorrect`, `clamp`)
-- `site/scripts/feedback.js` – aria-live feedback helpers
-- `site/scripts/nav.js` – prethodni/sledeći link navigacija
+- `docs/index.html` – početna stranica, lista lekcija generisana iz lessons.js
+- `docs/lessons/lessons.js` – jedini izvor istine o lekcijama
+- `docs/scripts/math.js` – čiste math funkcije (`isCorrect`, `clamp`)
+- `docs/scripts/feedback.js` – aria-live feedback helpers
+- `docs/scripts/nav.js` – prethodni/sledeći link navigacija
 - `playwright.config.js` – Playwright konfiguracija (Chromium, pokreće http-server)
 
 **Komponente (nove):**
-- `site/components/bead-bar.js` – prikazuje N perli u Montessori boji
-- `site/components/bead-builder.js` – aktivnost: postavi perle za zadati broj kliktanjem +
-- `site/components/bead-count-input.js` – aktivnost: vidiš niz, upisuješ broj
-- `site/components/lesson-tabs.js` – tab kontejner sa URL hash navigacijom i ARIA tab pattern
+- `docs/components/bead-bar.js` – prikazuje N perli u Montessori boji
+- `docs/components/bead-builder.js` – aktivnost: postavi perle za zadati broj kliktanjem +
+- `docs/components/bead-count-input.js` – aktivnost: vidiš niz, upisuješ broj
+- `docs/components/lesson-tabs.js` – tab kontejner sa URL hash navigacijom i ARIA tab pattern
 
 **Lekcija:**
-- `site/lessons/lesson-001.html` – Brojevi do 10; task-sequencer prikaz jednog-po-jedan
+- `docs/lessons/lesson-001.html` – Brojevi do 10; task-sequencer prikaz jednog-po-jedan
 - `tests/lesson-001.spec.js` – 14 Playwright testova (svi zeleni)
 
 **Dokumentacija:**
-- `docs/architecture.md`, `docs/components.md`, `docs/pedagogy.md`, `docs/lessons.md` (na srpskom)
+- `documentation/architecture.md`, `documentation/components.md`, `documentation/pedagogy.md`, `documentation/lessons.md` (na srpskom)
 
 ### Privremeno / Otvorena pitanja
 
 - Hex vrednosti boja perli procenjene iz fotografija — potrebna potvrda nastavnika.
 - Adaptacija Aktivnosti 1 (+ dugme) — nastavnik da potvrdi da li odgovara pedagoškom cilju.
-- `site/styleguide.html` i `README.md` stavljeni na TODO listu.
+- `docs/styleguide.html` i `README.md` stavljeni na TODO listu.

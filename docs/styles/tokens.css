@@ -1,8 +1,8 @@
 /* Design tokens – single source of truth for all colors, sizes, spacing, radii, durations.
-   Follow docs/design-guidelines.md. Never use raw values outside this file. */
+   Follow documentation/design-guidelines.md. Never use raw values outside this file. */
 
 :root {
-  /* ── Montessori bead colors (standard, 1-10, from docs/pedagogy.md) ── */
+  /* ── Montessori bead colors (standard, 1-10, from documentation/pedagogy.md) ── */
   /* These are MATH colors — never reuse for UI elements (buttons, tabs, feedback) */
   --bead-color-1:  #e63946;  /* 1  – red */
   --bead-color-2:  #2dc653;  /* 2  – green */
@@ -16,11 +16,14 @@
   --bead-color-10: #f4a100;  /* 10 – golden */
   --bead-color-7-border: #bbb7a8; /* outline so the cream bead 7 is visible on white */
 
-  /* ── Montessori addition strip board (from workbook p. 16, see docs/pedagogy.md) ── */
+  /* ── Montessori addition strip board (from workbook p. 16, see documentation/pedagogy.md) ── */
   /* MATH colors: blue strip = first addend, red strip = second addend */
-  --strip-blue:  #2E6FB8;   /* white label contrast 5.1:1 */
-  --strip-red:   #C0392B;   /* white label contrast 5.4:1 */
-  --strip-label: #FFFFFF;   /* number written at the end of a strip */
+  /* Soft blue / salmon like the workbook; the number on a strip is navy (≥ 4.6:1) */
+  --strip-blue:       #5B9BE0;
+  --strip-blue-edge:  #3A78C0;   /* darker outline so the strip stands out on white */
+  --strip-red:        #EE6F5E;
+  --strip-red-edge:   #C9503F;
+  --strip-label:      #1A2D50;   /* number written at the end of a strip */
 
   /* ── UI palette – pastel blue, child-friendly ── */
   --color-bg:          #F4F8FF;   /* soft blue-white */

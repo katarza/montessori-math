@@ -91,10 +91,11 @@ class StripBoardBuild extends ActivityElement {
 
   _stepper(color, label, addLabel, removeLabel) {
     return `
-      <div class="stepper">
+      <div class="stepper" role="group" aria-label="${label}">
         <button type="button" class="btn-step" data-strip="${color}" data-delta="-1"
                 aria-label="${removeLabel}">−</button>
-        <span class="stepper__name"><span class="swatch swatch--${color}" aria-hidden="true"></span>${label}</span>
+        <span class="swatch swatch--${color}" aria-hidden="true"></span>
+        <span class="sr-only">${label}</span>
         <button type="button" class="btn-step" data-strip="${color}" data-delta="1"
                 aria-label="${addLabel}">+</button>
       </div>`;
@@ -131,18 +132,16 @@ class StripBoardBuild extends ActivityElement {
           gap: var(--space-3) var(--space-5);
         }
         .stepper { display: flex; align-items: center; gap: var(--space-2); }
-        .stepper__name {
-          display: inline-flex;
-          align-items: center;
-          gap: var(--space-2);
-          min-width: 7.5rem;
-          justify-content: center;
-          font-weight: 700;
-          color: var(--color-text-muted);
+        /* A short piece of strip shows which color the buttons change (no text) */
+        .swatch {
+          width: 3.5rem;
+          height: 1.75rem;
+          border-radius: var(--radius-sm);
+          box-sizing: border-box;
+          box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.08);
         }
-        .swatch { width: 1.25rem; height: 1.25rem; border-radius: 4px; }
-        .swatch--blue { background: var(--strip-blue); }
-        .swatch--red  { background: var(--strip-red); }
+        .swatch--blue { background: var(--strip-blue); border: 2px solid var(--strip-blue-edge); }
+        .swatch--red  { background: var(--strip-red);  border: 2px solid var(--strip-red-edge); }
 
         .btn-step {
           width: var(--touch-target);

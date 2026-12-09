@@ -124,15 +124,16 @@ class StripBoardTable extends ActivityElement {
         .rows {
           width: 100%;
           display: grid;
-          grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
-          gap: var(--space-2) var(--space-4);
+          /* 2 columns on phones, 3 on tablets (like the workbook columns) */
+          grid-template-columns: repeat(auto-fit, minmax(8.25rem, 1fr));
+          gap: var(--space-2) var(--space-3);
         }
         .row {
           display: flex;
           align-items: center;
           justify-content: center;
-          gap: var(--space-2);
-          padding: var(--space-1) var(--space-2);
+          gap: var(--space-1);
+          padding: var(--space-1);
           border-radius: var(--radius-md);
           transition: background var(--duration-base) ease;
         }
@@ -143,7 +144,7 @@ class StripBoardTable extends ActivityElement {
           white-space: nowrap;
           color: var(--color-text);
         }
-        input[type="number"] { width: 3.75rem; font-size: clamp(1.25rem, 4vw, 1.75rem); }
+        input[type="number"] { width: 3.25rem; font-size: clamp(1.25rem, 4vw, 1.75rem); }
 
         .row--correct { background: var(--color-success-soft); }
         .row--correct input:disabled {

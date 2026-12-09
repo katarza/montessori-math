@@ -10,7 +10,7 @@ const browserGlobals = Object.fromEntries([
 
 export default [
   {
-    files: ['site/**/*.js'],
+    files: ['docs/**/*.js'],
     languageOptions: {
       ecmaVersion: 2023,
       sourceType: 'module',
