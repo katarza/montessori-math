@@ -46,6 +46,7 @@ Each lesson has one accent theme, chosen with `<body data-accent="name">` and li
 | `teal` | `#147A74` | lesson-002 (white text 5.2:1) |
 | `orange` | `#C2501D` | lesson-003 (white text 4.7:1) |
 | `plum` | `#8A3FA0` | lesson-004 (white text 6.4:1) |
+| `berry` | `#B83275` | lesson-005 (white text 5.6:1; darker than bead 3 pink so it is not confused with it) |
 
 To add a theme: add `[data-accent="name"] { … }` in `tokens.css` and a chip in `styleguide.html`.
 
@@ -115,7 +116,7 @@ To add a theme: add `[data-accent="name"] { … }` in `tokens.css` and a chip in
 
 - Header order is fixed: home link `←` · `h1` (`flex: 1`, ellipsis) · task counter · script toggle (always top-right).
 - `body` is a full-height flex column with `overflow: hidden`; `main` takes the rest, centers the task with auto margins and scrolls (`overflow-y: auto`) only when a task is taller than the screen (`lesson.css`).
-- `.task-wrap` (max-width 560px) stacks: instruction `.task-instr` → component → `.btn-next`.
+- `.task-wrap` (max-width 560px) stacks: instruction `.task-instr` → component → `.btn-next`. Components that declare `static wide = true` get `.task-wrap--wide` (max-width 960px) and use `columnsCSS`: two columns (task left, answer right) when the card is ≥ 800px wide, one column below that.
 - There is **no footer navigation** between lessons; the child returns home with `←`.
 
 ### Task card (the core building block)
@@ -153,8 +154,8 @@ Design mobile-first, optimize for tablet (main device).
 |---|---|---|
 | Phone | 360–599px | compact header (title ellipsis), task card full width minus gutters, controls may wrap |
 | Tablet portrait | 600–899px | card at max 560px, centered |
-| Tablet landscape / laptop | 900–1199px | same, more white space |
-| Desktop | ≥ 1200px | same; content never stretches wider than the task column |
+| Tablet landscape / laptop | 900–1199px | wide components switch to two columns; others same, more white space |
+| Desktop | ≥ 1200px | wide components: two columns, card up to 960px; others: 560px task column |
 
 - Prefer intrinsic layouts (`flex-wrap`, `minmax`, `clamp`) over breakpoints.
 - **Bead bars never wrap.** A bar of 8 beads broken into 6 + 2 (or 2 × 2) misrepresents the quantity. Components shrink beads on small screens with `--bead-size` (and `--bead-bar-padding`) on a parent instead. Check the longest bar of every task at 360px and 390px.

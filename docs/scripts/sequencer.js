@@ -164,6 +164,8 @@ export function initLesson({ tasks }) {
 
     const wrap = document.createElement('div');
     wrap.className = 'task-wrap';
+    // Components with a two-column layout declare `static wide = true`; they get a wider card.
+    if (customElements.get(task.tag)?.wide) wrap.classList.add('task-wrap--wide');
     if (instrEl) wrap.append(instrEl);
     wrap.append(el, nextBtn);
 

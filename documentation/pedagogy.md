@@ -41,3 +41,12 @@ Odozgo nadole: **3, 5, 1, 7, 2, 8, 4, 10, 6, 9** (svi brojevi 1–10, permutovan
 
 Nijanse su meke, bliske svetloplavoj i lososovoj iz radnog lista; broj na traci je tamnoplav (kontrast 4.7:1 na plavoj, 4.6:1 na crvenoj), a tamnija ivica odvaja traku od bele table. Ove boje su matematičke — ne koriste se za dugmad ni poruke.
 
+## Oduzimanje precrtavanjem perli (lesson-005)
+
+| Konvencija | Status | Izvor |
+|------------|--------|-------|
+| Umanjenik = niz perli; precrtava se onoliko perli koliko pokazuje umanjilac | **potvrđeno** | radni list str. 20–21 (primeri 9−7 i 4−1) |
+| Perle se precrtavaju **sleva**; preostale perle (desno) su uokvirene isprekidanom linijom | **potvrđeno** | radni list str. 20, primer |
+| Rezultat se prikazuje kao traka u Montessori boji tog broja (npr. 2 = zelena) | **potvrđeno** | radni list str. 20–21 |
+| Akt. 13 crta neobojene perle (samo obris); token `--bead-plain` / `--bead-plain-border` | **potvrđeno** (izgled) / privremeno (nijansa obrisa) | radni list str. 20 |
+| Kosa crta preko perle je tamna (u radnom listu crvena) | privremeno | da se ne meša sa crvenom perlom 1 |

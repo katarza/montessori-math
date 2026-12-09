@@ -32,6 +32,12 @@ export const lessons = [
     file: 'lesson-004.html',
     accent: 'plum',
   },
+  {
+    id: 'lesson-005',
+    title: { lat: 'Značenje oduzimanja', cyr: 'Значење одузимања' },
+    file: 'lesson-005.html',
+    accent: 'berry',
+  },
 ];
 
 /**

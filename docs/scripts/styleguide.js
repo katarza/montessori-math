@@ -61,7 +61,7 @@ renderChips('ui-chips', uiColors);
 // Accent chips: data-accent on the chip activates that theme's --accent variable.
 renderChips(
   'accent-chips',
-  ['purple', 'teal', 'orange', 'plum'].map((n) => [n, '--accent']),
+  ['purple', 'teal', 'orange', 'plum', 'berry'].map((n) => [n, '--accent']),
   (chip, name) => {
     chip.dataset.accent = name;
     return chip;

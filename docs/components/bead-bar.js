@@ -8,9 +8,12 @@ import { ScriptAwareElement } from './base-elements.js';
  *   For 1–10: N beads in the standard color for that number.
  *   For 11–19: a golden 10-bar on top + (N-10) unit-colored beads below.
  *
- * @attr {number} count - Number of beads to show (0–19).
+ * @attr {number}  count - Number of beads to show (0–19).
+ * @attr {boolean} plain - Outlined beads without Montessori colors (workbook pages that
+ *                         show uncolored beads, e.g. lesson-005 Aktivnost 13).
  * @cssprop --bead-size          - diameter of one bead
  * @cssprop --bead-bar-padding   - space around each row (default: space-2 space-3)
+ * @cssprop --bead-bar-gap       - space between beads (default: space-1)
  *
  * @example
  * <bead-bar count="5"></bead-bar>
@@ -18,7 +21,7 @@ import { ScriptAwareElement } from './base-elements.js';
  */
 class BeadBar extends ScriptAwareElement {
   static get observedAttributes() {
-    return ['count'];
+    return ['count', 'plain'];
   }
 
   attributeChangedCallback() {
@@ -31,7 +34,8 @@ class BeadBar extends ScriptAwareElement {
     const units = isTeen ? n - 10 : n;
 
     const row = (length, color) => {
-      const bead = `<span class="bead bead--${color}"></span>`;
+      const cls = this.hasAttribute('plain') ? 'bead--plain' : `bead--${color}`;
+      const bead = `<span class="bead ${cls}"></span>`;
       return `<div class="bar">${bead.repeat(length)}</div>`;
     };
 
@@ -51,7 +55,7 @@ class BeadBar extends ScriptAwareElement {
           align-items: center;
           justify-content: center;
           flex-wrap: wrap;
-          gap: var(--space-1);
+          gap: var(--bead-bar-gap, var(--space-1));
           /* A parent may tighten this when space is short (e.g. bead-add-equation on phones) */
           padding: var(--bead-bar-padding, var(--space-2) var(--space-3));
         }
@@ -63,10 +67,17 @@ class BeadBar extends ScriptAwareElement {
           border-radius: 50%;
           display: inline-block;
           flex-shrink: 0;
+          box-sizing: border-box; /* the outlined bead 7 is not bigger than the others */
           box-shadow: 0 2px 6px rgb(0 0 0 / 0.15);
         }
 
         ${beadColorsCSS('bead')}
+        .bead--plain {
+          background: var(--bead-plain);
+          border: 2px solid var(--bead-plain-border);
+          box-sizing: border-box;
+          box-shadow: none;
+        }
       </style>
       <div class="wrap" role="img" aria-label="${t().beadLabel(n)}">
         ${isTeen ? row(10, 10) : ''}

@@ -149,15 +149,6 @@ class StripBoardBuild extends ActivityElement {
         .swatch--blue { background: var(--strip-blue); border: 2px solid var(--strip-blue-edge); }
         .swatch--red  { background: var(--strip-red);  border: 2px solid var(--strip-red-edge); }
 
-        .btn-step {
-          width: var(--touch-target);
-          height: var(--touch-target);
-          font-size: 1.75rem;
-          background: var(--color-surface);
-          border: 2px solid var(--color-border);
-          color: var(--color-text);
-        }
-        .btn-step:hover:not(:disabled) { background: var(--color-primary-soft); border-color: var(--color-primary); }
 
         .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
       </style>

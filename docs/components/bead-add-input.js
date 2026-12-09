@@ -7,6 +7,7 @@ import {
   numberInputCSS,
   feedbackCSS,
   srOnlyCSS,
+  operatorCSS,
 } from '../scripts/component-styles.js';
 import { ActivityElement } from './base-elements.js';
 
@@ -55,6 +56,7 @@ class BeadAddInput extends ActivityElement {
     this.shadowRoot.innerHTML = `
       <style>
         ${stageCSS}
+        ${operatorCSS}
         ${buttonCSS}
         ${numberInputCSS}
         ${feedbackCSS}
@@ -71,14 +73,8 @@ class BeadAddInput extends ActivityElement {
           --bead-size: clamp(1rem, 3.5vw, 1.75rem);
         }
 
-        .op {
-          font-size: clamp(2rem, 5vw, 3rem);
-          font-weight: 800;
-          line-height: 1;
-          color: var(--color-primary);
-          font-variant-numeric: tabular-nums;
-          user-select: none;
-        }
+        /* Bigger operators here: the formula row is the whole task */
+        .op { font-size: clamp(2rem, 5vw, 3rem); }
 
         input[type="number"] { width: 5rem; }
 

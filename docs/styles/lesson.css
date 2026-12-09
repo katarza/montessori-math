@@ -57,6 +57,10 @@ main > * {
   align-items: center;
   gap: var(--space-4);
 }
+/* Wider card for components with a two-column layout (columnsCSS) */
+.task-wrap--wide {
+  max-width: 960px;
+}
 
 /* Task instruction line */
 .task-instr {

@@ -16,6 +16,10 @@
   --bead-color-10: #f4a100; /* 10 – golden */
   --bead-color-7-border: #bbb7a8; /* outline so the cream bead 7 is visible on white */
 
+  /* Uncolored beads (workbook pages drawn as outlines, e.g. subtraction p. 20) */
+  --bead-plain: #ffffff;
+  --bead-plain-border: #5a6478;
+
   /* ── Montessori addition strip board (from workbook p. 16, see documentation/pedagogy.md) ── */
   /* MATH colors: blue strip = first addend, red strip = second addend */
   /* Soft blue / salmon like the workbook; the number on a strip is navy (≥ 4.6:1) */
@@ -116,6 +120,13 @@
   --accent-dk: #6e2f80;
   --accent-soft: #f3e6f7;
   --accent-rgb: 138 63 160;
+}
+/* white 5.6:1 — workbook subtraction pages are pink */
+[data-accent='berry'] {
+  --accent: #b83275;
+  --accent-dk: #8e2259;
+  --accent-soft: #fbe6f0;
+  --accent-rgb: 184 50 117;
 }
 
 /* On a lesson page the accent replaces the whole primary color family. */

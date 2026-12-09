@@ -115,3 +115,57 @@ test('home page lists every lesson and translates', async ({ page }) => {
   await expect(page.locator('.skip-link')).toHaveText('Прескочи на садржај');
   await page.getByRole('button', { name: 'Lat' }).click();
 });
+
+test('palette strips never wrap, even at 360px (a wrapped strip misrepresents the number)', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  for (const url of ['/lessons/lesson-003.html?t=13', '/lessons/lesson-005.html?t=6']) {
+    await page.goto(url);
+    const heights = await page
+      .locator('.beads')
+      .evaluateAll((rows) => rows.map((r) => r.getBoundingClientRect().height));
+    expect(heights.length).toBeGreaterThan(0);
+    // one row of beads is at most 12px high (largest small bead)
+    for (const h of heights) expect(h).toBeLessThanOrEqual(13);
+  }
+});
+
+test('bead bars in equations stay on one row at phone widths', async ({ page }) => {
+  // lesson-003 tasks 17–19 and lesson-005 tasks 12–15 are bead-add-equation
+  const pages = [
+    ...[17, 18, 19].map((t) => `/lessons/lesson-003.html?t=${t}`),
+    ...[12, 13, 14, 15].map((t) => `/lessons/lesson-005.html?t=${t}`),
+  ];
+  for (const width of [360, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const url of pages) {
+      await page.goto(url);
+      const wrapped = await page.locator('bead-add-equation').evaluate((host) =>
+        [...host.shadowRoot.querySelectorAll('bead-bar')].some((bar) => {
+          const tops = [...bar.shadowRoot.querySelectorAll('.bead')].map((b) => b.offsetTop);
+          return new Set(tops).size > 1; // beads on more than one line = wrapped
+        }),
+      );
+      expect(wrapped, `${url} at ${width}px`).toBe(false);
+    }
+  }
+});
+
+test('wide components: two columns on a computer, one column on a phone', async ({ page }) => {
+  const layout = () =>
+    page.locator('bead-sub-cross').evaluate((host) => {
+      const problem = host.shadowRoot.querySelector('.problem').getBoundingClientRect();
+      const palette = host.shadowRoot.querySelector('.palette').getBoundingClientRect();
+      return { sideBySide: palette.left >= problem.right, below: palette.top >= problem.bottom };
+    });
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/lessons/lesson-005.html?t=1');
+  await expect(page.locator('.task-wrap')).toHaveClass(/task-wrap--wide/);
+  expect((await layout()).sideBySide).toBe(true);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/lessons/lesson-005.html?t=1');
+  expect((await layout()).below).toBe(true);
+});

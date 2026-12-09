@@ -14,6 +14,16 @@ export function add(a, b) {
 }
 
 /**
+ * Difference a − b (first grade: a ≥ b, so the result is never negative).
+ * @param {number} a - minuend
+ * @param {number} b - subtrahend
+ * @returns {number}
+ */
+export function subtract(a, b) {
+  return a - b;
+}
+
+/**
  * Reads a whole number typed by the child.
  * @param {string} raw - input value, e.g. "12" or ""
  * @returns {number|null} the number, or null when the field is empty / not a number

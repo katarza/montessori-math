@@ -45,6 +45,7 @@ docs/                         Statički sajt — jedino ovo ide na hosting (GitH
     bead-add-input.js         Aktivnost: a + b, upiši zbir
     bead-add-build.js         Aktivnost: a + b, prevuci/tapni traku sa zbirom
     bead-add-equation.js      Aktivnost: upiši a, b i zbir ispod traka
+    bead-sub-cross.js         Aktivnost: oduzimanje precrtavanjem perli + izbor trake sa rezultatom
     strip-board.js            Animirana Montessori tabla sa trakama (prikaz) + mountStripBoard()
     strip-board-build.js      Aktivnost: napravi plavu i crvenu traku, upiši zbir
     strip-board-table.js      Aktivnost: cela tabela sabiranja (9 redova) uz tablu sa trakama
@@ -54,8 +55,9 @@ docs/                         Statički sajt — jedino ovo ide na hosting (GitH
     script-toggle.js          Dugme Lat / Ћир: initScriptToggle(onChange) — koriste ga početna strana i sequencer
     home.js                   Početna strana: kartice lekcija iz lessons.js + prevod
     styleguide.js             Style guide: uzorci boja i primeri nizova perli
-    math.js                   Čiste matematičke funkcije (add, parseNumber, clamp, shuffle)
+    math.js                   Čiste matematičke funkcije (add, subtract, parseNumber, clamp, shuffle)
     component-styles.js       Zajednički CSS za komponente (dugmad, input, poruke, boje perli)
+    strip-palette.js          Paleta traka 1…max + polje za rezultat (bead-add-build, bead-sub-cross)
   styles/
     tokens.css                Svi CSS tokeni: boje, razmaci, radijusi, animacija, akcentne teme lekcija
     base.css                  Reset, @font-face (Nunito), zaglavlje, početna strana, .task-card
@@ -133,6 +135,7 @@ tests/                        Playwright testovi (jedan fajl po lekciji + shared
 | `lessons.js` kao jedini izvor | Početna strana, naslov lekcije i naslov taba uvek sinhronizovani |
 | Jedna klasa `.task-card` za sve zadatke | Isti izgled u svim lekcijama; nova komponenta ne traži izmenu CSS-a |
 | Tabla sa trakama ostaje isti element između crtanja | Animacija spajanja traka se ne ponavlja pri svakom kliku, samo kad treba |
+| Široki raspored po komponenti (`static wide`, container query) | Na računaru koristi prostor (dve kolone), na telefonu ostaje jedna kolona; svaka komponenta sama odlučuje, sequencer ne vodi spisak |
 | Akcentne teme u `tokens.css` | Nema sirovih boja u HTML fajlovima lekcija |
 | Sajt u folderu `docs/`, dokumentacija u `documentation/` | GitHub Pages može da objavi sajt direktno iz foldera `/docs` na grani, bez build koraka i bez posebne grane |
 | Self-hosted Nunito | Bez CDN zavisnosti, radi offline |

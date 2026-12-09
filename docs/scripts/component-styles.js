@@ -75,6 +75,20 @@ export const buttonCSS = `
     color: var(--color-text-muted);
   }
   .btn-reset:hover:not(:disabled) { background: var(--color-border); }
+
+  /* Square − / + stepper buttons (strips, crossing beads) */
+  .btn-step {
+    width: var(--touch-target);
+    height: var(--touch-target);
+    font-size: 1.75rem;
+    background: var(--color-surface);
+    border: 2px solid var(--color-border);
+    color: var(--color-text);
+  }
+  .btn-step:hover:not(:disabled) {
+    background: var(--color-primary-soft);
+    border-color: var(--color-primary);
+  }
 `;
 
 /** Big number input used for answers (width is set by each component). */
@@ -139,6 +153,53 @@ export const feedbackCSS = `
   }
   @media (prefers-reduced-motion: reduce) {
     .feedback--retry, .celebrate { animation: none; }
+  }
+`;
+
+/** Math operators (+ − =) between bead bars and inputs, in the lesson accent color. */
+export const operatorCSS = `
+  .op {
+    font-size: clamp(1.5rem, 4vw, 2.5rem);
+    font-weight: 800;
+    line-height: 1;
+    color: var(--color-primary);
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    user-select: none;
+    flex-shrink: 0;
+  }
+`;
+
+/**
+ * Responsive two-column layout for components that declare `static wide = true`.
+ * Markup: <div class="columns"><div class="col">…</div><div class="col">…</div></div>
+ * - Narrow card (phone, tablet portrait): one column, items in their normal order.
+ * - Wide card (computer, tablet landscape): the two .col sit side by side.
+ * The component measures its own width (container query), not the screen.
+ */
+export const columnsCSS = `
+  :host { container-type: inline-size; }
+  .columns {
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+  }
+  .col { display: contents; }
+  @container (min-width: 800px) {
+    .columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      column-gap: var(--space-6);
+    }
+    .col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--space-4);
+    }
   }
 `;
 

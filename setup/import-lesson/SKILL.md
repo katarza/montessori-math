@@ -20,29 +20,31 @@ Static site, vanilla ES modules, no build step. Lessons use a **single-task sequ
 | Script toggle | `docs/scripts/script-toggle.js` | `initScriptToggle(onChange)` — Lat/Ћир buttons, aria-pressed, skip link; used by home page and sequencer |
 | Page scripts | `docs/scripts/home.js`, `docs/scripts/styleguide.js`, `docs/lessons/<id>.js` | no inline `<script>` in HTML, so ESLint checks every line |
 | Base classes | `docs/components/base-elements.js` | `ScriptAwareElement` (display: `_intAttr`, `_intListAttr`), `ActivityElement` (activities: `_setFeedback`, `_clearFeedback`, `_feedbackRegion`, `_updateFeedback`, `_markSolved`) |
-| Shared component CSS | `docs/scripts/component-styles.js` | `stageCSS`, `buttonCSS` (`.btn-check`, `.btn-reset`), `numberInputCSS`, `feedbackCSS` (incl. ✓ celebrate + retry wiggle), `beadColorsCSS(prefix, border)`, `srOnlyCSS` |
+| Shared component CSS | `docs/scripts/component-styles.js` | `stageCSS`, `buttonCSS` (`.btn-check`, `.btn-reset`, `.btn-step` for −/+), `operatorCSS` (`.op` for + − =), `columnsCSS` (two columns when the card is ≥ 800px), `numberInputCSS`, `feedbackCSS` (incl. ✓ celebrate + retry wiggle), `beadColorsCSS(prefix, border)`, `srOnlyCSS` |
+| Strip palette | `docs/scripts/strip-palette.js` | "pick the strip" UI: `stripPaletteHTML({ max, placed, locked, msgType, columns, str })` (`columns: 3` = compact, 3 rows), `resultSlotHTML(...)`, `stripPaletteCSS`, `smallBeadsHTML(n)` — strips never wrap; a chosen strip is only orange after a failed check |
 | Strings | `docs/scripts/i18n.js` | `t()`, `plural()`; every key in `lat` and `cyr` (a test enforces it) |
-| Math | `docs/scripts/math.js` | `add`, `parseNumber` (typed value → number or `null`), `clamp`, `shuffle` |
-| Tokens | `docs/styles/tokens.css` | colors, spacing, radii, motion, `--bead-color-1…10`, `--bead-color-7-border`, `--color-on-primary`, `--strip-blue`, `--strip-red`, `--strip-label`, accent themes `[data-accent="purple|teal|orange|plum"]` |
+| Math | `docs/scripts/math.js` | `add`, `subtract`, `parseNumber` (typed value → number or `null`), `clamp`, `shuffle` |
+| Tokens | `docs/styles/tokens.css` | colors, spacing, radii, motion, `--bead-color-1…10`, `--bead-color-7-border`, `--bead-plain`, `--bead-plain-border`, `--color-on-primary`, `--strip-blue`, `--strip-red`, `--strip-label`, accent themes `[data-accent="purple|teal|orange|plum|berry"]` |
 | Layout | `base.css` (`.task-card`, header, home) · `lesson.css` (lesson page, `.btn-next`, `.btn-restart`, celebration) | |
 
 Existing components (details and attributes in `documentation/components.md` — always check there first):
 
 | Component | Child does | Attributes |
 |---|---|---|
-| `bead-bar` | (display) bead bar 0–19; 11–19 = golden ten + units | `count`; CSS vars `--bead-size`, `--bead-bar-padding` |
+| `bead-bar` | (display) bead bar 0–19; 11–19 = golden ten + units | `count`, `plain` (outlined, uncolored); CSS vars `--bead-size`, `--bead-bar-padding`, `--bead-bar-gap` |
 | `bead-builder` | adds/removes beads to build a number | `target` 1–10 |
 | `bead-count-input` | types the number of beads | `count` 1–19, `no-reset` |
 | `bead-choice` | picks the number from options | `count`, `options="5,15,16"`, `no-reset` |
 | `bead-match` | pairs bead bars with numbers | `pairs='[1,9,15]'` |
 | `bead-add-input` | a + b, types the sum | `a`, `b` 1–9 |
 | `bead-add-build` | a + b, drags/taps the strip with the sum | `a`, `b` 1–9 |
-| `bead-add-equation` | writes a, b and the sum under the bars | `a`, `b` 1–9 |
+| `bead-add-equation` | writes a, b and the result under the bars | `a`, `b` 1–9, `op="minus"` for subtraction |
+| `bead-sub-cross` | subtraction: crosses out b beads of a (−/+), picks the strip that is left; rows aligned bead under bead | `a` 1–9, `b` 1–a, `sign`, `plain`, `preset` |
 | `strip-board` | (display) animated Montessori strip board 1–18: blue strip = first addend, red joins it, sum field lights up; `replay()` | `blue`, `red` 0–9, `highlight` |
 | `strip-board-build` | builds blue + red strip with −/+, writes the sum | `a`, `b` 1–9, `preset` |
 | `strip-board-table` | one addition table (9 rows); focused row slides its strips onto the board | `a` 1–9, `order="6,9,4,…"` |
 
-Existing i18n instruction keys: `instrBuild`, `instrCount`, `instrChoice`, `instrMatch`, `instrJoin`, `instrJoinBuild`, `instrAdd`, `instrAddCount`, `instrAddEquation`, `instrStripBuild`, `instrStripTable`. Feedback keys: `bravoMsg`, `tooManyMsg`, `needMore`, `correctMsg`, `addCorrectMsg`, `retryMsg`, `emptyMsg`, `stripBlueMsg`, `stripRedMsg`, `tableDoneMsg`, `tableRetryMsg`, `tableKeepGoing`.
+Existing i18n instruction keys: `instrBuild`, `instrCount`, `instrChoice`, `instrMatch`, `instrJoin`, `instrJoinBuild`, `instrAdd`, `instrAddCount`, `instrAddEquation`, `instrStripBuild`, `instrStripTable`, `instrSubCross`, `instrSubEquation`. Feedback keys: `bravoMsg`, `tooManyMsg`, `needMore`, `correctMsg`, `addCorrectMsg`, `retryMsg`, `emptyMsg`, `stripBlueMsg`, `stripRedMsg`, `tableDoneMsg`, `tableRetryMsg`, `tableKeepGoing`, `crossMsg`, `pickStripMsg`, `subCorrectMsg` (a, b, result).
 
 ## 1. Make sure the project foundation exists (first run only)
 
@@ -123,7 +125,7 @@ Rules learned from the existing code:
 - **Don't wipe what the child typed:** if only the message changes, update just the feedback element (`this._updateFeedback()`, see `bead-add-equation`); keep typed values across a script-change re-render.
 - **Styles:** reuse `component-styles.js`; colors only via tokens (`var(--…)`), no hex values and no `#fff` (use `--color-on-primary`); bead colors only via `beadColorsCSS()`; new token → `tokens.css` + `styleguide.html`. No inline `style=""` in HTML.
 - **`innerHTML`** only with `t()` strings and numbers; anything else → `textContent`.
-- **Bead bars must not wrap** (a wrapped bar misrepresents the quantity). Tighten with `--bead-size` / `--bead-bar-padding` on a parent.
+- **Bead bars must not wrap** (a wrapped bar misrepresents the quantity). Tighten with `--bead-size` / `--bead-bar-padding` / `--bead-bar-gap` on a parent; `tests/shared.spec.js` checks equations and palettes at 360/390px — add new layouts with bead bars to that test.
 - **Timers** (`setTimeout`) are cleared in `disconnectedCallback` (call `super.disconnectedCallback()`).
 - No unused code: don't leave dead functions, exports or CSS classes behind.
 - Every activity should have a "↺ Pokušaj ponovo" option unless the lesson explicitly hides it (`no-reset`).
@@ -131,6 +133,15 @@ Rules learned from the existing code:
 - **Workbook concept, interactive form:** keep the workbook material (bead bars, strip board…) and its meaning; replace the paper action (cutting, gluing, coloring) with a direct manipulation (+/−, tap, drag) whose result is shown on the material. Record each adaptation in `documentation/lessons.md` as "nastavnik da potvrdi".
 - **Long workbook columns:** one workbook column/table = one task with several rows (see `strip-board-table`), rather than dozens of one-sum screens. Correct rows lock green, wrong rows turn orange and keep their value.
 - A task taller than the screen is fine: `main` scrolls; don't shrink touch targets below 48px to make it fit.
+- **A new operation = an option, not a copy.** Subtraction reused `bead-add-equation` through `op="minus"` (an `OPERATIONS` table: sign, calc, message keys) instead of a second equation component. Look up options with `Object.hasOwn`, so an odd attribute value never picks a prototype property.
+- **"Selected" is not "wrong".** If choosing is separate from checking (a "Proveri" button), show the choice in the accent color; use orange only after a check failed.
+- **i18n functions format, they don't calculate:** pass computed values in (`subCorrectMsg(a, b, result)`, `minuendLabel(n, crossed, left)`).
+- **Quantities that are compared must line up:** when one bar is taken from / matched with another, draw both with the same bead size and spacing, left-aligned, bead under bead (grid: operator | beads | operator), and test the alignment.
+- **Use the space on computers:** a component with several parts (problem + answer area) declares `static wide = true` and uses `columnsCSS` (`.columns > .col` ×2): two columns on wide cards, one column on phones. Decide by the card width (container query), not the screen; the sequencer reads `wide`, so no lists of tag names.
+- **Instructions are short:** one sentence a 6-year-old can follow ("Precrtaj perle, pa izaberi traku sa rezultatom."); the layout itself should make the rest obvious.
+- **Prefer "fits the phone screen" over scrolling** for a single task: compact palettes (3 columns), smaller gaps, buttons in one row — but never below 48px touch targets. Add a test that `#main` does not overflow at 390×844 and 360×740.
+- **Worked examples:** only the lesson's first task starts pre-solved (`preset`); later workbook examples are solved by the child.
+- **Uncertain counts in photos:** crop and enlarge the region (PowerShell `System.Drawing`) and count again before writing numbers; colored Montessori bars can be cross-checked by color.
 
 ### 4c. Lesson page `docs/lessons/<id>.html`
 
@@ -191,7 +202,7 @@ Before reporting, review **the whole site**, not only the new lesson, the way a 
 | Robustness | bad attributes or input never throw (`_intAttr`, `_intListAttr`, `parseNumber`); timers/listeners cleaned up |
 | Accessibility | real buttons/inputs, labels, `role="status"` feedback, one `h1` per page, focus visible and not clipped, 48px targets, reduced motion |
 | i18n | Lat ↔ Ћир switch updates everything visible, including feedback and the skip link |
-| Tests & tooling | Prettier + lint clean, lint covers all JS (no inline scripts); tests cover new behavior; consistency tests pass; no generated files in Git |
+| Tests & tooling | Prettier + lint clean; layout rules that matter for the math (strips/bars never wrap) have a test, lint covers all JS (no inline scripts); tests cover new behavior; consistency tests pass; no generated files in Git |
 | Content | student-facing text gender-neutral and age-appropriate; texts that apply to every lesson (celebration…) don't mention one lesson's material |
 | Docs | `documentation/` matches the code; open questions listed |
 
@@ -203,6 +214,11 @@ Lessons learned so far (keep adding):
 - When a bulk replacement touches a helper's own definition, it can make the helper call itself — re-read the helper after any bulk edit.
 - Playwright `toHaveScreenshot` tolerates small color shifts: a darker accent passed unchanged. After an intended color change, still run `--update-snapshots` and look at the new reference images.
 - Shared texts must fit every lesson: "Sve perle su na svom mestu" was wrong for the strip-board lesson.
+- When a second component needs a UI that already exists inside another one (the strip palette), extract it into a shared module first, then use it in both — the extraction also fixed an old bug (10-bead strip wrapping) for both.
+- Screenshots at 360/390px find problems tests don't (wrapped strips, misleading colors); look at every new task type at phone width.
+- Bulk regex edits of imports must handle multi-line imports with a trailing comma (`srOnlyCSS,, operatorCSS`) — lint caught it.
+- When something doesn't fit, **measure in the browser** (`getBoundingClientRect`, `gridTemplateColumns` via a throw-away Playwright script) instead of guessing sizes: it revealed that the outlined bead 7 was 4px wider than the others (missing `box-sizing: border-box`), a bug in every lesson.
+- A slash, frame or highlight drawn with CSS on one element (`::after`, a positioned box driven by `--crossed`) animates the operation without re-rendering, like `strip-board`.
 
 ## 8. Report
 

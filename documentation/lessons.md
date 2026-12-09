@@ -6,6 +6,7 @@
 | lesson-002  | Brojevi do 19  | Brojanje 11–19 | input/lesson-002/ | 3               |
 | lesson-003  | Značenje sabiranja | Sabiranje do 10 | input/lesson-003/ | 3 (+ 2 varijacije) |
 | lesson-004  | Tabele sabiranja | Sabiranje do 18, tabla sa trakama | input/lesson-004/ | 4 |
+| lesson-005  | Značenje oduzimanja | Oduzimanje do 9 | input/lesson-005/ | 3 |
 
 ---
 
@@ -109,3 +110,29 @@ Redosled drugog sabirka u svakoj tabeli je prepisan iz radnog lista (svaka kolon
 - Tačne nijanse plave i crvene trake (vidi `documentation/pedagogy.md`) — sada meke, kao u radnom listu.
 - Na telefonu (360–390px) tabela od 9 redova je viša od ekrana — sadržaj se skroluje unutar stranice.
 
+---
+
+## lesson-005 – Značenje oduzimanja
+
+**Fajl:** `docs/lessons/lesson-005.html` + `lesson-005.js`
+**Izvor:** `input/lesson-005/` — 1.jpg = str. 20, 2.jpg = str. 21, 3.jpg = str. 22 (fotografija okrenuta).
+**Boja:** berry (nova tema, roze kao u radnom listu) · **16 zadataka** · redosled kao u radnom listu
+
+| Zadaci | Radni list | Komponenta | Sadržaj |
+|--------|-----------|------------|---------|
+| 1–5 | Aktivnost 13 (str. 20) — neobojene perle, bez znaka „−" | `<bead-sub-cross plain>` | 9−7 (primer, perle već precrtane), 7−4, 6−3, 8−2, 5−3 |
+| 6–12 | Aktivnost 14 (str. 21) — Montessori boje, uvodi znak „−" | `<bead-sub-cross sign>` | 4−1, 9−5, 7−3, 6−5, 8−6, 9−3, 6−1 |
+| 13–16 | Aktivnost 15 (str. 22) | `<bead-add-equation op="minus">` | 7−6, 8−3, 4−2, 9−6 — upiši broj ispod svake trake i rezultat |
+
+Svi brojevi su provereni; neobojeni nizovi na str. 20 su brojani na uvećanim isečcima fotografije (npr. 4. red: 8 perli − 2 perle). Na str. 21–22 boja niza i broj perli se slažu sa Montessori bojama.
+
+### Adaptacije (nastavnik da potvrdi)
+
+- **„Iseci trake sa str. 59, precrtaj perle, zalepi traku sa rezultatom":** dete precrtava perle dugmetom + (jedna po jedna, sleva — kao u primeru), a umesto lepljenja bira traku iz palete 1–9. Precrtavanje i biranje se animiraju: kosa crta se iscrta preko perle, isprekidani okvir oko preostalih perli se smanjuje, izabrana traka „sleti" u polje za rezultat.
+- **Samo prvi zadatak lekcije (9−7, primer iz radnog lista)** ima već precrtane perle; dete bira samo traku. U svim ostalim, i u 4−1 (primer Akt. 14), na početku ništa nije precrtano.
+- **Raspored:** donji niz stoji ispod gornjeg, perla ispod perle (kao pismeno oduzimanje), pa dete vidi koje gornje perle precrtava.
+- **Akt. 13 bez znaka „−"**, drugi niz ispod prvog (kao u radnom listu); znak se uvodi u Akt. 14.
+
+### Otvorena pitanja
+
+- Da li dete treba samo da precrta perle (kao sada) ili i da „odvoji" preostale perle prevlačenjem.

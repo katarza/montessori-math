@@ -29,8 +29,9 @@ Prikazuje Montessori niz perli. Za 1–10: N kružića u standardnoj boji. Za 11
 | Atribut | Tip    | Obavezan | Primer | Opis |
 |---------|--------|----------|--------|------|
 | `count` | number | da       | `15`   | Broj perli (0–19). Boja i raspored se određuju automatski. |
+| `plain` | boolean | ne       | `plain` | Neobojene perle (samo obris), za stranice radnog lista koje tako crtaju (lesson-005, Akt. 13). |
 
-CSS promenljive koje roditelj može da postavi: `--bead-size` (prečnik perle), `--bead-bar-padding` (razmak oko reda).
+CSS promenljive koje roditelj može da postavi: `--bead-size` (prečnik perle), `--bead-bar-padding` (razmak oko reda), `--bead-bar-gap` (razmak između perli).
 
 ### Primeri
 
@@ -250,9 +251,9 @@ CSS promenljive koje roditelj može da postavi: `--bead-size` (prečnik perle), 
 ## `<bead-add-equation>`
 
 **Fajl:** `docs/components/bead-add-equation.js`
-**Lekcije:** lesson-003
+**Lekcije:** lesson-003 (sabiranje), lesson-005 (oduzimanje, `op="minus"`)
 
-**Aktivnost:** Ispod svakog niza dete upisuje broj perli, a na kraju zbir: `[a] + [b] = [zbir]`.
+**Aktivnost:** Ispod svakog niza dete upisuje broj perli, a na kraju rezultat: `[a] + [b] = [zbir]` ili, sa `op="minus"`, `[a] − [b] = [razlika]`.
 
 ### Atributi
 
@@ -368,3 +369,57 @@ Montessori **tabla sa trakama** (prikaz, ne aktivnost): red polja 1–18 sa debe
 
 - Na telefonu je tabela viša od ekrana; stranica lekcije se tada skroluje (`main` ima `overflow-y: auto`).
 - Tačan red se više ne može fokusirati, pa njegove trake nije moguće ponovo prikazati na tabli.
+
+---
+
+## `<bead-sub-cross>`
+
+**Fajl:** `docs/components/bead-sub-cross.js`
+**Lekcije:** lesson-005 (Aktivnosti 13–14)
+
+**Raspored:** kao pismeno oduzimanje — umanjilac stoji ispod umanjenika, **perla ispod perle** (ista veličina i razmak), „=" desno. Dete vidi koje gornje perle precrtava: one iznad donjih. Test proverava poravnanje na 360, 390 i 768 px.
+
+**Aktivnost:** oduzimanje precrtavanjem. Dete precrtava perle prvog niza (dugme +, jedna po jedna, sleva) dok ne precrta onoliko koliko pokazuje drugi niz, pa iz palete bira traku sa perlama koje su ostale.
+
+### Atributi
+
+| Atribut | Tip | Primer | Opis |
+|---------|-----|--------|------|
+| `a` | number | `9` | Umanjenik — broj perli u prvom nizu (1–9). |
+| `b` | number | `7` | Umanjilac — koliko perli treba precrtati (1–a). |
+| `sign` | boolean | `sign` | Znak „−" ispred donjeg niza (Akt. 14). Bez njega donji niz je uokviren, bez znaka (Akt. 13). |
+| `plain` | boolean | `plain` | Neobojene perle (obris), kao na str. 20. |
+| `preset` | boolean | `preset` | Perle su već precrtane (primer iz radnog lista). |
+
+### Animacija
+
+- Na svaki „+" kosa crta se iscrta preko sledeće perle, a perla izbledi; „−" vraća perlu.
+- Isprekidani okvir oko preostalih perli se glatko smanjuje (CSS promenljive `--count`, `--crossed`).
+- Izabrana traka „sleti" u polje za rezultat. Animira se samo ono što se promenilo. `prefers-reduced-motion`: bez pokreta.
+
+### Ponašanje i pristupačnost
+
+- „Proveri" proverava redom: broj precrtanih perli („Precrtaj tačno 7 perli."), izabranu traku („Izaberi traku sa rezultatom.", „Pokušaj ponovo."); tačno: „Tačno! 9 − 7 = 2.".
+- Izabrana traka je označena bojom lekcije; narandžasta postaje tek kad provera kaže „pokušaj ponovo".
+- Prvi niz ima opis za čitač ekrana: „9 perli, precrtano 7, ostalo 2." Dugmad: „Precrtaj jednu perlu" / „Vrati jednu perlu". Sve su prava dugmad, 48 px+.
+
+---
+
+## Zajednički modul `scripts/strip-palette.js`
+
+Paleta traka (1…max) i polje za rezultat, koje koriste `<bead-add-build>` i `<bead-sub-cross>`: `stripPaletteHTML({ max, placed, locked, msgType, columns, str })` (`columns: 3` = kompaktna paleta u 3 reda, koristi je `bead-sub-cross`), `resultSlotHTML({ placed, msgType, str })`, `stripPaletteCSS`, `smallBeadsHTML(n)`. Traka u paleti se nikad ne prelama — perle se smanjuju na uskim ekranima.
+
+---
+
+## Široki raspored (dve kolone) — `columnsCSS` i `static wide = true`
+
+Komponente sa mnogo delova mogu da se na računaru prikažu u **dve kolone**, a na telefonu ostanu u jednoj:
+
+| Uređaj (širina kartice) | Raspored |
+|---|---|
+| telefon, tablet uspravno (kartica < 800 px) | jedna kolona, uzana kartica — kao do sada |
+| računar, tablet vodoravno (kartica ≥ 800 px) | dve kolone: levo zadatak, desno odgovor (polje za rezultat, paleta, dugmad); kartica do 960 px |
+
+Kako se uključuje: komponenta ima `static wide = true` (sequencer joj tada daje širu karticu `.task-wrap--wide`), ugradi `columnsCSS` iz `component-styles.js` i podeli sadržaj u `<div class="columns"><div class="col">…</div><div class="col">…</div></div>`. Odluka o broju kolona zavisi od **širine same kartice** (CSS container query), ne od ekrana.
+
+Koriste ga: `<bead-sub-cross>` (lekcija 5), `<bead-add-build>` (lekcija 3).

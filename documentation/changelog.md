@@ -1,5 +1,61 @@
 # Changelog
 
+## 2026-12-09 (12) – Kraća uputstva, širi prikaz na računaru
+
+- **Kraća uputstva (lekcija 5):** „Precrtaj perle, pa izaberi traku sa rezultatom." i „Upiši broj perli ispod svake trake i rezultat." (oba pisma).
+- **Prikaz po uređaju:** `bead-sub-cross` (lekcija 5) i `bead-add-build` (lekcija 3) na računaru i tabletu vodoravno koriste široku karticu (do 960 px) sa **dve kolone** — levo zadatak, desno polje za rezultat, paleta i dugmad. Na telefonu i tabletu uspravno ostaje jedna kolona.
+  - novo: `columnsCSS` u `component-styles.js`, `static wide = true` u komponenti, `.task-wrap--wide` u `lesson.css`, sequencer dodaje klasu.
+  - odluka zavisi od širine kartice (container query), ne od ekrana.
+- Test: dve kolone na 1440 px, jedna na 390 px. Bez skrolovanja na 1440×900, 1024×768, 768×1024, 390×844, 360×740.
+
+74/74 testova, Prettier i lint čisti.
+
+## 2026-12-09 (11) – lesson-005: poravnanje i uputstvo
+
+- `bead-sub-cross`: umanjenik i umanjilac su poravnati **perla ispod perle** (mreža kao kod pismenog oduzimanja: „−" levo, „=" desno), u Akt. 13 i Akt. 14 i na svim širinama. Ranije su bili centrirani, različite veličine perli, a u Akt. 14 se red lomio. Novi test proverava poravnanje.
+- Uputstvo: **„Precrtaj odgovarajući broj perli za svako oduzimanje, a zatim izaberi traku koja odgovara rezultatu."** (oba pisma).
+- Samo prvi zadatak (9 − 7) ima unapred precrtane perle; 4 − 1 (primer Akt. 14) dete sada rešava samo.
+- Paleta traka u `bead-sub-cross` je u **3 kolone / 3 reda** (`stripPaletteHTML({ columns: 3 })`), a raspored je zbijeniji (manji razmaci, niže polje za rezultat, „Proveri" i „Pokušaj ponovo" u jednom redu): zadatak staje na ekran telefona **bez skrolovanja** (390×844 i 360×740). Test to proverava.
+
+73/73 testova, Prettier i lint čisti.
+
+## 2026-12-09 (10) – lesson-005: Značenje oduzimanja
+
+Uvezeno iz `input/lesson-005/` (str. 20–22, Aktivnosti 13–15), 16 zadataka. Koncept iz radnog lista — **precrtaj perle, zalepi traku sa rezultatom** — zadržan, sa animacijama koje pokazuju oduzimanje (kosa crta preko svake precrtane perle, isprekidani okvir oko preostalih perli se smanjuje, izabrana traka „sleti" u polje za rezultat).
+
+### Novo
+
+- `docs/components/bead-sub-cross.js` – oduzimanje precrtavanjem (Akt. 13 neobojene perle bez znaka „−", Akt. 14 u bojama sa „−")
+- `docs/scripts/strip-palette.js` – paleta traka + polje za rezultat, izdvojeno iz `bead-add-build` da bi ga koristile obe komponente
+- `docs/lessons/lesson-005.html` + `lesson-005.js`, `tests/lesson-005.spec.js` (8 testova)
+- nova tema boje `berry` (beli tekst 5.6:1), tokeni `--bead-plain`, `--bead-plain-border`
+
+### Izmenjeno (proširenja, ne kopije)
+
+- `bead-add-equation` – atribut `op="minus"` (Akt. 15) umesto nove komponente
+- `bead-bar` – atribut `plain` (neobojene perle)
+- `math.js` – `subtract()`; `i18n.js` – 10 novih ključeva u oba pisma
+
+### Review celog sajta (korak 7) — popravljeno
+
+| Nalaz | Popravka |
+|-------|----------|
+| Paleta: traka od 10 perli se na telefonu prelamala 8 + 2 (lekcija 3, od ranije) | perle se smanjuju, traka uvek u jednom redu; novi test na 360 px |
+| Izabrana traka bila narandžasta pre provere | narandžasta tek posle neuspele provere, inače boja lekcije |
+| `.btn-step` kopiran u 2 komponente, `.op` u 4 | `buttonCSS` (`.btn-step`) i novi `operatorCSS` u `component-styles.js` |
+| Paleta i polje za rezultat bi bili kopirani u novu komponentu | zajednički modul `strip-palette.js` |
+| Jednačina 7 − 6 / 9 − 6 se na telefonu lomila (nizovi u dva reda) | `bead-bar` dobio `--bead-bar-gap`; jednačina tešnja; novi test proverava sve jednačine na 360 i 390 px |
+| Krem perla 7 bila je 4 px veća od ostalih (okvir se dodavao na veličinu) — u svim lekcijama | `box-sizing: border-box` u `bead-bar` |
+
+Skill `import-lesson` dopunjen (nove komponente/moduli, pravila „nova operacija = opcija", „izabrano ≠ pogrešno", „i18n formatira, ne računa", uvećavanje nejasnih delova fotografije, 5 novih „lessons learned").
+
+### Otvorena pitanja
+
+- Adaptacije (dugme umesto olovke, paleta umesto lepljenja) — nastavnik da potvrdi.
+- Kosa crta je tamna (u radnom listu crvena) — privremeno, da se ne meša sa crvenom perlom 1.
+
+Prettier, lint čisti; 71/71 testova prolazi.
+
 ## 2026-12-09 (9) – Kontrast boja, Prettier, neutralan rod
 
 ### Kontrast (beli tekst ≥ 4.5:1)

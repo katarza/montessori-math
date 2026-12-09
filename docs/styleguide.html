@@ -16,6 +16,7 @@
     <script type="module" src="components/bead-add-equation.js"></script>
     <script type="module" src="components/strip-board-build.js"></script>
     <script type="module" src="components/strip-board-table.js"></script>
+    <script type="module" src="components/bead-sub-cross.js"></script>
     <style>
       .sg-section {
         margin-block: var(--space-8);
@@ -240,6 +241,26 @@
           <h2>Komponenta: &lt;strip-board-table&gt;</h2>
           <code>a="2" order="7,3,8,2,9,1,4,6,5"</code>
           <strip-board-table class="task-card" a="2" order="7,3,8,2,9,1,4,6,5"></strip-board-table>
+        </section>
+
+        <section class="sg-section sg-demo">
+          <h2>Komponenta: &lt;bead-sub-cross&gt;</h2>
+          <code>a="9" b="7" plain preset</code>
+          <bead-sub-cross class="task-card" a="9" b="7" plain preset></bead-sub-cross>
+          <code>a="9" b="5" sign</code>
+          <bead-sub-cross class="task-card" a="9" b="5" sign></bead-sub-cross>
+        </section>
+
+        <section class="sg-section sg-demo">
+          <h2>Komponenta: &lt;bead-add-equation op="minus"&gt;</h2>
+          <code>a="7" b="6" op="minus"</code>
+          <bead-add-equation class="task-card" a="7" b="6" op="minus"></bead-add-equation>
+        </section>
+
+        <section class="sg-section sg-demo">
+          <h2>Komponenta: &lt;bead-bar plain&gt;</h2>
+          <code>count="7" plain</code>
+          <bead-bar count="7" plain></bead-bar>
         </section>
       </div>
     </main>
