@@ -1,6 +1,12 @@
 import { t } from '../scripts/i18n.js';
-import { add } from '../scripts/math.js';
-import { stageCSS, buttonCSS, numberInputCSS, feedbackCSS, srOnlyCSS } from '../scripts/component-styles.js';
+import { add, parseNumber } from '../scripts/math.js';
+import {
+  stageCSS,
+  buttonCSS,
+  numberInputCSS,
+  feedbackCSS,
+  srOnlyCSS,
+} from '../scripts/component-styles.js';
 import { ActivityElement } from './base-elements.js';
 import { mountStripBoard } from './strip-board.js';
 
@@ -22,22 +28,19 @@ import { mountStripBoard } from './strip-board.js';
  */
 class StripBoardTable extends ActivityElement {
   _init() {
-    this._a     = this._intAttr('a', 1, 9, 1);
-    this._order = (this.getAttribute('order') || '')
-      .split(',')
-      .map((s) => parseInt(s.trim(), 10))
-      .filter((n) => n >= 1 && n <= 9);
-    this._values  = this._order.map(() => '');  // what the child typed per row
-    this._correct = new Set();                   // row indexes solved
-    this._wrong   = new Set();                   // row indexes checked and wrong
-    this._active  = 0;                           // row shown on the board
+    this._a = this._intAttr('a', 1, 9, 1);
+    this._order = this._intListAttr('order', 1, 9);
+    this._values = this._order.map(() => ''); // what the child typed per row
+    this._correct = new Set(); // row indexes solved
+    this._wrong = new Set(); // row indexes checked and wrong
+    this._active = 0; // row shown on the board
   }
 
   // ── Actions ────────────────────────────────────────────────────────────
 
   /** Shows the strips of row i on the board (animated). */
   _activate(i) {
-    if (i === this._active) return;             // already on the board
+    if (i === this._active) return; // already on the board
     this._active = i;
     this._showActiveOnBoard();
     this._board.replay();
@@ -46,9 +49,9 @@ class StripBoardTable extends ActivityElement {
   _check() {
     this._order.forEach((b, i) => {
       if (this._correct.has(i)) return;
-      const value = parseInt(this._values[i], 10);
+      const value = parseNumber(this._values[i]);
       this._wrong.delete(i);
-      if (Number.isNaN(value)) return;           // empty row: not checked yet
+      if (value === null) return; // empty row: not checked yet
       if (value === add(this._a, b)) this._correct.add(i);
       else this._wrong.add(i);
     });
@@ -58,9 +61,9 @@ class StripBoardTable extends ActivityElement {
       this._markSolved();
       return;
     }
-    if (this._wrong.size > 0)         this._setFeedback('retry', 'tableRetryMsg');
-    else if (this._correct.size > 0)  this._setFeedback('success', 'tableKeepGoing');
-    else                              this._setFeedback('retry', 'emptyMsg');
+    if (this._wrong.size > 0) this._setFeedback('retry', 'tableRetryMsg');
+    else if (this._correct.size > 0) this._setFeedback('success', 'tableKeepGoing');
+    else this._setFeedback('retry', 'emptyMsg');
 
     this._render();
     this._focusRow(this._firstOpenRow());
@@ -68,7 +71,9 @@ class StripBoardTable extends ActivityElement {
 
   /** "↺ Pokušaj ponovo": clears the wrong answers, keeps the correct ones. */
   _reset() {
-    this._wrong.forEach((i) => { this._values[i] = ''; });
+    this._wrong.forEach((i) => {
+      this._values[i] = '';
+    });
     this._wrong.clear();
     this._clearFeedback();
     this._render();
@@ -96,7 +101,7 @@ class StripBoardTable extends ActivityElement {
 
   _row(b, i, str) {
     const state = this._correct.has(i) ? 'row--correct' : this._wrong.has(i) ? 'row--retry' : '';
-    const done  = this._correct.has(i) || this._locked;
+    const done = this._correct.has(i) || this._locked;
     return `
       <label class="row ${state}">
         <span class="row__eq" aria-hidden="true">${this._a} + ${b} =</span>
@@ -107,8 +112,8 @@ class StripBoardTable extends ActivityElement {
   }
 
   _render() {
-    const str      = t();
-    const locked   = this._locked;
+    const str = t();
+    const locked = this._locked;
     const previous = this.shadowRoot.querySelector('strip-board');
 
     this.shadowRoot.innerHTML = `
@@ -161,12 +166,16 @@ class StripBoardTable extends ActivityElement {
       <form class="stage" novalidate>
         <span class="board-slot"></span>
         <div class="rows">${this._order.map((b, i) => this._row(b, i, str)).join('')}</div>
-        ${locked ? '' : `
+        ${
+          locked
+            ? ''
+            : `
         <div class="actions">
           <button type="submit" class="btn-check">${str.check}</button>
           <button type="button" class="btn-reset">${str.tryAgain}</button>
-        </div>`}
-        <div class="feedback feedback--${this._msgType}" role="status" aria-live="polite">${this._feedbackHTML()}</div>
+        </div>`
+        }
+        ${this._feedbackRegion()}
       </form>
     `;
 
@@ -177,9 +186,14 @@ class StripBoardTable extends ActivityElement {
     root.querySelectorAll('input[data-row]').forEach((input) => {
       const i = Number(input.dataset.row);
       input.addEventListener('focus', () => this._activate(i));
-      input.addEventListener('input', () => { this._values[i] = input.value; });
+      input.addEventListener('input', () => {
+        this._values[i] = input.value;
+      });
     });
-    root.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); this._check(); });
+    root.querySelector('form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      this._check();
+    });
     root.querySelector('.btn-reset')?.addEventListener('click', () => this._reset());
   }
 }

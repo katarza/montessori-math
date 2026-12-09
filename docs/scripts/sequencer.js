@@ -10,7 +10,8 @@
  * Page title and document title come from lessons.js (matched by file name),
  * so a lesson's name is written in exactly one place.
  */
-import { initScript, setScript, getScript, t } from './i18n.js';
+import { getScript, t } from './i18n.js';
+import { initScriptToggle } from './script-toggle.js';
 import { findLessonByFile } from '../lessons/lessons.js';
 
 /**
@@ -80,11 +81,9 @@ function focusFirstControl(el) {
  * @param {{ tasks: Task[] }} options
  */
 export function initLesson({ tasks }) {
-  initScript();
-
-  const main     = document.getElementById('main');
-  const counter  = document.getElementById('counter');
-  const found    = findLessonByFile(location.pathname.split('/').pop());
+  const main = document.getElementById('main');
+  const counter = document.getElementById('counter');
+  const found = findLessonByFile(location.pathname.split('/').pop());
 
   // What is on screen right now – used to re-translate it on script change.
   let view = { kind: 'task', task: null, instrEl: null, nextBtn: null };
@@ -93,16 +92,13 @@ export function initLesson({ tasks }) {
 
   function updateHeader() {
     const script = getScript();
-    const str    = t();
+    const str = t();
     if (found) {
       const title = found.lesson.title[script];
       document.getElementById('page-title').textContent = title;
       document.title = str.lessonDocTitle(found.number, title);
     }
     document.getElementById('home-link').setAttribute('aria-label', str.homeLabel);
-    document.querySelectorAll('.script-btn').forEach((btn) => {
-      btn.setAttribute('aria-pressed', String(btn.dataset.script === script));
-    });
   }
 
   function updateTaskTexts() {
@@ -136,10 +132,10 @@ export function initLesson({ tasks }) {
     icon.textContent = '\u{1F31F}';
 
     const title = document.createElement('h2');
-    title.textContent = str.doneTitleBuild;
+    title.textContent = str.doneTitle;
 
     const body = document.createElement('p');
-    body.textContent = str.doneBodyBuild;
+    body.textContent = str.doneBody;
 
     const restart = document.createElement('button');
     restart.className = 'btn-restart';
@@ -156,8 +152,8 @@ export function initLesson({ tasks }) {
       return;
     }
 
-    const task    = tasks[idx];
-    const el      = createTaskElement(task);
+    const task = tasks[idx];
+    const el = createTaskElement(task);
     const instrEl = createInstruction(task);
     const nextBtn = createNextButton(() => renderTask(idx + 1));
 
@@ -180,11 +176,6 @@ export function initLesson({ tasks }) {
 
   // ── Start ───────────────────────────────────────────────────────────────
 
-  document.querySelectorAll('.script-btn').forEach((btn) => {
-    btn.addEventListener('click', () => setScript(btn.dataset.script));
-  });
-  window.addEventListener('scriptchange', onScriptChange);
-
-  updateHeader();
+  initScriptToggle(onScriptChange); // restores the saved script, then keeps texts in sync
   renderTask(readStartIndex(tasks.length));
 }

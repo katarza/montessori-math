@@ -1,43 +1,31 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="sr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Lekcija 1 – Brojevi do 10</title>
-  <link rel="stylesheet" href="../styles/tokens.css">
-  <link rel="stylesheet" href="../styles/base.css">
-  <link rel="stylesheet" href="../styles/lesson.css">
-  <script type="module" src="../components/bead-bar.js"></script>
-  <script type="module" src="../components/bead-builder.js"></script>
-  <script type="module" src="../components/bead-count-input.js"></script>
-</head>
-<body data-accent="purple">
-  <a href="#main" class="skip-link">Preskoči na sadržaj</a>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lekcija 1 – Brojevi do 10</title>
+    <link rel="stylesheet" href="../styles/tokens.css" />
+    <link rel="stylesheet" href="../styles/base.css" />
+    <link rel="stylesheet" href="../styles/lesson.css" />
+    <script type="module" src="../components/bead-bar.js"></script>
+    <script type="module" src="../components/bead-builder.js"></script>
+    <script type="module" src="../components/bead-count-input.js"></script>
+  </head>
+  <body data-accent="purple">
+    <a href="#main" class="skip-link">Preskoči na sadržaj</a>
 
-  <header class="page-header">
-    <a href="../index.html" class="home-link" id="home-link" aria-label="Početna stranica">←</a>
-    <h1 id="page-title">Brojevi do 10</h1>
-    <span class="task-counter" id="counter" aria-live="polite"></span>
-    <div class="script-toggle" role="group" aria-label="Pismo / Писмо">
-      <button class="script-btn" data-script="lat" aria-pressed="true">Lat</button>
-      <button class="script-btn" data-script="cyr" aria-pressed="false">Ћир</button>
-    </div>
-  </header>
+    <header class="page-header">
+      <a href="../index.html" class="home-link" id="home-link" aria-label="Početna stranica">←</a>
+      <h1 id="page-title">Brojevi do 10</h1>
+      <span class="task-counter" id="counter" aria-live="polite"></span>
+      <div class="script-toggle" role="group" aria-label="Pismo / Писмо">
+        <button class="script-btn" data-script="lat" aria-pressed="true">Lat</button>
+        <button class="script-btn" data-script="cyr" aria-pressed="false">Ћир</button>
+      </div>
+    </header>
 
-  <main id="main"></main>
+    <main id="main"></main>
 
-  <script type="module">
-    import { shuffle } from '../scripts/math.js';
-    import { initLesson, makeTasks } from '../scripts/sequencer.js';
-
-    const oneToTen = () => shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
-
-    const tasks = [
-      ...makeTasks('bead-builder',     'instrBuild', oneToTen().map((target) => ({ target }))),
-      ...makeTasks('bead-count-input', 'instrCount', oneToTen().map((count)  => ({ count }))),
-    ];
-
-    initLesson({ tasks });
-  </script>
-</body>
+    <script type="module" src="lesson-001.js"></script>
+  </body>
 </html>

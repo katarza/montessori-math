@@ -7,7 +7,8 @@ Interaktivni statički sajt za učenje matematike po Montessori metodi. Namenjen
 ```bash
 npm run serve     # sajt na http://localhost:8080
 npm test          # Playwright testovi
-npm run format    # Prettier formatiranje
+npm run format    # Prettier formatiranje (format:check samo proverava)
+npm run lint      # ESLint
 ```
 
 Detalji: [`documentation/architecture.md`](documentation/architecture.md)

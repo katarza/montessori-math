@@ -12,7 +12,9 @@ async function step(component, strip, delta, times) {
 test.describe('lesson-004 – Tabele sabiranja', () => {
   test('page loads without console errors and has 12 tasks', async ({ page }) => {
     const errors = [];
-    page.on('console', (msg) => { if (msg.type() === 'error') errors.push(msg.text()); });
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') errors.push(msg.text());
+    });
     page.on('pageerror', (err) => errors.push(err.message));
     await page.goto(URL);
     await expect(page).toHaveTitle('Lekcija 4 – Tabele sabiranja');
@@ -42,7 +44,9 @@ test.describe('lesson-004 – Tabele sabiranja', () => {
       // Sum without strips → hint about the blue strip
       await c.locator('input').fill(String(a + b));
       await c.getByRole('button', { name: 'Proveri' }).click();
-      await expect(c.locator('.feedback--retry')).toContainText(`Plava traka treba da bude duga ${a}`);
+      await expect(c.locator('.feedback--retry')).toContainText(
+        `Plava traka treba da bude duga ${a}`,
+      );
 
       await step(c, 'blue', 1, a);
       await step(c, 'red', 1, b);
@@ -61,7 +65,9 @@ test.describe('lesson-004 – Tabele sabiranja', () => {
       await step(c, 'red', 1, b + 1);
       await c.locator('input').fill(String(a + b));
       await c.getByRole('button', { name: 'Proveri' }).click();
-      await expect(c.locator('.feedback--retry')).toContainText(`Crvena traka treba da bude duga ${b}`);
+      await expect(c.locator('.feedback--retry')).toContainText(
+        `Crvena traka treba da bude duga ${b}`,
+      );
       await expect(page.locator('.btn-next')).toBeHidden();
       // typed sum survives the re-render
       await expect(c.locator('input')).toHaveValue(String(a + b));
@@ -77,7 +83,9 @@ test.describe('lesson-004 – Tabele sabiranja', () => {
   });
 
   test.describe('strip-board-table', () => {
-    test.beforeEach(async ({ page }) => { await page.goto(URL + '?t=3'); });
+    test.beforeEach(async ({ page }) => {
+      await page.goto(URL + '?t=3');
+    });
 
     test('focusing a row shows its strips on the board', async ({ page }) => {
       const c = page.locator('strip-board-table');
@@ -95,7 +103,9 @@ test.describe('lesson-004 – Tabele sabiranja', () => {
       await c.locator('input[data-row="1"]').press('Enter');
 
       await expect(c.locator('.row--correct input[data-row="0"]')).toBeDisabled();
-      await expect(c.locator('.row--retry input[data-row="1"]')).toHaveValue(String(a + order[1] + 1));
+      await expect(c.locator('.row--retry input[data-row="1"]')).toHaveValue(
+        String(a + order[1] + 1),
+      );
       await expect(c.locator('.feedback--retry')).toBeVisible();
       await expect(page.locator('.btn-next')).toBeHidden();
     });

@@ -37,9 +37,9 @@ const smallBeads = (n) => `<span class="pc pc--${n}" aria-hidden="true"></span>`
  */
 class BeadAddBuild extends ActivityElement {
   _init() {
-    this._a      = this._intAttr('a', 1, 9, 1);
-    this._b      = this._intAttr('b', 1, 9, 1);
-    this._sum    = add(this._a, this._b);
+    this._a = this._intAttr('a', 1, 9, 1);
+    this._b = this._intAttr('b', 1, 9, 1);
+    this._sum = add(this._a, this._b);
     this._placed = 0;
   }
 
@@ -77,7 +77,7 @@ class BeadAddBuild extends ActivityElement {
     const count = parseInt(item.dataset.count, 10);
     let startX = 0;
     let startY = 0;
-    let clone  = null;   // exists only while dragging
+    let clone = null; // exists only while dragging
 
     const stopDrag = () => {
       clone?.remove();
@@ -100,7 +100,7 @@ class BeadAddBuild extends ActivityElement {
       }
       if (!clone) return;
       clone.style.left = `${e.clientX - clone.offsetWidth / 2}px`;
-      clone.style.top  = `${e.clientY - clone.offsetHeight / 2}px`;
+      clone.style.top = `${e.clientY - clone.offsetHeight / 2}px`;
       zone.classList.toggle('dragover', isInside(zone, e.clientX, e.clientY));
     });
 
@@ -127,18 +127,24 @@ class BeadAddBuild extends ActivityElement {
     const { _a: a, _b: b, _placed: placed, _locked: locked, _msgType: msgType } = this;
     const str = t();
 
-    const paletteItems = Array.from({ length: 10 }, (_, i) => i + 1).map((n) => {
-      const isPlaced = placed === n;
-      const modifier = isPlaced ? (locked ? 'pal-item--success' : 'pal-item--retry')
-                     : locked   ? 'pal-item--done'
-                     : '';
-      return `
+    const paletteItems = Array.from({ length: 10 }, (_, i) => i + 1)
+      .map((n) => {
+        const isPlaced = placed === n;
+        const modifier = isPlaced
+          ? locked
+            ? 'pal-item--success'
+            : 'pal-item--retry'
+          : locked
+            ? 'pal-item--done'
+            : '';
+        return `
         <button class="pal-item ${modifier}" data-count="${n}"
                 aria-label="${str.beadLabel(n)}" aria-pressed="${isPlaced}"
                 ${locked ? 'disabled' : ''}>
           <span class="beads">${smallBeads(n)}</span>
         </button>`;
-    }).join('');
+      })
+      .join('');
 
     this.shadowRoot.innerHTML = `
       <style>
@@ -292,9 +298,11 @@ class BeadAddBuild extends ActivityElement {
         <!-- Row 2: result drop zone — bead-bar here inherits the same --bead-size -->
         <div class="drop-zone drop-zone--${msgType}" role="img"
              aria-label="${placed ? str.beadLabel(placed) : str.chooseNum}">
-          ${placed
-            ? `<bead-bar count="${placed}"></bead-bar>`
-            : '<span class="drop-zone__placeholder" aria-hidden="true">?</span>'}
+          ${
+            placed
+              ? `<bead-bar count="${placed}"></bead-bar>`
+              : '<span class="drop-zone__placeholder" aria-hidden="true">?</span>'
+          }
         </div>
 
         <!-- Palette: compact strips 1–10 -->
@@ -302,12 +310,14 @@ class BeadAddBuild extends ActivityElement {
           ${paletteItems}
         </div>
 
-        <div class="feedback feedback--${msgType}" role="status" aria-live="polite">${this._feedbackHTML()}</div>
+        ${this._feedbackRegion()}
       </div>
     `;
 
     const zone = this.shadowRoot.querySelector('.drop-zone');
-    this.shadowRoot.querySelectorAll('.pal-item').forEach((item) => this._makeDraggable(item, zone));
+    this.shadowRoot
+      .querySelectorAll('.pal-item')
+      .forEach((item) => this._makeDraggable(item, zone));
   }
 }
 

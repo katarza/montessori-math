@@ -1,62 +1,31 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="sr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Lekcija 3 – Značenje sabiranja</title>
-  <link rel="stylesheet" href="../styles/tokens.css">
-  <link rel="stylesheet" href="../styles/base.css">
-  <link rel="stylesheet" href="../styles/lesson.css">
-  <script type="module" src="../components/bead-add-input.js"></script>
-  <script type="module" src="../components/bead-add-build.js"></script>
-  <script type="module" src="../components/bead-add-equation.js"></script>
-</head>
-<body data-accent="orange">
-  <a href="#main" class="skip-link">Preskoči na sadržaj</a>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lekcija 3 – Značenje sabiranja</title>
+    <link rel="stylesheet" href="../styles/tokens.css" />
+    <link rel="stylesheet" href="../styles/base.css" />
+    <link rel="stylesheet" href="../styles/lesson.css" />
+    <script type="module" src="../components/bead-add-input.js"></script>
+    <script type="module" src="../components/bead-add-build.js"></script>
+    <script type="module" src="../components/bead-add-equation.js"></script>
+  </head>
+  <body data-accent="orange">
+    <a href="#main" class="skip-link">Preskoči na sadržaj</a>
 
-  <header class="page-header">
-    <a href="../index.html" class="home-link" id="home-link" aria-label="Početna stranica">←</a>
-    <h1 id="page-title">Značenje sabiranja</h1>
-    <span class="task-counter" id="counter" aria-live="polite"></span>
-    <div class="script-toggle" role="group" aria-label="Pismo / Писмо">
-      <button class="script-btn" data-script="lat" aria-pressed="true">Lat</button>
-      <button class="script-btn" data-script="cyr" aria-pressed="false">Ћир</button>
-    </div>
-  </header>
+    <header class="page-header">
+      <a href="../index.html" class="home-link" id="home-link" aria-label="Početna stranica">←</a>
+      <h1 id="page-title">Značenje sabiranja</h1>
+      <span class="task-counter" id="counter" aria-live="polite"></span>
+      <div class="script-toggle" role="group" aria-label="Pismo / Писмо">
+        <button class="script-btn" data-script="lat" aria-pressed="true">Lat</button>
+        <button class="script-btn" data-script="cyr" aria-pressed="false">Ћир</button>
+      </div>
+    </header>
 
-  <main id="main"></main>
+    <main id="main"></main>
 
-  <script type="module">
-    import { shuffle } from '../scripts/math.js';
-    import { initLesson, makeTasks } from '../scripts/sequencer.js';
-
-    const tasks = [
-      // Aktivnost 6 (str. 13): two joined bead bars → find the total
-      // First task fixed (not shuffled) so ?t=0 is always the same (screenshot stability)
-      ...makeTasks('bead-add-input', 'instrJoin', [
-        { a: 3, b: 5 },
-        ...shuffle([{ a: 6, b: 2 }, { a: 5, b: 4 }, { a: 2, b: 7 }]),
-      ]),
-      // Aktivnost 7 (str. 14): addition with the + sign
-      ...makeTasks('bead-add-input', 'instrAdd', shuffle([
-        { a: 4, b: 1 }, { a: 3, b: 7 }, { a: 4, b: 3 },
-        { a: 5, b: 1 }, { a: 3, b: 6 }, { a: 3, b: 2 },
-      ])),
-      // Aktivnost 8 (str. 15): count each bar, then write the sum
-      ...makeTasks('bead-add-input', 'instrAddCount', shuffle([
-        { a: 3, b: 2 }, { a: 8, b: 1 }, { a: 5, b: 3 },
-      ])),
-      // Build the result bar (variation of Akt 6/7)
-      ...makeTasks('bead-add-build', 'instrJoinBuild', shuffle([
-        { a: 3, b: 5 }, { a: 6, b: 2 }, { a: 4, b: 1 }, { a: 5, b: 4 },
-      ])),
-      // Write number below each bar + sum (Akt 8 full equation)
-      ...makeTasks('bead-add-equation', 'instrAddEquation', shuffle([
-        { a: 4, b: 4 }, { a: 3, b: 2 }, { a: 8, b: 1 },
-      ])),
-    ];
-
-    initLesson({ tasks });
-  </script>
-</body>
+    <script type="module" src="lesson-003.js"></script>
+  </body>
 </html>

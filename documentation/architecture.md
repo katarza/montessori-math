@@ -29,11 +29,12 @@ flowchart LR
 ```
 docs/                         Statički sajt — jedino ovo ide na hosting (GitHub Pages: folder /docs)
   .nojekyll                   Kaže GitHub Pages-u da fajlove objavi bez Jekyll obrade
-  index.html                  Početna stranica — generiše listu lekcija iz lessons.js
-  styleguide.html             Živi vodič kroz stil: tokeni i sve komponente
+  index.html                  Početna stranica (skripta: scripts/home.js)
+  styleguide.html             Živi vodič kroz stil: tokeni i sve komponente (skripta: scripts/styleguide.js)
   lessons/
     lessons.js                Jedini izvor istine o lekcijama (id, naslov lat/ćir, fajl, akcentna tema)
-    lesson-001.html …         Jedna stranica po lekciji: samo lista zadataka + initLesson()
+    lesson-001.html …         Stranica lekcije: zaglavlje + prazan <main>, bez ugrađenih skripti
+    lesson-001.js …           Lista zadataka te lekcije + initLesson({ tasks })
   components/
     base-elements.js          Bazne klase ScriptAwareElement i ActivityElement (zajednička logika)
     bead-bar.js               Prikazuje niz perli (1–19) u Montessori bojama
@@ -49,8 +50,11 @@ docs/                         Statički sajt — jedino ovo ide na hosting (GitH
     strip-board-table.js      Aktivnost: cela tabela sabiranja (9 redova) uz tablu sa trakama
   scripts/
     sequencer.js              Tok lekcije: jedan zadatak po jedan, brojač, čestitka; makeTasks()
-    i18n.js                   Svi tekstovi (lat + ćir), t(), setScript(), initScript()
-    math.js                   Čiste matematičke funkcije (add, clamp, shuffle)
+    i18n.js                   Svi tekstovi (lat + ćir), uključujući početnu stranu; t(), plural()
+    script-toggle.js          Dugme Lat / Ћир: initScriptToggle(onChange) — koriste ga početna strana i sequencer
+    home.js                   Početna strana: kartice lekcija iz lessons.js + prevod
+    styleguide.js             Style guide: uzorci boja i primeri nizova perli
+    math.js                   Čiste matematičke funkcije (add, parseNumber, clamp, shuffle)
     component-styles.js       Zajednički CSS za komponente (dugmad, input, poruke, boje perli)
   styles/
     tokens.css                Svi CSS tokeni: boje, razmaci, radijusi, animacija, akcentne teme lekcija
@@ -68,10 +72,11 @@ tests/                        Playwright testovi (jedan fajl po lekciji + shared
 1. Dodaj folder `input/lesson-XXX/` sa fotografijama i `instructions.md`.
 2. Dodaj novi red u `docs/lessons/lessons.js` (`id`, `title: { lat, cyr }`, `file`, `accent`).
 3. Ako želiš novu boju lekcije, dodaj temu u `tokens.css` (npr. `[data-accent="sky"] { --accent: …; }`).
-4. Kopiraj `docs/lessons/lesson-003.html` u `lesson-XXX.html` i promeni:
+4. Kopiraj `docs/lessons/lesson-004.html` i `lesson-004.js` u `lesson-XXX.html` / `lesson-XXX.js` i promeni:
    - `<body data-accent="…">` — isto ime teme kao u `lessons.js`,
    - `<script type="module" src="../components/…">` — komponente koje lekcija koristi,
-   - listu `tasks` na dnu.
+   - `<script type="module" src="lesson-XXX.js">`,
+   - listu `tasks` u `lesson-XXX.js`.
 5. Zadatke praviš sa `makeTasks(ime-komponente, ključ-uputstva, lista-atributa)`:
 
    ```js
@@ -122,6 +127,8 @@ tests/                        Playwright testovi (jedan fajl po lekciji + shared
 | Shadow DOM po komponenti | Stilovi su izolovani, nema sukoba klasa |
 | Bazne klase u `base-elements.js` | Pravila (jedan `solved` događaj, zaključavanje, prevod poruka) napisana su jednom, ne u svakoj komponenti posebno |
 | Poruka se čuva kao i18n ključ, ne kao gotov tekst | Kad dete promeni pismo, i već prikazana poruka se prevede |
+| Nema skripti ugrađenih u HTML | ESLint proverava samo `.js` fajlove; ugrađena skripta bi mogla da ima grešku koju niko ne vidi |
+| Testovi doslednosti (`shared.spec.js`) | Automatski proveravaju ono što mora da se slaže na dva mesta: i18n ključevi u oba pisma, `lessons.js` ↔ stranica lekcije |
 | Zajednički CSS u `component-styles.js` | Shadow DOM ne vidi stilove stranice; ovako se dugme menja na jednom mestu |
 | `lessons.js` kao jedini izvor | Početna strana, naslov lekcije i naslov taba uvek sinhronizovani |
 | Jedna klasa `.task-card` za sve zadatke | Isti izgled u svim lekcijama; nova komponenta ne traži izmenu CSS-a |

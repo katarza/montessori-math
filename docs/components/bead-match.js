@@ -19,13 +19,13 @@ const WRONG_FLASH_MS = 500;
  */
 class BeadMatch extends ActivityElement {
   _init() {
-    const counts = JSON.parse(this.getAttribute('pairs') || '[]');
-    this._left    = shuffle([...counts]);   // bead bars
-    this._right   = shuffle([...counts]);   // numbers, shuffled independently
+    const counts = this._intListAttr('pairs', 0, 19); // '[1,9,15]' — never throws on a typo
+    this._left = shuffle([...counts]); // bead bars
+    this._right = shuffle([...counts]); // numbers, shuffled independently
     this._matched = new Set();
     this._selected = { left: null, right: null }; // currently selected value per side
-    this._wrong   = null;                   // number that is flashing "wrong"
-    this._timer   = null;
+    this._wrong = null; // number that is flashing "wrong"
+    this._timer = null;
   }
 
   disconnectedCallback() {
@@ -68,23 +68,26 @@ class BeadMatch extends ActivityElement {
     this._wrong = number;
     this._render();
     clearTimeout(this._timer);
-    this._timer = setTimeout(() => { this._wrong = null; this._render(); }, WRONG_FLASH_MS);
+    this._timer = setTimeout(() => {
+      this._wrong = null;
+      this._render();
+    }, WRONG_FLASH_MS);
   }
 
   // ── View ───────────────────────────────────────────────────────────────
 
   /** CSS modifier for an item: matched > wrong > selected > none. */
   _stateClass(base, side, value) {
-    if (this._matched.has(value))                       return `${base} ${base}--matched`;
-    if (side === 'right' && this._wrong === value)      return `${base} ${base}--wrong`;
-    if (this._selected[side] === value)                 return `${base} ${base}--selected`;
+    if (this._matched.has(value)) return `${base} ${base}--matched`;
+    if (side === 'right' && this._wrong === value) return `${base} ${base}--wrong`;
+    if (this._selected[side] === value) return `${base} ${base}--selected`;
     return base;
   }
 
   _itemButton(side, value, label, content) {
-    const matched  = this._matched.has(value);
+    const matched = this._matched.has(value);
     const selected = this._selected[side] === value;
-    const cls      = this._stateClass(side === 'left' ? 'item' : 'num', side, value);
+    const cls = this._stateClass(side === 'left' ? 'item' : 'num', side, value);
     return `
       <button type="button" class="${cls}" data-side="${side}" data-count="${value}"
               aria-pressed="${selected}" aria-label="${label}${matched ? t().matched : ''}"
@@ -92,13 +95,20 @@ class BeadMatch extends ActivityElement {
   }
 
   _render() {
-    const str  = t();
-    const rows = this._left.map((leftValue, i) => {
-      const rightValue = this._right[i];
-      return this._itemButton('left', leftValue, str.beadLabel(leftValue),
-                              `<bead-bar count="${leftValue}"></bead-bar>`)
-           + this._itemButton('right', rightValue, String(rightValue), rightValue);
-    }).join('');
+    const str = t();
+    const rows = this._left
+      .map((leftValue, i) => {
+        const rightValue = this._right[i];
+        return (
+          this._itemButton(
+            'left',
+            leftValue,
+            str.beadLabel(leftValue),
+            `<bead-bar count="${leftValue}"></bead-bar>`,
+          ) + this._itemButton('right', rightValue, String(rightValue), rightValue)
+        );
+      })
+      .join('');
 
     this.shadowRoot.innerHTML = `
       <style>
@@ -179,7 +189,9 @@ class BeadMatch extends ActivityElement {
 
     // Real <button>s: click also covers Enter and Space from the keyboard.
     this.shadowRoot.querySelectorAll('[data-side]').forEach((el) => {
-      el.addEventListener('click', () => this._pick(el.dataset.side, parseInt(el.dataset.count, 10)));
+      el.addEventListener('click', () =>
+        this._pick(el.dataset.side, parseInt(el.dataset.count, 10)),
+      );
     });
   }
 }

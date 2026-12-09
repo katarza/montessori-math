@@ -5,7 +5,9 @@ const URL = '/lessons/lesson-003.html';
 test.describe('lesson-003 – Značenje sabiranja', () => {
   test('page loads without console errors', async ({ page }) => {
     const errors = [];
-    page.on('console', (msg) => { if (msg.type() === 'error') errors.push(msg.text()); });
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') errors.push(msg.text());
+    });
     page.on('pageerror', (err) => errors.push(err.message));
     await page.goto(URL);
     await page.waitForLoadState('networkidle');
@@ -15,7 +17,9 @@ test.describe('lesson-003 – Značenje sabiranja', () => {
 
   test.describe('bead-add-input', () => {
     // Use ?t=0 — first task (always a bead-add-input from Aktivnost 6)
-    test.beforeEach(async ({ page }) => { await page.goto(URL + '?t=0'); });
+    test.beforeEach(async ({ page }) => {
+      await page.goto(URL + '?t=0');
+    });
 
     test('correct sum shows success feedback and Sledeći button', async ({ page }) => {
       const component = page.locator('bead-add-input');
@@ -36,7 +40,7 @@ test.describe('lesson-003 – Značenje sabiranja', () => {
       const component = page.locator('bead-add-input');
       const a = parseInt(await component.getAttribute('a'), 10);
       const b = parseInt(await component.getAttribute('b'), 10);
-      const wrongAnswer = (a + b + 1 > 19) ? a + b - 1 : a + b + 1;
+      const wrongAnswer = a + b + 1 > 19 ? a + b - 1 : a + b + 1;
 
       await component.locator('input').fill(String(wrongAnswer));
       await component.getByRole('button', { name: 'Proveri' }).click();
@@ -80,7 +84,9 @@ test.describe('lesson-003 – Značenje sabiranja', () => {
 
   test.describe('bead-add-build', () => {
     // Task index 13 — first bead-add-build task
-    test.beforeEach(async ({ page }) => { await page.goto(URL + '?t=13'); });
+    test.beforeEach(async ({ page }) => {
+      await page.goto(URL + '?t=13');
+    });
 
     test('tapping the correct strip shows success and Sledeći button', async ({ page }) => {
       const component = page.locator('bead-add-build');
@@ -98,7 +104,7 @@ test.describe('lesson-003 – Značenje sabiranja', () => {
       const component = page.locator('bead-add-build');
       const a = parseInt(await component.getAttribute('a'), 10);
       const b = parseInt(await component.getAttribute('b'), 10);
-      const wrong = (a + b - 1) || 1;
+      const wrong = a + b - 1 || 1;
 
       await component.locator(`[data-count="${wrong}"]`).click();
 
@@ -109,7 +115,9 @@ test.describe('lesson-003 – Značenje sabiranja', () => {
 
   test.describe('bead-add-equation', () => {
     // Task index 17 — first bead-add-equation task
-    test.beforeEach(async ({ page }) => { await page.goto(URL + '?t=17'); });
+    test.beforeEach(async ({ page }) => {
+      await page.goto(URL + '?t=17');
+    });
 
     test('correct equation shows success and Sledeći button', async ({ page }) => {
       const component = page.locator('bead-add-equation');

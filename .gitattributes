@@ -1,0 +1,5 @@
+# Same line endings everywhere (Prettier writes LF); binaries untouched
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.woff2 binary

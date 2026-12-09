@@ -1,5 +1,57 @@
 # Changelog
 
+## 2026-12-09 (9) – Kontrast boja, Prettier, neutralan rod
+
+### Kontrast (beli tekst ≥ 4.5:1)
+
+| Boja | Pre | Sada | Kontrast |
+|------|-----|------|----------|
+| podrazumevana plava (početna strana, style guide, fokus) | `#4A8FD4` (3.4) | `#3574BE` | 4.8:1 |
+| teal (lekcija 2) | `#1A8E86` (4.0) | `#147A74` | 5.2:1 |
+| narandžasta (lekcija 3) | `#E06030` (3.6) | `#C2501D` | 4.7:1 |
+
+Tamnije hover nijanse (`-dk`) su takođe spuštene. `base.css` više nema `#fff` (koristi `--color-on-primary`). Ostaje dug: narandžasti tekst „Pokušaj ponovo" (`--color-retry`, 3.0:1 — samo za krupna slova).
+
+### Neutralan rod
+
+- „Bravo! Završio si!" → **„Bravo! Sve je gotovo!"**, a „Sve perle su na svom mestu." → **„Rešeni su svi zadaci."** (važi i za lekciju 4, koja nema perle). Ključevi preimenovani u `doneTitle` / `doneBody`.
+- Novo pravilo u `CLAUDE.md` i skill-u: tekst za decu je rodno neutralan.
+
+### Prettier
+
+- Uključen: `npm run format` (ispravlja) i `npm run format:check` (samo proverava). Ceo kod u `docs/`, `tests/` i konfiguracijama je jednom preformatiran — samo razmaci i prelomi redova, ponašanje isto.
+- `.prettierignore` (Markdown dokumentacija, fontovi, generisani fajlovi), `.gitattributes` (isti LF krajevi redova na svim računarima).
+
+Referentni screenshot-ovi lekcije 3 osveženi (nova narandžasta). Prettier, lint i svih 61 testova čisti.
+
+## 2026-12-09 (8) – Drugi review: održivost, doslednost, alati
+
+Izgled lekcija se nije menjao (screenshot testovi lekcije 3 prolaze bez izmene).
+
+### Popravljeno / poboljšano
+
+| Šta | Zašto |
+|-----|-------|
+| `ActivityElement`: `_feedbackRegion()`, `_updateFeedback()`; `ScriptAwareElement`: `_intListAttr()` | ista markup-a poruke bila je kopirana u 8 komponenti; čitanje lista brojeva u 3 (jedna sa `JSON.parse`, koji bi srušio stranicu zbog greške u atributu) |
+| `math.js`: `parseNumber()` | „pročitaj broj ili prazno" bilo je napisano 5 puta |
+| `bead-builder` poruka dobila `role="status"` | jedina aktivnost bez njega |
+| `plural()` za 0 | „0 perle" → „0 perli" |
+| novo `scripts/script-toggle.js` | dugme Lat/Ћир bilo je napisano dvaput (početna + sequencer); skip-link na lekcijama se nije prevodio |
+| tekstovi početne strane premešteni u `i18n.js`, skripta u `scripts/home.js` | kršilo je pravilo „svi tekstovi iz i18n.js" |
+| početna strana ima jedan `h1` | ranije dva |
+| skripte lekcija u `lessons/lesson-00N.js`, style guide u `scripts/styleguide.js` | ugrađene skripte ESLint ne vidi |
+| ESLint proverava i `tests/` i konfiguracije; pravila na jednom mestu | |
+| testovi doslednosti u `tests/shared.spec.js` (3 nova) | i18n ključevi u oba pisma; svaka lekcija iz `lessons.js` se otvara sa svojom bojom i naslovom; početna strana se prevodi |
+| screenshot-ovi testova idu u `test-results/` (nije u Git-u); `tests/screenshots/` uklonjen iz repozitorijuma | menjali su se pri svakom pokretanju testova |
+| uklonjen nekorišćeni paket `ajv` | |
+
+### Skill `import-lesson`
+
+- Novi obavezni **korak 7 „Review & improve"**: posle svake implementacije pregled celog sajta po listi (clean code, SOLID, jedan izvor istine, robusnost, pristupačnost, i18n, testovi/alati, dokumentacija), popravka onoga što je u opsegu, predlozi za ostalo — i **dopuna samog skill-a** novim praksama i uočenim greškama („Lessons learned").
+- Ažurirani tabela modula, šablon komponente i šablon lekcije (`.js` fajl).
+
+Lint čist, 61/61 testova prolazi.
+
 ## 2026-12-09 (7) – lesson-004: veće trake, mekše boje, bez teksta pored dugmadi
 
 - `docs/components/strip-board.js` – tabla i trake veće (traka 44–60px visine, veći brojevi), zaobljene trake sa tamnijom ivicom; prazna traka (dužina 0) nema zaostalu ivicu.

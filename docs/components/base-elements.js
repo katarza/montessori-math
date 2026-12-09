@@ -48,13 +48,26 @@ export class ScriptAwareElement extends HTMLElement {
     const value = parseInt(this.getAttribute(name) ?? '', 10);
     return Number.isNaN(value) ? fallback : clamp(value, min, max);
   }
+
+  /**
+   * Reads a list of integers from an attribute. Accepts "5,15,16" and "[1,9,15]".
+   * Values outside [min, max] are dropped; a missing or broken attribute gives [].
+   * @param {string} name
+   * @param {number} min
+   * @param {number} max
+   * @returns {number[]}
+   */
+  _intListAttr(name, min, max) {
+    const matches = (this.getAttribute(name) ?? '').match(/-?\d+/g) ?? [];
+    return matches.map(Number).filter((n) => n >= min && n <= max);
+  }
 }
 
 export class ActivityElement extends ScriptAwareElement {
   connectedCallback() {
     if (!this.shadowRoot) {
-      this._solved  = false;
-      this._locked  = false;
+      this._solved = false;
+      this._locked = false;
       this._clearFeedback();
     }
     super.connectedCallback();
@@ -69,13 +82,13 @@ export class ActivityElement extends ScriptAwareElement {
    */
   _setFeedback(type, key, ...args) {
     this._msgType = type;
-    this._msgKey  = key;
+    this._msgKey = key;
     this._msgArgs = args;
   }
 
   _clearFeedback() {
     this._msgType = '';
-    this._msgKey  = '';
+    this._msgKey = '';
     this._msgArgs = [];
   }
 
@@ -90,6 +103,22 @@ export class ActivityElement extends ScriptAwareElement {
   _feedbackHTML() {
     const text = this._feedbackText();
     return this._msgType === 'success' ? `<span class="celebrate">✓</span> ${text}` : text;
+  }
+
+  /**
+   * Markup of the feedback region (aria-live). Every activity uses this,
+   * so all feedback lines look and announce the same way.
+   */
+  _feedbackRegion() {
+    return `<div class="feedback feedback--${this._msgType}" role="status" aria-live="polite">${this._feedbackHTML()}</div>`;
+  }
+
+  /** Refreshes only the feedback region — use it when a full re-render would lose what the child typed. */
+  _updateFeedback() {
+    const region = this.shadowRoot.querySelector('.feedback');
+    if (!region) return;
+    region.className = `feedback feedback--${this._msgType}`;
+    region.innerHTML = this._feedbackHTML();
   }
 
   /** Correct answer: lock the controls and fire 'solved' exactly once. */

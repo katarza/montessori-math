@@ -14,6 +14,16 @@ export function add(a, b) {
 }
 
 /**
+ * Reads a whole number typed by the child.
+ * @param {string} raw - input value, e.g. "12" or ""
+ * @returns {number|null} the number, or null when the field is empty / not a number
+ */
+export function parseNumber(raw) {
+  const value = parseInt(raw, 10);
+  return Number.isNaN(value) ? null : value;
+}
+
+/**
  * Clamps a number between min and max (inclusive).
  * @param {number} value
  * @param {number} min

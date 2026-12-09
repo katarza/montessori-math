@@ -1,7 +1,13 @@
 import './bead-bar.js';
 import { t } from '../scripts/i18n.js';
-import { add } from '../scripts/math.js';
-import { stageCSS, buttonCSS, numberInputCSS, feedbackCSS, srOnlyCSS } from '../scripts/component-styles.js';
+import { add, parseNumber } from '../scripts/math.js';
+import {
+  stageCSS,
+  buttonCSS,
+  numberInputCSS,
+  feedbackCSS,
+  srOnlyCSS,
+} from '../scripts/component-styles.js';
 import { ActivityElement } from './base-elements.js';
 
 /**
@@ -21,8 +27,8 @@ import { ActivityElement } from './base-elements.js';
  */
 class BeadAddEquation extends ActivityElement {
   _init() {
-    this._a   = this._intAttr('a', 1, 9, 1);
-    this._b   = this._intAttr('b', 1, 9, 1);
+    this._a = this._intAttr('a', 1, 9, 1);
+    this._b = this._intAttr('b', 1, 9, 1);
     this._sum = add(this._a, this._b);
   }
 
@@ -33,10 +39,10 @@ class BeadAddEquation extends ActivityElement {
    */
   _check(inputs) {
     const expected = { va: this._a, vb: this._b, vs: this._sum };
-    const fields   = Object.keys(expected);
-    const values   = Object.fromEntries(fields.map((f) => [f, parseInt(inputs[f].value, 10)]));
+    const fields = Object.keys(expected);
+    const values = Object.fromEntries(fields.map((f) => [f, parseNumber(inputs[f].value)]));
 
-    if (fields.some((f) => Number.isNaN(values[f]))) {
+    if (fields.some((f) => values[f] === null)) {
       this._setFeedback('retry', 'emptyMsg');
       this._updateFeedback();
       return;
@@ -55,22 +61,17 @@ class BeadAddEquation extends ActivityElement {
     inputs[firstWrong].focus();
   }
 
-  /** Updates only the feedback line, so typed values are not lost. */
-  _updateFeedback() {
-    const fb = this.shadowRoot.querySelector('.feedback');
-    fb.className = `feedback feedback--${this._msgType}`;
-    fb.innerHTML = this._feedbackHTML();
-  }
-
   // ── View ───────────────────────────────────────────────────────────────
 
   _render() {
-    const { _a: a, _b: b, _locked: locked, _msgType: msgType } = this;
+    const { _a: a, _b: b, _locked: locked } = this;
     const str = t();
 
     // Keep typed values when the script toggle re-renders the component.
     const typed = {};
-    this.shadowRoot.querySelectorAll('input').forEach((i) => { typed[i.name] = i.value; });
+    this.shadowRoot.querySelectorAll('input').forEach((i) => {
+      typed[i.name] = i.value;
+    });
 
     const field = (name, max, label) => `
       <label>
@@ -151,23 +152,30 @@ class BeadAddEquation extends ActivityElement {
             ${field('vs', 19, str.addInputLabel(a, b))}
           </div>
 
-          ${locked ? '' : `
+          ${
+            locked
+              ? ''
+              : `
           <div class="btn-row">
             <button type="submit" class="btn-check">${str.check}</button>
-          </div>`}
+          </div>`
+          }
         </form>
 
-        <div class="feedback feedback--${msgType}" role="status" aria-live="polite">${this._feedbackHTML()}</div>
+        ${this._feedbackRegion()}
       </div>
     `;
 
-    const form   = this.shadowRoot.querySelector('form');
+    const form = this.shadowRoot.querySelector('form');
     const inputs = {
       va: form.querySelector('[name="va"]'),
       vb: form.querySelector('[name="vb"]'),
       vs: form.querySelector('[name="vs"]'),
     };
-    form.addEventListener('submit', (e) => { e.preventDefault(); this._check(inputs); });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      this._check(inputs);
+    });
   }
 }
 

@@ -9,7 +9,9 @@ import { test, expect } from '@playwright/test';
 function trackErrors(page) {
   const errors = [];
   page.on('pageerror', (err) => errors.push(err.message));
-  page.on('console', (msg) => { if (msg.type() === 'error') errors.push(msg.text()); });
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') errors.push(msg.text());
+  });
   return errors;
 }
 
@@ -74,4 +76,42 @@ test('bead-match: items are real buttons (keyboard works without extra code)', a
   await match.locator(`button[data-side="right"][data-count="${count}"]`).focus();
   await page.keyboard.press('Space');
   await expect(match.locator(`.item--matched[data-count="${count}"]`)).toBeVisible();
+});
+
+// ── Consistency checks: catch typical mistakes when adding a lesson or string ──
+
+test('every i18n key exists in both Latin and Cyrillic', async ({ page }) => {
+  await page.goto('/index.html');
+  const missing = await page.evaluate(async () => {
+    const { data } = await import('./scripts/i18n.js');
+    const lat = Object.keys(data.lat);
+    const cyr = Object.keys(data.cyr);
+    return {
+      onlyLat: lat.filter((k) => !cyr.includes(k)),
+      onlyCyr: cyr.filter((k) => !lat.includes(k)),
+    };
+  });
+  expect(missing).toEqual({ onlyLat: [], onlyCyr: [] });
+});
+
+test('every lesson in lessons.js opens, has its accent and no errors', async ({ page }) => {
+  await page.goto('/index.html');
+  const lessons = await page.evaluate(async () => (await import('./lessons/lessons.js')).lessons);
+  const errors = trackErrors(page);
+  for (const lesson of lessons) {
+    await page.goto(`/lessons/${lesson.file}`);
+    await expect(page.locator('body')).toHaveAttribute('data-accent', lesson.accent);
+    await expect(page.locator('#page-title')).toHaveText(lesson.title.lat);
+    await expect(page.locator('.task-card')).toBeVisible();
+  }
+  expect(errors).toEqual([]);
+});
+
+test('home page lists every lesson and translates', async ({ page }) => {
+  await page.goto('/index.html');
+  await expect(page.locator('h1')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Ћир' }).click();
+  await expect(page.locator('h1')).toHaveText('Изабери лекцију!');
+  await expect(page.locator('.skip-link')).toHaveText('Прескочи на садржај');
+  await page.getByRole('button', { name: 'Lat' }).click();
 });

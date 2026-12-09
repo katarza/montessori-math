@@ -1,103 +1,44 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="sr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Montessori matematika – 1. razred</title>
-  <link rel="stylesheet" href="styles/tokens.css">
-  <link rel="stylesheet" href="styles/base.css">
-  <style>
-    .lesson-grid a {
-      border-top: 5px solid var(--accent, var(--color-primary));
-      padding-top: calc(var(--space-5) - 3px);
-    }
-  </style>
-</head>
-<body>
-  <a href="#main" class="skip-link" id="skip-link">Preskoči na sadržaj</a>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Montessori matematika – 1. razred</title>
+    <link rel="stylesheet" href="styles/tokens.css" />
+    <link rel="stylesheet" href="styles/base.css" />
+    <style>
+      .lesson-grid a {
+        border-top: 5px solid var(--accent, var(--color-primary));
+        padding-top: calc(var(--space-5) - 3px);
+      }
+    </style>
+  </head>
+  <body>
+    <a href="#main" class="skip-link" id="skip-link">Preskoči na sadržaj</a>
 
-  <header class="page-header">
-    <h1 id="page-title">Montessori matematika</h1>
-    <div class="script-toggle" role="group" aria-label="Pismo / Писмо">
-      <button class="script-btn" data-script="lat" aria-pressed="true">Lat</button>
-      <button class="script-btn" data-script="cyr" aria-pressed="false">Ћир</button>
-    </div>
-  </header>
+    <header class="page-header">
+      <!-- Site name; the only h1 of the page is the hero title below -->
+      <span class="page-header__title" id="page-title">Montessori matematika</span>
+      <div class="script-toggle" role="group" aria-label="Pismo / Писмо">
+        <button class="script-btn" data-script="lat" aria-pressed="true">Lat</button>
+        <button class="script-btn" data-script="cyr" aria-pressed="false">Ћир</button>
+      </div>
+    </header>
 
-  <main id="main">
-    <div class="container">
-      <section class="hero">
-        <h1 id="hero-title">Izaberi lekciju!</h1>
-        <p id="hero-sub">Pritisni na lekciju i počni da učiš.</p>
-      </section>
+    <main id="main">
+      <div class="container">
+        <section class="hero">
+          <h1 id="hero-title">Izaberi lekciju!</h1>
+          <p id="hero-sub">Pritisni na lekciju i počni da učiš.</p>
+        </section>
 
-      <section aria-labelledby="lessons-heading">
-        <h2 id="lessons-heading" class="section-heading">Lekcije</h2>
-        <ul class="lesson-grid" id="lesson-list"></ul>
-      </section>
-    </div>
-  </main>
+        <section aria-labelledby="lessons-heading">
+          <h2 id="lessons-heading" class="section-heading">Lekcije</h2>
+          <ul class="lesson-grid" id="lesson-list"></ul>
+        </section>
+      </div>
+    </main>
 
-  <script type="module">
-    import { lessons } from './lessons/lessons.js';
-    import { initScript, setScript, getScript } from './scripts/i18n.js';
-
-    initScript();
-
-    const ui = {
-      lat: {
-        docTitle:   'Montessori matematika \u2013 1. razred',
-        pageTitle:  'Montessori matematika',
-        heroTitle:  'Izaberi lekciju!',
-        heroSub:    'Pritisni na lekciju i po\u010dni da u\u010di\u0161.',
-        lessons:    'Lekcije',
-        skipLink:   'Presko\u010di na sadr\u017eaj',
-      },
-      cyr: {
-        docTitle:   '\u041c\u043e\u043d\u0442\u0435\u0441\u043e\u0440\u0438 \u043c\u0430\u0442\u0435\u043c\u0430\u0442\u0438\u043a\u0430 \u2013 1. \u0440\u0430\u0437\u0440\u0435\u0434',
-        pageTitle:  '\u041c\u043e\u043d\u0442\u0435\u0441\u043e\u0440\u0438 \u043c\u0430\u0442\u0435\u043c\u0430\u0442\u0438\u043a\u0430',
-        heroTitle:  '\u0418\u0437\u0430\u0431\u0435\u0440\u0438 \u043b\u0435\u043a\u0446\u0438\u0458\u0443!',
-        heroSub:    '\u041f\u0440\u0438\u0442\u0438\u0441\u043d\u0438 \u043d\u0430 \u043b\u0435\u043a\u0446\u0438\u0458\u0443 \u0438 \u043f\u043e\u0447\u043d\u0438 \u0434\u0430 \u0443\u0447\u0438\u0448.',
-        lessons:    '\u041b\u0435\u043a\u0446\u0438\u0458\u0435',
-        skipLink:   '\u041f\u0440\u0435\u0441\u043a\u043e\u0447\u0438 \u043d\u0430 \u0441\u0430\u0434\u0440\u0436\u0430\u0458',
-      },
-    };
-
-    // Build lesson list
-    const list = document.getElementById('lesson-list');
-    for (const lesson of lessons) {
-      const li = document.createElement('li');
-      const a  = document.createElement('a');
-      a.href = `lessons/${lesson.file}`;
-      a.dataset.lat = lesson.title.lat;
-      a.dataset.cyr = lesson.title.cyr;
-      a.textContent = lesson.title.lat;
-      if (lesson.accent) a.dataset.accent = lesson.accent; // theme from tokens.css
-      li.appendChild(a);
-      list.appendChild(li);
-    }
-
-    function updateUI() {
-      const script = getScript();
-      const s = ui[script];
-      document.title = s.docTitle;
-      document.getElementById('page-title').textContent   = s.pageTitle;
-      document.getElementById('hero-title').textContent   = s.heroTitle;
-      document.getElementById('hero-sub').textContent     = s.heroSub;
-      document.getElementById('lessons-heading').textContent = s.lessons;
-      document.getElementById('skip-link').textContent    = s.skipLink;
-      list.querySelectorAll('a[data-lat]').forEach(a => { a.textContent = a.dataset[script]; });
-      document.querySelectorAll('.script-btn').forEach(btn => {
-        btn.setAttribute('aria-pressed', btn.dataset.script === script ? 'true' : 'false');
-      });
-    }
-
-    document.querySelectorAll('.script-btn').forEach(btn => {
-      btn.addEventListener('click', () => setScript(btn.dataset.script));
-    });
-
-    window.addEventListener('scriptchange', updateUI);
-    updateUI();
-  </script>
-</body>
+    <script type="module" src="scripts/home.js"></script>
+  </body>
 </html>

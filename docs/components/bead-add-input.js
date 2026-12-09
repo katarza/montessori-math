@@ -1,7 +1,13 @@
 import './bead-bar.js';
 import { t } from '../scripts/i18n.js';
-import { add } from '../scripts/math.js';
-import { stageCSS, buttonCSS, numberInputCSS, feedbackCSS, srOnlyCSS } from '../scripts/component-styles.js';
+import { add, parseNumber } from '../scripts/math.js';
+import {
+  stageCSS,
+  buttonCSS,
+  numberInputCSS,
+  feedbackCSS,
+  srOnlyCSS,
+} from '../scripts/component-styles.js';
 import { ActivityElement } from './base-elements.js';
 
 /**
@@ -18,16 +24,16 @@ import { ActivityElement } from './base-elements.js';
  */
 class BeadAddInput extends ActivityElement {
   _init() {
-    this._a   = this._intAttr('a', 1, 9, 1);
-    this._b   = this._intAttr('b', 1, 9, 1);
+    this._a = this._intAttr('a', 1, 9, 1);
+    this._b = this._intAttr('b', 1, 9, 1);
     this._sum = add(this._a, this._b);
   }
 
   // ── Actions ────────────────────────────────────────────────────────────
 
   _check(rawValue) {
-    const value = parseInt(rawValue, 10);
-    if (Number.isNaN(value)) {
+    const value = parseNumber(rawValue);
+    if (value === null) {
       this._setFeedback('retry', 'emptyMsg');
     } else if (value === this._sum) {
       this._setFeedback('success', 'addCorrectMsg', this._a, this._b);
@@ -43,7 +49,7 @@ class BeadAddInput extends ActivityElement {
   // ── View ───────────────────────────────────────────────────────────────
 
   _render() {
-    const { _a: a, _b: b, _locked: locked, _msgType: msgType } = this;
+    const { _a: a, _b: b, _locked: locked } = this;
     const str = t();
 
     this.shadowRoot.innerHTML = `
@@ -96,19 +102,26 @@ class BeadAddInput extends ActivityElement {
             </label>
           </div>
 
-          ${locked ? '' : `
+          ${
+            locked
+              ? ''
+              : `
           <div class="btn-row">
             <button type="submit" class="btn-check">${str.check}</button>
-          </div>`}
+          </div>`
+          }
         </form>
 
-        <div class="feedback feedback--${msgType}" role="status" aria-live="polite">${this._feedbackHTML()}</div>
+        ${this._feedbackRegion()}
       </div>
     `;
 
-    const form  = this.shadowRoot.querySelector('form');
+    const form = this.shadowRoot.querySelector('form');
     const input = this.shadowRoot.querySelector('input');
-    form.addEventListener('submit', (e) => { e.preventDefault(); this._check(input.value); });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      this._check(input.value);
+    });
   }
 }
 

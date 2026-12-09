@@ -16,7 +16,7 @@ import { ActivityElement } from './base-elements.js';
 class BeadBuilder extends ActivityElement {
   _init() {
     this._target = this._intAttr('target', 1, 10, 1);
-    this._count  = 0;
+    this._count = 0;
   }
 
   // ── Actions ────────────────────────────────────────────────────────────
@@ -37,12 +37,12 @@ class BeadBuilder extends ActivityElement {
       return;
     }
     if (diff > 0) this._setFeedback('retry', 'tooManyMsg', diff);
-    else          this._setFeedback('retry', 'needMore', -diff);
+    else this._setFeedback('retry', 'needMore', -diff);
     this._render();
   }
 
   _reset() {
-    this._count  = 0;
+    this._count = 0;
     this._locked = false;
     this._clearFeedback();
     this._render();
@@ -159,7 +159,7 @@ class BeadBuilder extends ActivityElement {
           ${locked ? '' : `<button class="btn-reset">${str.tryAgain}</button>`}
         </div>
 
-        <div class="feedback feedback--${msgType}" aria-live="polite">${this._feedbackHTML()}</div>
+        ${this._feedbackRegion()}
       </div>
     `;
 

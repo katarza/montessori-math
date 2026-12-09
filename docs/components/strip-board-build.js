@@ -1,6 +1,12 @@
 import { t } from '../scripts/i18n.js';
-import { add } from '../scripts/math.js';
-import { stageCSS, buttonCSS, numberInputCSS, feedbackCSS, srOnlyCSS } from '../scripts/component-styles.js';
+import { add, parseNumber } from '../scripts/math.js';
+import {
+  stageCSS,
+  buttonCSS,
+  numberInputCSS,
+  feedbackCSS,
+  srOnlyCSS,
+} from '../scripts/component-styles.js';
 import { ActivityElement } from './base-elements.js';
 import { mountStripBoard } from './strip-board.js';
 
@@ -20,16 +26,16 @@ import { mountStripBoard } from './strip-board.js';
  */
 class StripBoardBuild extends ActivityElement {
   _init() {
-    this._a   = this._intAttr('a', 1, 9, 1);
-    this._b   = this._intAttr('b', 1, 9, 1);
+    this._a = this._intAttr('a', 1, 9, 1);
+    this._b = this._intAttr('b', 1, 9, 1);
     this._sum = add(this._a, this._b);
     this._preset = this.hasAttribute('preset');
     this._resetStrips();
   }
 
   _resetStrips() {
-    this._blue  = this._preset ? this._a : 0;
-    this._red   = this._preset ? this._b : 0;
+    this._blue = this._preset ? this._a : 0;
+    this._red = this._preset ? this._b : 0;
     this._typed = '';
   }
 
@@ -41,7 +47,7 @@ class StripBoardBuild extends ActivityElement {
     const key = color === 'blue' ? '_blue' : '_red';
     this[key] = Math.min(9, Math.max(0, this[key] + delta));
     this._clearFeedback();
-    this._updateControls();   // no full re-render: the board animates the change
+    this._updateControls(); // no full re-render: the board animates the change
   }
 
   _check() {
@@ -50,8 +56,8 @@ class StripBoardBuild extends ActivityElement {
     } else if (this._red !== this._b) {
       this._setFeedback('retry', 'stripRedMsg', this._b);
     } else {
-      const value = parseInt(this._typed, 10);
-      if (Number.isNaN(value)) {
+      const value = parseNumber(this._typed);
+      if (value === null) {
         this._setFeedback('retry', 'emptyMsg');
       } else if (value === this._sum) {
         this._setFeedback('success', 'addCorrectMsg', this._a, this._b);
@@ -79,14 +85,14 @@ class StripBoardBuild extends ActivityElement {
     this._board.setAttribute('blue', this._blue);
     this._board.setAttribute('red', this._red);
     this._board.toggleAttribute('highlight', this._locked); // locked = solved: light up the sum
-    const set = (sel, disabled) => { root.querySelector(sel).disabled = this._locked || disabled; };
+    const set = (sel, disabled) => {
+      root.querySelector(sel).disabled = this._locked || disabled;
+    };
     set('[data-strip="blue"][data-delta="-1"]', this._blue === 0);
-    set('[data-strip="blue"][data-delta="1"]',  this._blue === 9);
-    set('[data-strip="red"][data-delta="-1"]',  this._red === 0);
-    set('[data-strip="red"][data-delta="1"]',   this._red === 9);
-    const fb = root.querySelector('.feedback');
-    fb.className = `feedback feedback--${this._msgType}`;
-    fb.innerHTML = this._feedbackHTML();
+    set('[data-strip="blue"][data-delta="1"]', this._blue === 9);
+    set('[data-strip="red"][data-delta="-1"]', this._red === 0);
+    set('[data-strip="red"][data-delta="1"]', this._red === 9);
+    this._updateFeedback();
   }
 
   _stepper(color, label, addLabel, removeLabel) {
@@ -102,8 +108,8 @@ class StripBoardBuild extends ActivityElement {
   }
 
   _render() {
-    const { _a: a, _b: b, _locked: locked, _msgType: msgType } = this;
-    const str      = t();
+    const { _a: a, _b: b, _locked: locked } = this;
+    const str = t();
     const previous = this.shadowRoot.querySelector('strip-board');
 
     this.shadowRoot.innerHTML = `
@@ -178,7 +184,7 @@ class StripBoardBuild extends ActivityElement {
           ${locked ? '' : `<button type="button" class="btn-reset">${str.tryAgain}</button>`}
         </div>
 
-        <div class="feedback feedback--${msgType}" role="status" aria-live="polite"></div>
+        ${this._feedbackRegion()}
       </form>
     `;
 
@@ -186,12 +192,19 @@ class StripBoardBuild extends ActivityElement {
     this._board = mountStripBoard(root.querySelector('.board-slot'), previous);
     this._updateControls();
 
-    const form  = root.querySelector('form');
+    const form = root.querySelector('form');
     const input = root.querySelector('input');
-    input.addEventListener('input', () => { this._typed = input.value; });
-    form.addEventListener('submit', (e) => { e.preventDefault(); this._check(); });
+    input.addEventListener('input', () => {
+      this._typed = input.value;
+    });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      this._check();
+    });
     root.querySelectorAll('.btn-step').forEach((btn) => {
-      btn.addEventListener('click', () => this._changeStrip(btn.dataset.strip, Number(btn.dataset.delta)));
+      btn.addEventListener('click', () =>
+        this._changeStrip(btn.dataset.strip, Number(btn.dataset.delta)),
+      );
     });
     root.querySelector('.btn-reset')?.addEventListener('click', () => this._reset());
   }

@@ -1,68 +1,32 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="sr">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Lekcija 2 – Brojevi do 19</title>
-  <link rel="stylesheet" href="../styles/tokens.css">
-  <link rel="stylesheet" href="../styles/base.css">
-  <link rel="stylesheet" href="../styles/lesson.css">
-  <script type="module" src="../components/bead-bar.js"></script>
-  <script type="module" src="../components/bead-match.js"></script>
-  <script type="module" src="../components/bead-choice.js"></script>
-  <script type="module" src="../components/bead-count-input.js"></script>
-</head>
-<body data-accent="teal">
-  <a href="#main" class="skip-link">Preskoči na sadržaj</a>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lekcija 2 – Brojevi do 19</title>
+    <link rel="stylesheet" href="../styles/tokens.css" />
+    <link rel="stylesheet" href="../styles/base.css" />
+    <link rel="stylesheet" href="../styles/lesson.css" />
+    <script type="module" src="../components/bead-bar.js"></script>
+    <script type="module" src="../components/bead-match.js"></script>
+    <script type="module" src="../components/bead-choice.js"></script>
+    <script type="module" src="../components/bead-count-input.js"></script>
+  </head>
+  <body data-accent="teal">
+    <a href="#main" class="skip-link">Preskoči na sadržaj</a>
 
-  <header class="page-header">
-    <a href="../index.html" class="home-link" id="home-link" aria-label="Početna stranica">←</a>
-    <h1 id="page-title">Brojevi do 19</h1>
-    <span class="task-counter" id="counter" aria-live="polite"></span>
-    <div class="script-toggle" role="group" aria-label="Pismo / Писмо">
-      <button class="script-btn" data-script="lat" aria-pressed="true">Lat</button>
-      <button class="script-btn" data-script="cyr" aria-pressed="false">Ћир</button>
-    </div>
-  </header>
+    <header class="page-header">
+      <a href="../index.html" class="home-link" id="home-link" aria-label="Početna stranica">←</a>
+      <h1 id="page-title">Brojevi do 19</h1>
+      <span class="task-counter" id="counter" aria-live="polite"></span>
+      <div class="script-toggle" role="group" aria-label="Pismo / Писмо">
+        <button class="script-btn" data-script="lat" aria-pressed="true">Lat</button>
+        <button class="script-btn" data-script="cyr" aria-pressed="false">Ћир</button>
+      </div>
+    </header>
 
-  <main id="main"></main>
+    <main id="main"></main>
 
-  <script type="module">
-    import { shuffle } from '../scripts/math.js';
-    import { initLesson, makeTasks } from '../scripts/sequencer.js';
-
-    /** Correct answer + two distractors, shown in random order. */
-    const choice = (count, wrongA, wrongB) => ({
-      count,
-      options: shuffle([count, wrongA, wrongB]).join(','),
-      'no-reset': '',
-    });
-
-    const tasks = [
-      // Matching tasks first (Aktivnost 3)
-      ...makeTasks('bead-match', 'instrMatch', [
-        { pairs: JSON.stringify([1, 9, 15]) },
-        { pairs: JSON.stringify([3, 12, 16, 17]) },
-      ]),
-      // Multiple-choice tasks (Aktivnost 3 numbers + Aktivnost 4)
-      ...makeTasks('bead-choice', 'instrChoice', shuffle([
-        choice(18, 8, 17),
-        choice(5,  15, 4),
-        choice(11, 1,  12),
-        choice(15, 5,  16),
-        choice(1,  11, 2),
-        choice(17, 7,  18),
-        choice(9,  19, 8),
-        choice(16, 6,  15),
-        choice(12, 2,  11),
-        choice(3,  13, 4),
-      ])),
-      // Write-the-number tasks (Aktivnost 5)
-      ...makeTasks('bead-count-input', 'instrCount',
-        shuffle([15, 9, 12, 14, 7]).map((count) => ({ count, 'no-reset': '' }))),
-    ];
-
-    initLesson({ tasks });
-  </script>
-</body>
+    <script type="module" src="lesson-002.js"></script>
+  </body>
 </html>

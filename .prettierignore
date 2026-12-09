@@ -1,0 +1,10 @@
+# Generated or binary
+node_modules/
+test-results/
+playwright-report/
+docs/assets/
+tests/**/*-snapshots/
+package-lock.json
+# Owner docs and Claude instructions are hand-formatted Markdown
+documentation/
+*.md

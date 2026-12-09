@@ -36,8 +36,12 @@ class StripBoard extends ScriptAwareElement {
     if (this.shadowRoot?.querySelector('.board')) this._update();
   }
 
-  get _blue() { return this._intAttr('blue', 0, 9, 0); }
-  get _red()  { return this._intAttr('red', 0, 9, 0); }
+  get _blue() {
+    return this._intAttr('blue', 0, 9, 0);
+  }
+  get _red() {
+    return this._intAttr('red', 0, 9, 0);
+  }
 
   /**
    * Plays the joining animation: blue strip grows from field 1,
@@ -47,28 +51,31 @@ class StripBoard extends ScriptAwareElement {
     const board = this.shadowRoot?.querySelector('.board');
     if (!board) return;
     clearTimeout(this._timer);
-    board.classList.add('board--instant');        // collapse without animation…
+    board.classList.add('board--instant'); // collapse without animation…
     board.style.setProperty('--blue', 0);
     board.style.setProperty('--red', 0);
-    void board.offsetWidth;                        // …apply the collapsed state now
+    void board.offsetWidth; // …apply the collapsed state now
     board.classList.remove('board--instant');
-    board.classList.add('board--sequence');        // red waits for blue
+    board.classList.add('board--sequence'); // red waits for blue
     this._update();
     this._timer = setTimeout(() => board.classList.remove('board--sequence'), 1200);
   }
 
   /** Applies the attributes to the existing DOM, so CSS transitions can run. */
   _update() {
-    const root  = this.shadowRoot;
+    const root = this.shadowRoot;
     const board = root.querySelector('.board');
-    const blue  = this._blue;
-    const red   = this._red;
-    const sum   = blue + red;
+    const blue = this._blue;
+    const red = this._red;
+    const sum = blue + red;
 
     board.style.setProperty('--blue', blue);
     board.style.setProperty('--red', red);
     board.setAttribute('aria-label', t().boardLabel(blue, red));
-    for (const [color, length] of [['blue', blue], ['red', red]]) {
+    for (const [color, length] of [
+      ['blue', blue],
+      ['red', red],
+    ]) {
       const strip = root.querySelector(`.strip--${color}`);
       strip.classList.toggle('strip--empty', length === 0);
       strip.querySelector('.strip__label').textContent = length || '';
@@ -81,8 +88,10 @@ class StripBoard extends ScriptAwareElement {
 
   _render() {
     const str = t();
-    const numbers = Array.from({ length: FIELDS }, (_, i) =>
-      `<span class="num${i === 9 ? ' num--ten' : ''}">${i + 1}</span>`).join('');
+    const numbers = Array.from(
+      { length: FIELDS },
+      (_, i) => `<span class="num${i === 9 ? ' num--ten' : ''}">${i + 1}</span>`,
+    ).join('');
     const fields = `<span class="field"></span>`.repeat(FIELDS);
 
     this.shadowRoot.innerHTML = `

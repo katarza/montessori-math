@@ -26,9 +26,9 @@ class BeadBar extends ScriptAwareElement {
   }
 
   _render() {
-    const n      = this._intAttr('count', 0, 19, 0);
+    const n = this._intAttr('count', 0, 19, 0);
     const isTeen = n > 10;
-    const units  = isTeen ? n - 10 : n;
+    const units = isTeen ? n - 10 : n;
 
     const row = (length, color) => {
       const bead = `<span class="bead bead--${color}"></span>`;

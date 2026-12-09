@@ -1,6 +1,13 @@
 import './bead-bar.js';
 import { t } from '../scripts/i18n.js';
-import { stageCSS, buttonCSS, numberInputCSS, feedbackCSS, srOnlyCSS } from '../scripts/component-styles.js';
+import { parseNumber } from '../scripts/math.js';
+import {
+  stageCSS,
+  buttonCSS,
+  numberInputCSS,
+  feedbackCSS,
+  srOnlyCSS,
+} from '../scripts/component-styles.js';
 import { ActivityElement } from './base-elements.js';
 
 /**
@@ -16,15 +23,15 @@ import { ActivityElement } from './base-elements.js';
  */
 class BeadCountInput extends ActivityElement {
   _init() {
-    this._count   = this._intAttr('count', 1, 19, 1);
+    this._count = this._intAttr('count', 1, 19, 1);
     this._noReset = this.hasAttribute('no-reset');
   }
 
   // ── Actions ────────────────────────────────────────────────────────────
 
   _check(rawValue) {
-    const value = parseInt(rawValue, 10);
-    if (Number.isNaN(value)) {
+    const value = parseNumber(rawValue);
+    if (value === null) {
       this._setFeedback('retry', 'emptyMsg');
     } else if (value === this._count) {
       this._setFeedback('success', 'correctMsg', this._count);
@@ -51,7 +58,7 @@ class BeadCountInput extends ActivityElement {
   // ── View ───────────────────────────────────────────────────────────────
 
   _render() {
-    const { _count: count, _locked: locked, _noReset: noReset, _msgType: msgType } = this;
+    const { _count: count, _locked: locked, _noReset: noReset } = this;
     const str = t();
 
     this.shadowRoot.innerHTML = `
@@ -96,21 +103,28 @@ class BeadCountInput extends ActivityElement {
             <input type="number" inputmode="numeric" min="1" max="19"
                    aria-label="${str.howMany}" ${locked ? 'disabled' : ''}>
           </label>
-          ${locked ? '' : `
+          ${
+            locked
+              ? ''
+              : `
           <div class="btn-row">
             <button type="submit" class="btn-check">${str.check}</button>
             ${noReset ? '' : `<button type="button" class="btn-reset">${str.tryAgain}</button>`}
-          </div>`}
+          </div>`
+          }
         </form>
 
-        <div class="feedback feedback--${msgType}" role="status" aria-live="polite">${this._feedbackHTML()}</div>
+        ${this._feedbackRegion()}
       </div>
     `;
 
-    const form  = this.shadowRoot.querySelector('form');
+    const form = this.shadowRoot.querySelector('form');
     const input = this.shadowRoot.querySelector('input');
     // form submit handles both the button click and the Enter key
-    form.addEventListener('submit', (e) => { e.preventDefault(); this._check(input.value); });
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      this._check(input.value);
+    });
     this.shadowRoot.querySelector('.btn-reset')?.addEventListener('click', () => this._reset());
   }
 }

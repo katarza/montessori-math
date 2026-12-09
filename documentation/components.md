@@ -6,8 +6,8 @@ Sve Web Components su u `docs/components/`. Svaka koristi Shadow DOM za izolacij
 
 | Klasa | Ko je koristi | Šta radi |
 |-------|---------------|----------|
-| `ScriptAwareElement` | `bead-bar` i sve aktivnosti | Pravi Shadow DOM jednom, poziva `_init()` jednom, ponovo crta (`_render()`) kad dete promeni pismo, čisti listener u `disconnectedCallback`. Pomoćna `_intAttr(ime, min, max, podrazumevano)` čita broj iz atributa. |
-| `ActivityElement` | sve aktivnosti | Dodaje `_solved`, `_locked`, `_msgType`. `_setFeedback(tip, ključ, ...argumenti)` čuva **i18n ključ** poruke (ne gotov tekst), pa se poruka prevede kad se promeni pismo. `_markSolved()` zaključava kontrole i šalje `solved` tačno jednom. |
+| `ScriptAwareElement` | `bead-bar` i sve aktivnosti | Pravi Shadow DOM jednom, poziva `_init()` jednom, ponovo crta (`_render()`) kad dete promeni pismo, čisti listener u `disconnectedCallback`. Pomoćne: `_intAttr(ime, min, max, podrazumevano)` čita broj iz atributa; `_intListAttr(ime, min, max)` čita listu brojeva ("5,15,16" ili "[1,9,15]") i nikad ne baca grešku. |
+| `ActivityElement` | sve aktivnosti | Dodaje `_solved`, `_locked`, `_msgType`. `_setFeedback(tip, ključ, ...argumenti)` čuva **i18n ključ** poruke (ne gotov tekst), pa se poruka prevede kad se promeni pismo. `_markSolved()` zaključava kontrole i šalje `solved` tačno jednom. `_feedbackRegion()` daje isti red za poruku svim aktivnostima, a `_updateFeedback()` menja samo poruku (upisani brojevi ostaju). |
 
 Svaka aktivnost:
 - u lekciji i u style guide-u stoji u istoj beloj kartici (`.task-card`),

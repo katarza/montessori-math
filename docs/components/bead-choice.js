@@ -17,11 +17,8 @@ import { ActivityElement } from './base-elements.js';
  */
 class BeadChoice extends ActivityElement {
   _init() {
-    this._count   = this._intAttr('count', 1, 19, 1);
-    this._options = (this.getAttribute('options') || '')
-      .split(',')
-      .map((s) => parseInt(s.trim(), 10))
-      .filter((n) => !Number.isNaN(n));
+    this._count = this._intAttr('count', 1, 19, 1);
+    this._options = this._intListAttr('options', 0, 99);
     this._noReset = this.hasAttribute('no-reset');
   }
 
@@ -47,14 +44,15 @@ class BeadChoice extends ActivityElement {
   // ── View ───────────────────────────────────────────────────────────────
 
   _render() {
-    const { _count: count, _options: options, _locked: locked,
-            _noReset: noReset, _msgType: msgType } = this;
+    const { _count: count, _options: options, _locked: locked, _noReset: noReset } = this;
     const str = t();
 
-    const optionButtons = options.map((opt) => {
-      const correct = locked && opt === count ? ' btn-option--correct' : '';
-      return `<button class="btn-option${correct}" data-value="${opt}" ${locked ? 'disabled' : ''}>${opt}</button>`;
-    }).join('');
+    const optionButtons = options
+      .map((opt) => {
+        const correct = locked && opt === count ? ' btn-option--correct' : '';
+        return `<button class="btn-option${correct}" data-value="${opt}" ${locked ? 'disabled' : ''}>${opt}</button>`;
+      })
+      .join('');
 
     this.shadowRoot.innerHTML = `
       <style>
@@ -103,7 +101,7 @@ class BeadChoice extends ActivityElement {
 
         ${locked || noReset ? '' : `<button class="btn-reset">${str.tryAgain}</button>`}
 
-        <div class="feedback feedback--${msgType}" role="status" aria-live="polite">${this._feedbackHTML()}</div>
+        ${this._feedbackRegion()}
       </div>
     `;
 

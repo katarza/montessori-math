@@ -24,8 +24,8 @@ Define everything in `docs/styles/tokens.css`. Never use raw hex values outside 
 | `--color-text` | `#1A2D50` | main text (deep navy, not black) |
 | `--color-text-muted` | `#4A6080` | instructions, secondary text, reset button |
 | `--color-border` | `#C4D9EF` | card/input/button outlines |
-| `--color-primary` | `#4A8FD4` | default primary; **replaced per lesson by the accent theme** |
-| `--color-primary-dk` | `#2E72B0` | hover state of primary buttons |
+| `--color-primary` | `#3574BE` | default primary; **replaced per lesson by the accent theme** |
+| `--color-primary-dk` | `#255A96` | hover state of primary buttons |
 | `--color-primary-soft` | `#DDEEFF` | selected items, drag-over, disabled inputs |
 | `--color-primary-rgb` | `74 143 212` | for `rgb(var(--color-primary-rgb) / 0.4)` shadows |
 | `--color-on-primary` | `#FFFFFF` | text on primary buttons and the header band |
@@ -33,7 +33,7 @@ Define everything in `docs/styles/tokens.css`. Never use raw hex values outside 
 | `--color-success-soft` | `#D4EFE8` | correct answer background |
 | `--color-retry` | `#E07B00` | "try again" text/border — warm orange, never red |
 | `--color-retry-soft` | `#FFF0D6` | "try again" background |
-| `--color-focus` | `#4A8FD4` | focus outline |
+| `--color-focus` | `#3574BE` | focus outline |
 | `--color-sun`, `--color-coral`, `--color-mint`, `--color-sky`, `--color-berry` | | decoration only (dark text on them) |
 
 ### Lesson accent themes
@@ -42,9 +42,9 @@ Each lesson has one accent theme, chosen with `<body data-accent="name">` and li
 
 | Theme | `--accent` | Used by |
 |---|---|---|
-| `purple` | `#7854C8` | lesson-001 |
-| `teal` | `#1A8E86` | lesson-002 |
-| `orange` | `#E06030` | lesson-003 |
+| `purple` | `#7854C8` | lesson-001 (white text 5.4:1) |
+| `teal` | `#147A74` | lesson-002 (white text 5.2:1) |
+| `orange` | `#C2501D` | lesson-003 (white text 4.7:1) |
 | `plum` | `#8A3FA0` | lesson-004 (white text 6.4:1) |
 
 To add a theme: add `[data-accent="name"] { … }` in `tokens.css` and a chip in `styleguide.html`.
@@ -57,15 +57,16 @@ To add a theme: add `[data-accent="name"] { … }` in `tokens.css` and a chip in
 - Feedback colors are fixed: **success = green, try again = orange** in every component. Meaning is never carried by color alone (✓ icon + text).
 - Use soft tints for backgrounds; avoid large areas of fully saturated color (the header band is the exception).
 
-### Known contrast debt (fix when touching these tokens)
+### Measured contrast
 
 | Pair | Ratio | Status |
 |---|---|---|
-| white on default primary `#4A8FD4` (home page header, style guide) | 3.4 | fails for normal text |
-| white on `teal` `#1A8E86` | 4.0 | large/bold text only |
-| white on `orange` `#E06030` | 3.6 | large/bold text only |
-| `--color-retry` text on white | 3.0 | large/bold text only — feedback is 18px+ / weight 800, borderline |
-| white on `purple`, white on `--color-primary-dk`, success on white, muted on bg | 5.0–6.0 | OK |
+| white on default primary `#3574BE` (home header, style guide) | 4.8 | OK (was 3.4 with `#4A8FD4`) |
+| white on `teal` `#147A74` | 5.2 | OK (was 4.0) |
+| white on `orange` `#C2501D` | 4.7 | OK (was 3.6) |
+| white on `purple` / `plum` / any `-dk` hover color | 5.4–7.5 | OK |
+| success on white, muted text on bg, navy on strip colors | 4.6–6.0 | OK |
+| `--color-retry` `#E07B00` text on white | 3.0 | **debt:** large/bold text only — feedback is 18px+ / weight 800, borderline |
 
 ## 3. Typography
 
@@ -138,7 +139,7 @@ Lessons are **not** organized in tabs. `docs/scripts/sequencer.js` drives every 
 - The lesson page defines one flat `tasks` array with `makeTasks(tag, instrKey, attrsList)` and calls `initLesson({ tasks })`. Workbook activities keep their order as groups; tasks inside a group may be shuffled. The first task is usually fixed so `?t=0` is stable for screenshot tests.
 - One task is on screen. The counter shows "N / total".
 - When the component fires `solved`, the "Sledeći →" button pops in and receives focus. No auto-advance, no timers, no points.
-- After the last task: celebration screen (big star, "Bravo! Završio si!", "↺ Ponovi sve" restarts from task 1).
+- After the last task: celebration screen (big star, "Bravo! Sve je gotovo!" — gender-neutral, like every message to the child, "↺ Ponovi sve" restarts from task 1).
 - `?t=N` opens task N directly (used by tests; invalid values fall back to the first task).
 - Focus moves to the first control of each new task.
 - Switching Latin ↔ Cyrillic re-translates everything on screen, including an already shown feedback message, without losing the child's progress or typed input.
