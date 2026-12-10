@@ -16,7 +16,7 @@ async function place(task, tens, units) {
   for (let i = 0; i < units; i++) await task.locator('.tile[data-part="units"]').click();
 }
 
-test.describe('lesson-009 – Promena 10 jedinica u 1 deseticu', () => {
+test.describe('lesson-009 – Jedinice i desetice', () => {
   test('page loads without console errors', async ({ page }) => {
     const errors = [];
     page.on('console', (msg) => {
@@ -26,7 +26,7 @@ test.describe('lesson-009 – Promena 10 jedinica u 1 deseticu', () => {
     await page.goto(URL);
     await page.waitForLoadState('networkidle');
     expect(errors).toEqual([]);
-    await expect(page).toHaveTitle(/Promena 10 jedinica/);
+    await expect(page).toHaveTitle(/Jedinice i desetice/);
   });
 
   // ── Aktivnost 27 (tasks 0–4): loose beads → ten-bar + single beads ───

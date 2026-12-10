@@ -41,6 +41,12 @@ const OPERATIONS = {
  * <bead-add-equation a="7" b="6" op="minus"></bead-add-equation>
  */
 class BeadAddEquation extends ActivityElement {
+  /**
+   * Wider card on big screens (read by the sequencer): the beads grow with the screen
+   * (`--bead-size` in vw), so in a 560px card a bar of 9 beads would wrap onto two rows.
+   */
+  static wide = true;
+
   _init() {
     this._a = this._intAttr('a', 1, 9, 1);
     const op = this.getAttribute('op');

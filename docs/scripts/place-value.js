@@ -13,19 +13,12 @@ import { placeValue } from './math.js';
  * Lines for the tens, then a column of dots for the units, bottom-aligned.
  * A line is as tall as a column of ten dots: one ten = ten units.
  * @param {number} n - 0–99
- * @param {{ tens: number, units: number, mark: 'circle'|'cross' }} [taken] - Subtraction:
- *   the last `tens` lines and the last `units` dots are circled or crossed out.
  */
-export function tensUnitsHTML(n, taken = { tens: 0, units: 0, mark: 'circle' }) {
+export function tensUnitsHTML(n) {
   const { tens, units } = placeValue(n);
-  const items = (kind, count, takenCount) =>
-    Array.from({ length: count }, (_, i) =>
-      i >= count - takenCount
-        ? `<span class="tu__${kind} tu__taken--${taken.mark}"></span>`
-        : `<span class="tu__${kind}"></span>`,
-    ).join('');
-  const lines = items('ten', tens, taken.tens);
-  const dots = items('dot', units, taken.units);
+  const items = (kind, count) => `<span class="tu__${kind}"></span>`.repeat(count);
+  const lines = items('ten', tens);
+  const dots = items('dot', units);
   const cls = tens ? 'tu tu--tens' : 'tu'; // only lines need the full ten-dot height
   return `<span class="${cls}" aria-hidden="true">${lines}${
     units ? `<span class="tu__units">${dots}</span>` : ''
@@ -61,20 +54,87 @@ export const stampHTML = (kind) =>
  * A number in stamps: a column of "10" stamps next to a column of "1" stamps,
  * both starting at the top (as in the workbook).
  * @param {number} n - 0–99
- * @param {number} [slots=0] - Fill each column up to this many stamps with empty
- *   (uncolored) ones, like the workbook columns of 9 stamps the child colors.
  */
-export function stampsHTML(n, slots = 0) {
+export function stampsHTML(n) {
   const { tens, units } = placeValue(n);
-  const column = (kind, count) => {
-    const empty = `<span class="stamp stamp--empty">${kind === 'ten' ? 10 : 1}</span>`;
-    return stampHTML(kind).repeat(count) + empty.repeat(Math.max(0, slots - count));
-  };
   return `<span class="stamps" aria-hidden="true">
-      <span class="stamps__col">${column('ten', tens)}</span>
-      <span class="stamps__col">${column('unit', units)}</span>
+      <span class="stamps__col">${stampHTML('ten').repeat(tens)}</span>
+      <span class="stamps__col">${stampHTML('unit').repeat(units)}</span>
     </span>`;
 }
+
+/* ── Stamps the child colors by tapping (stamp-color, stamp-add) ──────────────
+ * Two columns of nine big stamps, "10" and "1" (workbook p. 47–54). A tap on a stamp
+ * colors it and every stamp above it; a tap on the last colored one takes it back.
+ * The colored counts are kept by the component as { ten, unit }.
+ */
+
+/** Stamps per column: a number up to 99. */
+export const STAMP_ROWS = 9;
+
+/** How many stamps of a column are colored after a tap on `row` (1–9). */
+export const tapStamp = (colored, row) => (colored === row ? row - 1 : row);
+
+/**
+ * The 18 stamp buttons, row by row ("10" left, "1" right).
+ * @param {(value: number, row: number) => string} cellLabel - aria-label of a stamp
+ * @param {string} [group] - data-group of every stamp, when a component has several grids
+ */
+export function stampGridHTML(cellLabel, group = '') {
+  const cell = (kind, row) => {
+    const value = kind === 'ten' ? 10 : 1;
+    return `<button type="button" class="cell stamp" data-kind="${kind}" data-row="${row}"
+                    ${group ? `data-group="${group}"` : ''} aria-label="${cellLabel(value, row)}">${value}</button>`;
+  };
+  let html = '';
+  for (let row = 1; row <= STAMP_ROWS; row++) html += cell('ten', row) + cell('unit', row);
+  return html;
+}
+
+/** Colors the stamp buttons in place (no re-render: focus stays on the tapped stamp). */
+export function paintStampCells(cells, colored, locked) {
+  cells.forEach((cell) => {
+    const on = Number(cell.dataset.row) <= colored[cell.dataset.kind];
+    cell.classList.toggle(`stamp--${cell.dataset.kind}`, on);
+    cell.setAttribute('aria-pressed', on);
+    cell.disabled = locked;
+  });
+}
+
+/** Big tappable stamps (≥ 48px): white with a grey number until colored. Width: --stamp-cell. */
+export const stampGridCSS = `
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, var(--stamp-cell, 4.5rem));
+    gap: 3px;
+  }
+  button.cell {
+    width: 100%;
+    height: auto;
+    min-height: var(--touch-target-min);
+    font-family: inherit;
+    font-size: 1.1rem;
+    font-weight: 800;
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text-muted);
+    cursor: pointer;
+    transition: background var(--duration-fast) ease, color var(--duration-fast) ease;
+  }
+  /* Colored: the background is repeated here, because "button.cell" above is more
+     specific than ".stamp--ten" from placeValueCSS (white text on white otherwise) */
+  button.cell.stamp--ten, button.cell.stamp--unit {
+    color: var(--color-on-primary);
+    border-color: transparent;
+  }
+  button.cell.stamp--ten { background: var(--pv-ten); }
+  button.cell.stamp--unit { background: var(--pv-unit); }
+  button.cell:active { transform: none; }
+  button.cell:disabled { opacity: 1; cursor: default; }
+  button.cell:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { button.cell { transition: none; } }
+`;
 
 /**
  * Styles for the pictures, the stamps (size: --stamp-size), the golden beads (size: --gb-size) and the blue/green
@@ -109,23 +169,6 @@ export const placeValueCSS = `
     border-radius: 50%;
     background: var(--pv-unit);
   }
-  /* Subtraction: what is taken away is circled (a ring) or crossed out (a slash) */
-  .tu__ten, .tu__dot { position: relative; }
-  .tu__taken--circle {
-    outline: 2px solid var(--color-text);
-    outline-offset: 2px;
-    border-radius: var(--radius-pill);
-  }
-  .tu__taken--cross::after {
-    content: '';
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: calc(var(--tu-dot) * 2.2);
-    height: 2px;
-    background: var(--color-text);
-    transform: translate(-50%, -50%) rotate(-55deg);
-  }
 
   .card {
     display: inline-flex;
@@ -159,13 +202,36 @@ export const placeValueCSS = `
   }
   .stamp--ten { background: var(--pv-ten); }
   .stamp--unit { background: var(--pv-unit); }
-  /* Not colored yet: white with a thin outline (inset, so the size stays the same) */
-  .stamp--empty {
-    background: var(--color-surface);
-    color: var(--color-text-muted);
-    font-weight: 700;
-    box-shadow: inset 0 0 0 1px var(--color-border);
+
+  /* A given digit: tens blue, units green */
+  .digit {
+    font-size: clamp(1.6rem, 5vw, 2.25rem);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
   }
+  .digit--ten { color: var(--pv-ten); }
+  .digit--unit { color: var(--pv-unit); }
+
+  /* The carried ten over the sum's tens, like the circled "1" in the workbook
+     (the parent of .carry needs position: relative) */
+  .carry {
+    position: absolute;
+    top: -0.9rem;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 0 var(--space-1);
+    border: 2px solid var(--pv-ten);
+    border-radius: var(--radius-pill);
+    background: var(--color-surface);
+    color: var(--pv-ten);
+    font-size: 0.85rem;
+    font-weight: 800;
+    line-height: 1.2;
+    animation: carry-pop var(--duration-slow) var(--ease-bounce) both;
+  }
+  @keyframes carry-pop { from { opacity: 0; transform: translate(-50%, 8px) scale(0.5); } }
+  @media (prefers-reduced-motion: reduce) { .carry { animation: none; } }
 
   /* Digit inputs: tens digit blue, units digit green ("poštujući kôd boja") */
   input.in--ten { color: var(--pv-ten); border-color: var(--pv-ten); }

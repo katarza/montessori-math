@@ -111,7 +111,7 @@ test('home page lists every lesson and translates', async ({ page }) => {
   await page.goto('/index.html');
   await expect(page.locator('h1')).toHaveCount(1);
   await page.getByRole('button', { name: 'Ћир' }).click();
-  await expect(page.locator('h1')).toHaveText('Изабери лекцију!');
+  await expect(page.locator('h1')).toHaveText('Монтесори математика · Лекције');
   await expect(page.locator('.skip-link')).toHaveText('Прескочи на садржај');
   await page.getByRole('button', { name: 'Lat' }).click();
 });
@@ -131,13 +131,14 @@ test('palette strips never wrap, even at 360px (a wrapped strip misrepresents th
   }
 });
 
-test('bead bars in equations stay on one row at phone widths', async ({ page }) => {
+test('bead bars in equations stay on one row on phones and big screens', async ({ page }) => {
   // lesson-003 tasks 17–19 and lesson-005 tasks 12–15 are bead-add-equation
   const pages = [
     ...[17, 18, 19].map((t) => `/lessons/lesson-003.html?t=${t}`),
     ...[12, 13, 14, 15].map((t) => `/lessons/lesson-005.html?t=${t}`),
   ];
-  for (const width of [360, 390]) {
+  // Big screens too: the beads grow with the screen (vw), 9 beads wrapped in a 560px card
+  for (const width of [360, 390, 1024, 1440]) {
     await page.setViewportSize({ width, height: 800 });
     for (const url of pages) {
       await page.goto(url);
@@ -168,4 +169,58 @@ test('wide components: two columns on a computer, one column on a phone', async 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/lessons/lesson-005.html?t=1');
   expect((await layout()).below).toBe(true);
+});
+
+test('tens-units-add: focus ring of −/+ never covers the ten / unit icon, buttons never clipped', async ({
+  page,
+}) => {
+  // lesson-007 task 6 = draw lines and dots, lesson-014 task 8 = draw and cross out (two groups)
+  for (const width of [360, 390, 1024]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const url of ['/lessons/lesson-007.html?t=6', '/lessons/lesson-014.html?t=8']) {
+      await page.goto(url);
+      const { gaps, clipped } = await page.locator('tens-units-add').evaluate((host) => {
+        const card = host.getBoundingClientRect();
+        const parts = [...host.shadowRoot.querySelectorAll('.builder__part')];
+        const gaps = parts.flatMap((part) => {
+          const [minus, icon, plus] = [...part.children].map((c) => c.getBoundingClientRect());
+          return [icon.left - minus.right, plus.left - icon.right];
+        });
+        const clipped = parts.some((p) => {
+          const r = p.getBoundingClientRect();
+          return r.left < card.left || r.right > card.right;
+        });
+        return { gaps, clipped };
+      });
+      // focus ring = 3px outline + 3px offset
+      expect(Math.min(...gaps), `${url} at ${width}px`).toBeGreaterThan(6);
+      expect(clipped, `${url} at ${width}px`).toBe(false);
+    }
+  }
+});
+
+test('drag: the floating copy stays under the pointer (also in wide components)', async ({
+  page,
+}) => {
+  // A wide component's :host has container-type, which moves position: fixed — regression
+  for (const [url, tag, item] of [
+    ['/lessons/lesson-012.html?t=0', 'place-value-table', '.piece[data-kind="ten"]'],
+    ['/lessons/lesson-003.html?t=13', 'bead-add-build', '.palette button'],
+  ]) {
+    await page.goto(url);
+    const host = page.locator(tag);
+    const box = await host.locator(item).first().boundingBox();
+    const x = box.x + box.width / 2 + 40;
+    const y = box.y + box.height / 2 - 60;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(x, y, { steps: 6 });
+    const center = await host.evaluate((el) => {
+      const r = el.shadowRoot.querySelector('.drag-clone').getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    });
+    await page.mouse.up();
+    expect(Math.abs(center.x - x), `${tag} x`).toBeLessThan(3);
+    expect(Math.abs(center.y - y), `${tag} y`).toBeLessThan(3);
+  }
 });

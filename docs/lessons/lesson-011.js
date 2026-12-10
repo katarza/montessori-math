@@ -8,6 +8,9 @@ import { initLesson, makeTasks } from '../scripts/sequencer.js';
 const pairs = (list, mode) => list.map(([a, b]) => ({ a, b, mode }));
 
 const tasks = [
+  // Intro (not in the workbook, owner's request): watch 10 units become 1 ten, with
+  // the example of Aktivnost 31.
+  ...makeTasks('carry-intro', 'instrCarryIntro', [{ a: 14, b: 48 }]),
   // Aktivnost 31 (str. 41): count lines (tens) and dots (units), write the sum.
   // 14 + 48 = 62 is the workbook example.
   ...makeTasks(

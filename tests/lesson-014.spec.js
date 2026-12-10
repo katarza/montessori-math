@@ -11,7 +11,7 @@ async function numbers(task) {
   return { a, b, d: a - b };
 }
 
-/** Presses a +/− button `count` times (attribute = data-step or data-take). */
+/** Presses a +/− button `count` times. */
 async function press(locator, count) {
   for (let i = 0; i < count; i++) await locator.click();
 }
@@ -23,10 +23,14 @@ async function draw(task, row, n) {
   await press(builder.locator('[data-step="1"]'), n % 10);
 }
 
-/** Circles / crosses out n in the top number. */
+/**
+ * Circles / crosses out n in the top number: one tap on the n-th line from the left
+ * and one on the n-th dot from the bottom (data-pos 1 = the first line, the bottom dot).
+ */
 async function takeAway(task, n) {
-  await press(task.locator('[data-take="10"]'), Math.floor(n / 10));
-  await press(task.locator('[data-take="1"]'), n % 10);
+  const tap = (kind, pos) => task.locator(`.take[data-kind="${kind}"][data-pos="${pos}"]`).click();
+  if (n >= 10) await tap('ten', Math.floor(n / 10));
+  if (n % 10) await tap('unit', n % 10);
 }
 
 async function writeDifference(task, d) {
@@ -59,6 +63,50 @@ test.describe('lesson-014 – Oduzimanje bez ostatka', () => {
     }
   });
 
+  test('the three rows are drawn alike: line under line, dot under dot', async ({ page }) => {
+    for (const [width, height] of [
+      [768, 1024],
+      [390, 844],
+    ]) {
+      await page.setViewportSize({ width, height });
+      for (const t of [0, 4]) {
+        await page.goto(`${URL}?t=${t}`);
+        const task = page.locator('tens-units-add');
+        // draw something in every drawn row, so each row has lines and dots
+        for (const row of ['b', 's']) {
+          const builder = task.locator(`.builder[data-row="${row}"]`);
+          if (await builder.count()) {
+            await builder.locator('[data-step="10"]').click();
+            await builder.locator('[data-step="1"]').click();
+          }
+        }
+        const rows = await task.evaluate((host) =>
+          ['a', 'b', 's'].map((row) => {
+            const g = host.shadowRoot.querySelector(`.graphic[data-row="${row}"]`);
+            const box = (sel) => g.querySelector(sel).getBoundingClientRect();
+            return {
+              units: Math.round(box('.pad__units').left),
+              ten: Math.round(box('.item--ten').left),
+              tenWidth: Math.round(box('.item--ten').width),
+              height: Math.round(g.getBoundingClientRect().height),
+            };
+          }),
+        );
+        for (const key of ['units', 'ten', 'tenWidth', 'height']) {
+          expect(new Set(rows.map((r) => r[key])).size, `${width}px task ${t}: ${key}`).toBe(1);
+        }
+      }
+      // tablet portrait: the whole task fits the screen
+      if (width === 768) {
+        const overflow = await page.evaluate(() => {
+          const main = document.getElementById('main');
+          return main.scrollHeight - main.clientHeight;
+        });
+        expect(overflow).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
   // ── Circle (Aktivnost 41) ────────────────────────────────────────────
 
   test.describe('circle', () => {
@@ -66,16 +114,86 @@ test.describe('lesson-014 – Oduzimanje bez ostatka', () => {
       await page.goto(URL);
     });
 
-    test('circling marks the last lines and dots and names them', async ({ page }) => {
+    test('no −/+ for circling: tens are circled from the left, units from the bottom', async ({
+      page,
+    }) => {
       const task = page.locator('tens-units-add');
       const top = task.locator('.graphic[data-row="a"]');
-      await takeAway(task, 12);
-      await expect(top.locator('.tu__taken--circle')).toHaveCount(3);
-      await expect(top.locator('.tu__ten').last()).toHaveClass(/tu__taken--circle/);
+      const circled = top.locator('.take[aria-pressed="true"]');
+      await expect(task.locator('.builder[data-row="a"]')).toHaveCount(0);
+      // 25: tap the 3rd dot from the top → dots 3, 4, 5 are circled
+      await top.locator('.take--unit').nth(2).click();
+      await expect(top.locator('.take--unit[aria-pressed="true"]')).toHaveCount(3);
+      await expect(top.locator('.take--unit').last()).toHaveAttribute('aria-pressed', 'true');
+      // tap the first circled dot again → one less
+      await top.locator('.take--unit').nth(2).click();
+      await expect(top.locator('.take--unit[aria-pressed="true"]')).toHaveCount(2);
+      // 25: a tap on the 2nd line circles both lines; a tap on the 1st only the 1st
+      await top.locator('.take--ten').nth(1).click();
+      await expect(top.locator('.take--ten[aria-pressed="true"]')).toHaveCount(2);
+      await top.locator('.take--ten').first().click();
+      await expect(top.locator('.take--ten').first()).toHaveAttribute('aria-pressed', 'true');
+      await expect(top.locator('.take--ten').last()).toHaveAttribute('aria-pressed', 'false');
+      await expect(circled).toHaveCount(3);
       await expect(top).toHaveAccessibleName(/zaokruženo: 1\s+desetica i 2\s+jedinice/);
-      // never more than the top number has
-      await press(task.locator('[data-take="10"]'), 1);
-      await expect(task.locator('[data-take="10"]')).toBeDisabled();
+      // tapping the circled ones again gives everything back
+      await top.locator('.take--ten').first().click();
+      await top.locator('.take--unit').nth(3).click();
+      await top.locator('.take--unit').nth(4).click();
+      await expect(circled).toHaveCount(0);
+    });
+
+    // Owner's choice (2026-12-10): all rows the same, smaller size – a dot's row is
+    // about 19 px, a line at least 20 px wide on tablets (14 px on phones)
+    test('a clicked line is not highlighted (only keyboard focus shows a ring)', async ({
+      page,
+    }) => {
+      const line = page.locator('tens-units-add .take--ten').first();
+      await line.click(); // the mouse stays over the line
+      const look = await line.evaluate((el) => {
+        const cs = window.getComputedStyle(el);
+        return [cs.backgroundColor, cs.outlineStyle];
+      });
+      expect(look).toEqual(['rgba(0, 0, 0, 0)', 'none']);
+      // keyboard: Tab to the next line shows the focus ring again
+      await page.keyboard.press('Tab');
+      const next = page.locator('tens-units-add .take--ten').nth(1);
+      await expect(next).toBeFocused();
+      expect(await next.evaluate((el) => window.getComputedStyle(el).outlineStyle)).toBe('solid');
+    });
+
+    test('the −/+ buttons of the difference: tens on one line, units under it', async ({
+      page,
+    }) => {
+      for (const width of [768, 1024]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(URL);
+        const parts = await page
+          .locator('tens-units-add .builder[data-row="s"] .builder__part')
+          .evaluateAll((els) => els.map((el) => el.getBoundingClientRect()));
+        expect(parts).toHaveLength(2);
+        expect(parts[1].top, `${width}`).toBeGreaterThanOrEqual(parts[0].bottom);
+        const middle = (r) => r.left + r.width / 2;
+        expect(Math.abs(middle(parts[0]) - middle(parts[1]))).toBeLessThan(4);
+      }
+    });
+
+    test('the lines and dots of the top number keep a usable size', async ({ page }) => {
+      for (const [width, min] of [
+        [390, 14],
+        [768, 19],
+        [1024, 19],
+      ]) {
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto(URL);
+        const sizes = await page.locator('tens-units-add').evaluate((host) =>
+          [...host.shadowRoot.querySelectorAll('.take')].map((b) => {
+            const r = b.getBoundingClientRect();
+            return Math.min(r.width, r.height);
+          }),
+        );
+        expect(Math.min(...sizes), `${width}`).toBeGreaterThanOrEqual(min);
+      }
     });
 
     test('nothing circled gives the circle hint', async ({ page }) => {
@@ -115,7 +233,7 @@ test.describe('lesson-014 – Oduzimanje bez ostatka', () => {
       const task = page.locator('tens-units-add');
       await takeAway(task, 11);
       await task.locator('.btn-reset').click();
-      await expect(task.locator('.tu__taken--circle')).toHaveCount(0);
+      await expect(task.locator('.take[aria-pressed="true"]')).toHaveCount(0);
     });
   });
 
@@ -128,7 +246,7 @@ test.describe('lesson-014 – Oduzimanje bez ostatka', () => {
     const task = page.locator('tens-units-add');
     const { a, b, d } = await numbers(task);
     expect(b).toBeLessThan(10);
-    await expect(task.locator('.graphic[data-row="a"] .tu__ten')).toHaveCount(Math.floor(a / 10));
+    await expect(task.locator('.graphic[data-row="a"] .take--ten')).toHaveCount(Math.floor(a / 10));
     await draw(task, 'b', b);
     await takeAway(task, b);
     await draw(task, 's', d);
@@ -148,12 +266,13 @@ test.describe('lesson-014 – Oduzimanje bez ostatka', () => {
       page,
     }) => {
       const task = page.locator('tens-units-add');
-      await expect(task.locator('[data-take="10"]')).toBeDisabled();
+      await expect(task.locator('.take')).toHaveCount(0);
       await draw(task, 'a', 23);
       await takeAway(task, 12);
-      await expect(task.locator('.tu__taken--cross')).toHaveCount(3);
+      await expect(task.locator('.take[aria-pressed="true"] .take__mark--cross')).toHaveCount(3);
       await press(task.locator('.builder[data-row="a"] [data-step="-1"]'), 3);
-      await expect(task.locator('.tu__dot.tu__taken--cross')).toHaveCount(0);
+      await expect(task.locator('.take--unit')).toHaveCount(0);
+      await expect(task.locator('.take[aria-pressed="true"]')).toHaveCount(1);
     });
 
     test('drawn and crossed out right solves it', async ({ page }) => {

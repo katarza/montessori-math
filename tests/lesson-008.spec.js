@@ -117,4 +117,17 @@ test.describe('lesson-008 – Tabele oduzimanja', () => {
     await page.keyboard.press('Enter');
     await expect(table.locator('.feedback--success')).toBeVisible();
   });
+
+  test('no fact twice in a task; practice columns (tasks 18–29) fill the 3 × 3 grid', async ({
+    page,
+  }) => {
+    // Tasks 3–16 = tables per minuend (Aktivnost 25), 17–28 = practice columns (Aktivnost 26)
+    for (let t = 3; t <= 28; t++) {
+      await page.goto(`${URL}?t=${t}`);
+      const rows = await rowsOf(page.locator('strip-board-table'));
+      const facts = rows.map(({ first, second }) => `${first}-${second}`);
+      expect(new Set(facts).size, `task ${t + 1}: ${facts}`).toBe(facts.length);
+      if (t >= 17) expect(rows, `task ${t + 1}`).toHaveLength(9);
+    }
+  });
 });

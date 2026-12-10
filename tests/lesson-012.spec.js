@@ -45,6 +45,30 @@ test.describe('lesson-012 – Brojevi do 99, markice', () => {
       await expect(page.locator('.btn-next')).toBeHidden();
     });
 
+    test('stamps can be dragged: wrong field = "try again", right fields solve it', async ({
+      page,
+    }) => {
+      const table = page.locator('place-value-table');
+      /** Drags a stamp from the tray onto a field, in small steps like a finger. */
+      const drag = async (kind, slotKind) => {
+        const from = await table.locator(`.piece[data-kind="${kind}"]`).boundingBox();
+        const to = await table.locator(`.slot[data-kind="${slotKind}"]`).boundingBox();
+        await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+        await page.mouse.down();
+        await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 10 });
+        await page.mouse.up();
+      };
+      await drag('unit', 'ten');
+      await expect(table.locator('.feedback--retry')).toContainText('markica');
+      await expect(table.locator('.slot--done')).toHaveCount(0);
+      await expect(table.locator('.piece--selected')).toHaveCount(0); // a drag is not a tap
+      await drag('unit', 'unit');
+      await expect(table.locator('.slot--done')).toHaveCount(1);
+      await drag('ten', 'ten');
+      await expect(table.locator('.feedback--success')).toBeVisible();
+      await expect(page.locator('.btn-next')).toBeVisible();
+    });
+
     test('both stamps in the right fields solve the task (keyboard)', async ({ page }) => {
       const table = page.locator('place-value-table');
       for (const kind of ['unit', 'ten']) {
@@ -126,6 +150,30 @@ test.describe('lesson-012 – Brojevi do 99, markice', () => {
         'aria-pressed',
         'true',
       );
+    });
+
+    test('a colored stamp is really blue / green, not white (it must not disappear)', async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' }); // no color transition
+      await page.goto(URL + '?t=8');
+      const task = page.locator('stamp-color');
+      await colorStamps(task, 'ten', 1);
+      await colorStamps(task, 'unit', 1);
+      // Compared with the blue tens digit and the green units digit of the number card
+      const colors = await task.evaluate((host) => {
+        const style = (sel) => window.getComputedStyle(host.shadowRoot.querySelector(sel));
+        return {
+          ten: style('.cell[data-kind="ten"][data-row="1"]').backgroundColor,
+          unit: style('.cell[data-kind="unit"][data-row="1"]').backgroundColor,
+          blank: style('.cell[data-kind="ten"][data-row="2"]').backgroundColor,
+          pvTen: style('.card__digit--ten').color,
+          pvUnit: style('.card__digit--unit').color,
+        };
+      });
+      expect(colors.ten).toBe(colors.pvTen);
+      expect(colors.unit).toBe(colors.pvUnit);
+      expect(colors.blank).not.toBe(colors.pvTen);
     });
 
     test('digits swapped gives "try again"; reset clears the stamps', async ({ page }) => {

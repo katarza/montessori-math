@@ -8,6 +8,7 @@ import {
   unitBeadHTML,
   stampHTML,
 } from '../scripts/place-value.js';
+import { dragToZones, dragCloneCSS } from '../scripts/drag-tap.js';
 import { ActivityElement } from './base-elements.js';
 
 /** The two pieces / columns, in the order the tray shows them (ten first, so the
@@ -21,8 +22,9 @@ const PIECES = ['ten', 'unit'];
  *   beads. The bead row is empty; the child puts the single bead under "Jedinice" and
  *   the bar of ten beads under "Desetice".
  *
- *   Tap a bead, then its field (or the field first). A wrong field gives a kind
- *   "try again"; a right one keeps the bead there (green). Both placed = solved.
+ *   Drag a bead into its field, or tap the bead, then its field (or the field first).
+ *   A wrong field gives a kind "try again"; a right one keeps the bead there (green).
+ *   Both placed = solved.
  *   Beads are golden like the ten-bar of lesson 1 (provisional, see pedagogy.md).
  *
  *   With `stamps` (workbook p. 44, lesson 12): the beads are shown, and a new row
@@ -83,13 +85,19 @@ class PlaceValueTable extends ActivityElement {
       return;
     }
 
+    if (side === 'piece') this._place(kind, otherKind);
+    else this._place(otherKind, kind);
+  }
+
+  /** Puts a piece into a field (after two taps or a drag): right field = placed. */
+  _place(piece, slot) {
     this._selected = { piece: null, slot: null };
-    if (kind !== otherKind) {
+    if (piece !== slot) {
       this._setFeedback('retry', this._texts.wrong);
       this._render();
       return;
     }
-    this._placed.add(kind);
+    this._placed.add(piece);
     if (this._placed.size === PIECES.length) {
       this._setFeedback('success', this._texts.done);
       this._markSolved();
@@ -143,6 +151,7 @@ class PlaceValueTable extends ActivityElement {
         ${feedbackCSS}
         ${columnsCSS}
         ${placeValueCSS}
+        ${dragCloneCSS}
 
         .stage {
           --gb-size: clamp(9px, 2.4vw, 13px);
@@ -181,7 +190,7 @@ class PlaceValueTable extends ActivityElement {
           cursor: pointer;
           transition: border-color var(--duration-fast) ease, background var(--duration-fast) ease;
         }
-        button.slot:hover, .slot--selected {
+        button.slot:hover, .slot--selected, .slot.dragover {
           border-color: var(--color-primary);
           background: var(--color-primary-soft);
         }
@@ -217,7 +226,8 @@ class PlaceValueTable extends ActivityElement {
           border-radius: var(--radius-md);
           background: var(--color-surface);
           box-shadow: var(--shadow-card);
-          cursor: pointer;
+          cursor: grab;
+          touch-action: none; /* a finger drag moves the piece, not the page */
           transition: transform var(--duration-fast) ease, border-color var(--duration-fast) ease;
         }
         .piece:hover { transform: translateY(-2px); border-color: var(--color-primary); }
@@ -286,8 +296,24 @@ class PlaceValueTable extends ActivityElement {
     `;
 
     // Real <button>s: click also covers Enter and Space from the keyboard.
-    this.shadowRoot.querySelectorAll('[data-side]').forEach((el) => {
+    const root = this.shadowRoot;
+    root.querySelectorAll('[data-side]').forEach((el) => {
       el.addEventListener('click', () => this._pick(el.dataset.side, el.dataset.kind));
+    });
+    // Drag a piece onto a field (the free fields are the drop zones)
+    const slots = [...root.querySelectorAll('button.slot')];
+    root.querySelectorAll('.piece').forEach((piece) => {
+      dragToZones(piece, slots, {
+        onDrop: (slot) => this._place(piece.dataset.kind, slot.dataset.kind),
+        createClone: () => {
+          const clone = document.createElement('div');
+          clone.className = 'drag-clone';
+          clone.innerHTML = this._pieceHTML(piece.dataset.kind);
+          root.querySelector('.stage').append(clone); // inside .stage: same --stamp-size
+          return clone;
+        },
+        isLocked: () => this._locked,
+      });
     });
   }
 }

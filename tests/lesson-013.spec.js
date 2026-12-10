@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 const URL = '/lessons/lesson-013.html';
 
-// Task indices: 0–3 = stamps (draw-all), 4–9 = paint the digits, 10–15 = columns
+// Task indices: 0–3 = stamps (stamp-add), 4–9 = paint the digits, 10–15 = columns
 // (13 = 47 + 2, a one-digit second number).
 
 /** Reads a and b of the task on screen and computes the sum. */
@@ -12,11 +12,12 @@ async function numbers(task) {
   return { a, b, s: a + b };
 }
 
-/** Colors `n` stamps of a row with the + buttons (tens, then units). */
-async function drawStamps(task, row, n) {
-  const builder = task.locator(`.builder[data-row="${row}"]`);
-  for (let i = 0; i < Math.floor(n / 10); i++) await builder.locator('[data-step="10"]').click();
-  for (let i = 0; i < n % 10; i++) await builder.locator('[data-step="1"]').click();
+/** Colors the stamps of number `group` (a, b, s) to show n: one tap per column. */
+async function colorStamps(task, group, n) {
+  const tap = (kind, row) =>
+    task.locator(`.cell[data-group="${group}"][data-kind="${kind}"][data-row="${row}"]`).click();
+  if (n >= 10) await tap('ten', Math.floor(n / 10));
+  if (n % 10) await tap('unit', n % 10);
 }
 
 /** Types the two digits of a number into a row (an empty tens field when there is none). */
@@ -42,7 +43,7 @@ test.describe('lesson-013 – Sabiranje bez ostatka, markice', () => {
   test('no task needs carrying', async ({ page }) => {
     for (let t = 0; t < 16; t++) {
       await page.goto(`${URL}?t=${t}`);
-      const task = page.locator('tens-units-add');
+      const task = page.locator('tens-units-add, stamp-add');
       const { a, b } = await numbers(task);
       expect((a % 10) + (b % 10), `task ${t}: ${a} + ${b}`).toBeLessThan(10);
     }
@@ -55,20 +56,47 @@ test.describe('lesson-013 – Sabiranje bez ostatka, markice', () => {
       await page.goto(URL);
     });
 
-    test('each number has 9 + 9 empty stamps; + colors one from the top', async ({ page }) => {
-      const task = page.locator('tens-units-add');
-      const first = task.locator('.graphic[data-row="a"]');
-      await expect(first.locator('.stamp--empty')).toHaveCount(18);
-      await task.locator('.builder[data-row="a"] [data-step="10"]').click();
-      await expect(first.locator('.stamp--ten')).toHaveCount(1);
-      await expect(first.locator('.stamps__col').first().locator('.stamp').first()).toHaveClass(
-        /stamp--ten/,
-      );
-      await expect(first).toHaveAccessibleName(/1\s+desetica/);
+    test('no −/+ buttons; each number has 9 + 9 stamps; a tap colors from the top', async ({
+      page,
+    }) => {
+      const task = page.locator('stamp-add');
+      await expect(task.locator('.btn-step')).toHaveCount(0);
+      for (const group of ['a', 'b', 's']) {
+        await expect(task.locator(`.cell[data-group="${group}"]`)).toHaveCount(18);
+      }
+      const tens = task.locator('.cell[data-group="a"][data-kind="ten"]');
+      await tens.nth(2).click(); // the 3rd stamp: stamps 1–3 turn blue
+      await expect(task.locator('.cell[data-group="a"].stamp--ten')).toHaveCount(3);
+      await expect(tens.nth(0)).toHaveAttribute('aria-pressed', 'true');
+      await tens.nth(2).click(); // the last colored one again: back to 2
+      await expect(task.locator('.cell[data-group="a"].stamp--ten')).toHaveCount(2);
+      await expect(task.locator('.cell[data-group="b"].stamp--ten')).toHaveCount(0);
+    });
+
+    test('the stamps are big (≥ 48px) and the three numbers stand side by side on a laptop', async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 1024, height: 768 });
+      await page.goto(URL);
+      const layout = await page.locator('stamp-add').evaluate((host) => {
+        const cell = host.shadowRoot.querySelector('.cell').getBoundingClientRect();
+        const grids = [...host.shadowRoot.querySelectorAll('.grid')].map((g) =>
+          g.getBoundingClientRect(),
+        );
+        return {
+          cell: [cell.width, cell.height],
+          tops: grids.map((g) => Math.round(g.top)),
+          lefts: grids.map((g) => g.left),
+        };
+      });
+      expect(Math.min(...layout.cell)).toBeGreaterThanOrEqual(48);
+      expect(new Set(layout.tops).size).toBe(1); // one row, stamps line up
+      expect(layout.lefts[0]).toBeLessThan(layout.lefts[1]);
+      expect(layout.lefts[1]).toBeLessThan(layout.lefts[2]);
     });
 
     test('wrong stamps give the stamp hint, not the drawing hint', async ({ page }) => {
-      const task = page.locator('tens-units-add');
+      const task = page.locator('stamp-add');
       const { s } = await numbers(task);
       await typeRow(task, 's', s);
       await task.locator('.btn-check').click();
@@ -76,17 +104,32 @@ test.describe('lesson-013 – Sabiranje bez ostatka, markice', () => {
       await expect(page.locator('.btn-next')).toBeHidden();
     });
 
-    test('right stamps and sum + Enter solve it', async ({ page }) => {
-      const task = page.locator('tens-units-add');
+    test('right stamps and sum + Enter solve it; the stamps lock', async ({ page }) => {
+      const task = page.locator('stamp-add');
       const { a, b, s } = await numbers(task);
-      await drawStamps(task, 'a', a);
-      await drawStamps(task, 'b', b);
-      await drawStamps(task, 's', s);
+      await colorStamps(task, 'a', a);
+      await colorStamps(task, 'b', b);
+      await colorStamps(task, 's', s);
       await typeRow(task, 's', s);
       await task.locator('input[name="s-unit"]').press('Enter');
       await expect(task.locator('.feedback--success')).toContainText(`${a} + ${b} = ${s}`);
       await expect(page.locator('.btn-next')).toBeVisible();
-      await expect(task.locator('.graphic[data-row="s"] .stamp--unit')).toHaveCount(s % 10);
+      await expect(task.locator('.cell[data-group="s"].stamp--unit')).toHaveCount(s % 10);
+      await expect(task.locator('.cell').first()).toBeDisabled();
+    });
+
+    test('colored stamps and the typed sum survive the script toggle; reset clears', async ({
+      page,
+    }) => {
+      const task = page.locator('stamp-add');
+      await colorStamps(task, 'a', 21);
+      await task.locator('input[name="s-unit"]').fill('6');
+      await page.getByRole('button', { name: 'Ћир' }).click();
+      await expect(task.locator('.cell[data-group="a"].stamp--ten')).toHaveCount(2);
+      await expect(task.locator('input[name="s-unit"]')).toHaveValue('6');
+      await task.locator('.btn-reset').click();
+      await expect(task.locator('.stamp--ten, .stamp--unit')).toHaveCount(0);
+      await expect(task.locator('input[name="s-unit"]')).toHaveValue('');
     });
   });
 

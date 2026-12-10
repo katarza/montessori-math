@@ -286,11 +286,12 @@ Nepoznata vrednost atributa daje podrazumevani prikaz (ne ruši stranu).
 - Prazno polje: „Upiši broj.". Pogrešno: „Pokušaj ponovo." i fokus ide na **prvo pogrešno** polje; upisani brojevi ostaju.
 - Upisani brojevi ostaju i kad dete promeni pismo.
 - Svako polje ima skriven `<label>`.
+- **Šira kartica** (`static wide = true`, do 960px): perle rastu sa širinom ekrana, pa na većim ekranima niz od 9 perli u kartici od 560px nije stajao u jedan red. Jednačina je i dalje u jednom stupcu, na sredini kartice.
 
 ### Poznata ograničenja
 
 - Nema dugme "Pokušaj ponovo" (kao i `bead-add-input`).
-- Na najužem ekranu (360px) se niz od 8 perli prelama u dva reda; od 390px staje u jedan red.
+- Na telefonu su perle male da bi niz od 9 perli stao u jedan red (test proverava 360, 390, 1024 i 1440 px).
 
 ---
 
@@ -467,7 +468,8 @@ Sa `stamps` (lekcija 12): perle su već nacrtane, a prazan je novi red **Markice
 
 ### Ponašanje
 
-- Tap na perlu, pa na polje (ili prvo polje, pa perla). Drugi tap na istu stavku poništava izbor.
+- **Prevlačenje** perle (ili markice) u polje: pogrešno polje daje „pokušaj ponovo", pravo je zadržava. Polje se oboji dok je perla iznad njega.
+- Ili: tap na perlu, pa na polje (ili prvo polje, pa perla). Drugi tap na istu stavku poništava izbor.
 - Pogrešno polje: „Ta perla ne ide u to polje. Pokušaj ponovo." (narandžasto), perla ostaje dole.
 - Tačno polje: perla „sleti" u polje i ono postaje zeleno. Kad su obe na mestu: „Bravo! Jedinica je jedna perla, a desetica niz od deset perli." i `solved`.
 - Široki prikaz (`static wide = true`): na računaru tabela levo, perle desno.
@@ -503,7 +505,7 @@ Boje: `--pv-ten`, `--pv-unit` u `tokens.css`. Rastavljanje broja: `placeValue(n)
 ## `<tens-units-add>`
 
 **Fajl:** `docs/components/tens-units-add.js`
-**Lekcije:** lesson-007 (Aktivnosti 21–23), lesson-011 (Aktivnosti 31–33, sa ostatkom), lesson-013 (Aktivnosti 38–40, markice i cifre), lesson-014 (Aktivnosti 41–43, oduzimanje), lesson-015 (Aktivnosti 44–46, markice i cifre sa ostatkom)
+**Lekcije:** lesson-007 (Aktivnosti 21–23), lesson-011 (Aktivnosti 31–33, sa ostatkom), lesson-013 (Aktivnosti 39–40, cifre), lesson-014 (Aktivnosti 41–43, oduzimanje), lesson-015 (Aktivnosti 45–46, cifre sa ostatkom). Sabiranje sa markicama (Akt. 38 i 44) radi `<stamp-add>`.
 
 **Aktivnost:** Sabiranje dvocifrenih brojeva bez ostatka (lekcija 7) i sa ostatkom (lekcija 11), a uz `op="minus"` i oduzimanje bez ostatka (lekcija 14), napisano u kolonama kao u radnoj svesci. Desetice su plave crte, jedinice zelene tačke. Broj se piše u dva polja: plavo za cifru desetica, zeleno za cifru jedinica.
 
@@ -515,7 +517,6 @@ Boje: `--pv-ten`, `--pv-unit` u `tokens.css`. Rastavljanje broja: `placeValue(n)
 | `b` | number | 1 | `23` | Drugi sabirak (1–99); zbir najviše 99. Kod oduzimanja: umanjilac (1–`a`) |
 | `op` | tekst | `plus` | `minus` | `minus` = oduzimanje: redovi su umanjenik, umanjilac i razlika, znak je „−", poruka „Tačno! 25 − 12 = 13." |
 | `mode` | tekst | `count` | `draw-sum` | Šta je dato, a šta dete popunjava (tabela ispod) |
-| `material` | tekst | `graphic` | `stamps` | Kako se crtaju desetice i jedinice: `graphic` = plave crte i zelene tačke, `stamps` = markice (po 9 praznih „10" i „1" za svaki broj, boje se odozgo) |
 
 | `mode` | Sabirci | Zbir |
 |---|---|---|
@@ -523,11 +524,10 @@ Boje: `--pv-ten`, `--pv-unit` u `tokens.css`. Rastavljanje broja: `placeValue(n)
 | `draw-sum` (Akt. 22) | nacrtani, dete upisuje njihove cifre | dete crta zbir (−/+) i upisuje cifre |
 | `draw-addends` (Akt. 23) | dati kao brojevi, dete ih crta (−/+) | dete upisuje cifre; posle tačnog odgovora zbir se nacrta |
 | `write` (lekcija 11, Akt. 32) | nacrtani, dete upisuje njihove cifre | dete upisuje cifre; posle tačnog odgovora zbir se nacrta |
-| `draw-all` (lekcija 13, Akt. 38) | dati kao brojevi, dete ih crta / boji markice (−/+) | dete boji i zbir, pa upisuje cifre |
 | `paint` (lekcija 13, Akt. 39) | sive cifre; dete tapne svaku cifru da je oboji (siva → plava → zelena → siva) | dete upisuje cifre; nema crteža |
 | `columns` (lekcija 13, Akt. 40) | iznad piše „25 + 31 = ?"; dete upisuje oba broja jedan ispod drugog | dete upisuje cifre; nema crteža |
 
-| `circle` (lekcija 14, Akt. 41, uz `op="minus"`) | oba broja nacrtana; dete u gornjem broju zaokruži (− / +) ono što oduzima | dete crta šta ostane (− / +) i upisuje cifre |
+| `circle` (lekcija 14, Akt. 41, uz `op="minus"`) | oba broja nacrtana; dete u gornjem broju zaokruži (klikom) ono što oduzima | dete crta šta ostane (− / +) i upisuje cifre |
 | `draw-circle` (lekcija 14, Akt. 42) | gornji broj nacrtan; dete crta donji broj i zaokruži ga u gornjem | dete crta šta ostane i upisuje cifre |
 | `draw-cross` (lekcija 14, Akt. 43) | dete crta oba broja i precrta u gornjem ono što oduzima | dete crta šta ostane i upisuje cifre |
 
@@ -539,16 +539,17 @@ U načinima `paint` i `columns` iznad kolona piše sabiranje („52 + 41 = ?"); 
 - „Proveri" (ili Enter u polju): prazno polje daje „Upiši broj.", pogrešan crtež „Nacrtaj tačan broj desetica i jedinica.", a pogrešna cifra „Pokušaj ponovo." Kursor ide na prvo pogrešno polje, upisane cifre ostaju.
 - Tačno: „Tačno! 34 + 23 = 57.", polja se zaključaju, a zbir se nacrta (crte i tačke se pojave ispod crte). Tako dete vidi da su se desetice i jedinice sabrale.
 - **Sa ostatkom** (jedinice daju 10 ili više): ako je cifra desetica zbira manja tačno za 1, poruka je „Ne zaboravi ostatak: 10 jedinica je 1 desetica." Kad je tačno, iznad cifre desetica zbira pojavi se „+1" (kao zaokruženo 1 u radnom listu), a poruka je „Tačno! 39 + 43 = 82. 10 jedinica je postalo 1 desetica."
-- **Markice** (`material="stamps"`): dugmad − / + boje markice „10" i „1" odozgo nadole; dugme ima sličicu markice. Pogrešno obojene markice: „Prebroj markice još jednom." Ako je kod sabiranja sa ostatkom zbir obojen tačno jednu deseticu manje (10 jedinica nije zamenjeno deseticom), poruka je „Ne zaboravi ostatak…" (isto važi za crte i tačke).
+- Ako je kod sabiranja sa ostatkom zbir nacrtan tačno jednu deseticu manje (10 jedinica nije zamenjeno deseticom), poruka je „Ne zaboravi ostatak…".
+- **Dugmad − / +:** između dugmeta i sličice (crta, tačka) je 12px, da okvir fokusa (6px) ne prekrije sličicu. Na uskom telefonu (360px) dugmad za jedinice prelaze ispod dugmadi za desetice; crte i tačke se ne lome.
 - **Bojenje cifara** (`paint`): pogrešna ili neobojena cifra daje „Oboj desetice plavo, a jedinice zeleno." Obojena cifra ima pun okvir, a neobojena isprekidan.
-- **Zaokruživanje / precrtavanje** (oduzimanje): ispod gornjeg broja je druga grupa dugmadi − / +; ikonica na njima ima krug ili kosu crtu. Zaokružuju se (precrtavaju) poslednje crte i donje tačke. Ne može se označiti više nego što gornji broj ima; ako dete smanji crtež, oznake se smanje. Pogrešno: „Zaokruži onoliko desetica i jedinica koliko oduzimaš." (ili „Precrtaj…"). Redosled provere: prazna polja → boje cifara → crteži → zaokruživanje → cifre.
+- **Zaokruživanje / precrtavanje** (oduzimanje): dete klikne direktno na crtu ili tačku gornjeg broja (nema dugmadi − / +). Desetice se označavaju **sleva**: klik na crtu označi nju i sve crte levo od nje. Jedinice se označavaju odozdo: klik na tačku označi nju i sve tačke ispod nje (kao bojenje markica). Klik na poslednju označenu skida jednu oznaku; tako se sve može vratiti na početak. Posle klika mišem ili prstom crta nema plavi okvir fokusa (ni isticanje pod mišem); okvir se vidi samo kad se koristi tastatura (Tab). Dugmad − / + za crtanje stoje jedno ispod drugog, na sredini: „− desetica +", ispod „− jedinica +". Krug se „spusti" na crtu ili tačku, a kosa crta se „prevuče" preko nje (300 ms; bez pokreta kad je uključeno smanjeno kretanje). Posle tačnog odgovora ono što je oduzeto izbledi. **Kod oduzimanja sva tri reda (umanjenik, umanjilac, razlika) crtaju se isto:** ista visina crte (10 redova tačaka po oko 19 px), ista širina mesta za crtu i kolona jedinica uvek na istom mestu, pa crta stoji ispod crte, a tačka ispod tačke, kao pismeno oduzimanje. Svaki red ostavlja onoliko mesta za crte koliko ih ima red sa najviše crta. Mesto za crtu je široko 20–36 px na tabletu i laptopu, a na telefonu najmanje 14 px; na telefonu od 360 px zadaci 79 − 27 i 88 − 22 se pomeraju vodoravno unutar kartice. Na tabletu uspravno (768 × 1024) ceo zadatak staje bez skrolovanja; na laptopu 1024 × 768 se skroluje. Ako dete smanji crtež (Akt. 43), oznake se smanje. Pogrešno: „Zaokruži onoliko desetica i jedinica koliko oduzimaš." (ili „Precrtaj…"). Redosled provere: prazna polja → boje cifara → crteži → zaokruživanje → cifre.
 - „↺ Pokušaj ponovo" briše crteže, boje, oznake i cifre.
 - Široki prikaz (`static wide = true`): na računaru su dugmad za crtanje u istom redu kao crtež, a na telefonu ispod crteža.
 
 ### Tastatura i pristupačnost
 
 - Prava dugmad i polja. Svako polje ima naziv („Zbir: Desetice"), a dugmad „Nacrtaj deseticu", „Obriši jedinicu" itd. (sa markicama: „Oboj markicu 10", „Skini boju sa markice 1").
-- Crtež kaže i šta je označeno: „2 desetice i 5 jedinica, zaokruženo: 1 desetica i 2 jedinice". Dugmad: „Zaokruži deseticu", „Skini krug sa jedinice", „Precrtaj deseticu", „Vrati jedinicu".
+- Crtež kaže i šta je označeno: „2 desetice i 5 jedinica, zaokruženo: 1 desetica i 2 jedinice". Gornji broj je grupa dugmadi („Zaokruživanje: Umanjenik – …"); svaka crta i tačka je pravo dugme („2. desetica", „4. jedinica") sa `aria-pressed` (označena ili ne), pa radi i Tab + Enter/Space.
 - Cifra za bojenje je dugme sa nazivom koji kaže i boju: „Cifra 5: plava, desetice" (značenje nije samo u boji).
 - Crtež ima tekstualni opis („5 desetica i 7 jedinica").
 - `prefers-reduced-motion`: zbir se pojavi bez animacije.
@@ -602,6 +603,10 @@ U načinima `paint` i `columns` iznad kolona piše sabiranje („52 + 41 = ?"); 
 
 Prevlačenje sa zamenom za tap i tastaturu: `makeDraggable(item, zone, { onPlace, createClone, isLocked })` i `dragCloneCSS` (kopija koja prati prst/miš). Pomeranje veće od 8 px je prevlačenje, a kraće je tap koji odmah postavlja deo. Enter i Space na dugmetu takođe ga postavljaju. Koriste ga `<bead-add-build>` (lekcija 3) i `<bead-exchange>` (lekcija 9).
 
+`dragToZones(item, zones, { onDrop, createClone, isLocked })`: samo prevlačenje, na **više polja** (pravo i pogrešno polje). Tap i tastatura ostaju komponenti (kod `place-value-table`: tap na deo, pa na polje). Klik koji dođe odmah posle prevlačenja se ne računa kao tap. Koristi ga `<place-value-table>` (lekcije 6 i 12).
+
+Kopija koja prati prst se uvek postavlja tačno pod prst, i u širokim komponentama: njihov `:host` ima `container-type`, pa se `position: fixed` meri od komponente, a ne od ekrana (`cloneOrigin` to uzima u obzir; test u `shared.spec.js`).
+
 ---
 
 ## `<add-grid>`
@@ -636,6 +641,45 @@ Prevlačenje sa zamenom za tap i tastaturu: `makeDraggable(item, zone, { onPlace
 
 ---
 
+## `<carry-intro>`
+
+**Fajl:** `docs/components/carry-intro.js`
+**Lekcije:** lesson-011 (uvod, crte i tačke), lesson-015 (uvod, markice)
+
+**Aktivnost:** Uvod u sabiranje sa ostatkom — dete **gleda**, ne rešava. Gore piše „14 + 48 = ?", ispod su kolone „Desetice" i „Jedinice". Dete pritisne „▶ Pokaži" i animacija ide u četiri koraka, svaki sa natpisom:
+
+| Korak | Šta se vidi | Natpis (lat) |
+|---|---|---|
+| 0 | desetice oba broja; jedinice kao dve grupe (4 i 8) sa „+" između | „Jedinice: 4 i 8." |
+| 1 | jedinice se spoje: kolona od 10 i ostatak pored | „Saberi jedinice: 4 + 8 = 12." |
+| 2 | krug oko 10 jedinica | „Ovde je 10 jedinica." |
+| 3 | 10 tačaka se smanji i nestane, na njihovom mestu izraste crta iste visine | „10 jedinica je 1 desetica." |
+| 4 | nova desetica pređe kod desetica, ostale jedinice se spuste; gore „= 62" | „Desetica ide kod desetica: 14 + 48 = 62." |
+
+Sa markicama (`material="stamps"`) isto, ali 10 zelenih markica „1" postane jedna plava markica „10".
+
+### Atributi
+
+| Atribut | Tip | Podrazumevano | Primer | Opis |
+|---|---|---|---|---|
+| `a` | number | `14` | `14` | Prvi sabirak |
+| `b` | number | `1` | `48` | Drugi sabirak; zbir najviše 99. Jedinice a i b treba da daju 10 ili više |
+| `material` | tekst | crte i tačke | `stamps` | `stamps` = markice „10" i „1" |
+
+### Ponašanje
+
+- Svaki korak traje 1,6 s; pokret 600 ms. Posle prvog gledanja komponenta javlja `solved` (pojavi se „Sledeći →"), a dugme postaje „▶ Pokaži ponovo".
+- Promena pisma usred animacije prevede natpis; animacija ne kreće iz početka.
+- `prefers-reduced-motion`: koraci se smenjuju bez pokreta (kao slajdovi), natpisi ostaju.
+
+### Tastatura i pristupačnost
+
+- Jedno pravo dugme („▶ Pokaži"). Crtež je `aria-hidden`; natpis je `aria-live="polite"`, pa čitač ekrana pročita svaki korak.
+
+### Poznata ograničenja
+
+- Primer je jedan po lekciji (iz radnog lista); dete ne bira brojeve.
+
 ## `<stamp-color>`
 
 **Fajl:** `docs/components/stamp-color.js`
@@ -656,6 +700,7 @@ Prevlačenje sa zamenom za tap i tastaturu: `makeDraggable(item, zone, { onPlace
 - „Proveri": tačno → „Tačno! 5 desetica i 3 jedinice je 53." (zeleno, ✓), markice se zaključaju, `solved`. Netačno → „Prebroj markice još jednom." (narandžasto), obojene markice ostaju.
 - „↺ Pokušaj ponovo" briše sve boje.
 - Široki prikaz (`static wide = true`): na računaru markice levo, broj i dugmad desno; na telefonu broj gore, markice ispod.
+- Mreža markica za bojenje dodirom je zajednička sa `<stamp-add>`: `stampGridHTML`, `paintStampCells`, `tapStamp`, `stampGridCSS` u `scripts/place-value.js`.
 
 ### Tastatura i pristupačnost
 
@@ -666,3 +711,45 @@ Prevlačenje sa zamenom za tap i tastaturu: `makeDraggable(item, zone, { onPlace
 ### Poznata ograničenja
 
 - 9 redova po 48 px: na telefonu 360×740 zadatak se malo skroluje.
+
+## `<stamp-add>`
+
+**Fajl:** `docs/components/stamp-add.js`
+**Lekcije:** lesson-013 (Aktivnost 38, bez ostatka), lesson-015 (Aktivnost 44, sa ostatkom)
+
+**Aktivnost:** Sabiranje sa markicama. Tri broja stoje jedan pored drugog: **a + b = zbir**. Iznad svakog broja su cifre (desetice plavo, jedinice zeleno, svaka iznad svoje kolone), a ispod dve kolone sa po 9 velikih markica: „10" levo, „1" desno. Dete boji markice za oba broja i za zbir **dodirom** (kao u `<stamp-color>`, lekcija 12), pa upisuje zbir u plavo i zeleno polje.
+
+```
+  2 1        2 5        [ ][ ]
+ [10][1]  + [10][1]  = [10][1]     Proveri
+ [10][1]    [10][1]    [10][1]     ↺ Pokušaj ponovo
+   …          …          …         poruka
+```
+
+### Atributi
+
+| Atribut | Tip | Podrazumevano | Primer | Opis |
+|---|---|---|---|---|
+| `a` | number | `1` | `21` | Prvi sabirak (1–98) |
+| `b` | number | `1` | `25` | Drugi sabirak; zbir najviše 99 |
+
+Da li je sabiranje sa ostatkom, komponenta sama izračuna (jedinice daju 10 ili više).
+
+### Ponašanje
+
+- Tap na markicu oboji nju i sve iznad nje u toj koloni; tap na poslednju obojenu je briše. Nema dugmadi − / +.
+- „Proveri" (ili Enter u polju zbira) proverava redom: prazno polje → „Upiši broj."; pogrešno obojene markice → „Prebroj markice još jednom." (fokus na prvu markicu tog broja); zbir sa ostatkom obojen tačno jednu deseticu manje → „Ne zaboravi ostatak…"; pogrešna cifra → „Pokušaj ponovo." (cifra desetica tačno za jedan manja kod ostatka → „Ne zaboravi ostatak…").
+- Tačno → „Tačno! 21 + 25 = 46." (sa ostatkom: „… 10 jedinica je postalo 1 desetica." i „+1" iznad desetica zbira), markice i polja se zaključaju, `solved`.
+- Obojene markice i upisan zbir ostaju kad se promeni pismo. „↺ Pokušaj ponovo" briše sve.
+- **Raspored:** markice su što šire može (najviše 4.5rem, nikad uže od 48px). Na računaru i tabletu u položenom položaju sva tri broja su u jednom redu, a „Proveri" i poruka desno, pa zadatak staje na ekran 1024×768. Na tabletu uspravno dugmad su ispod. Na telefonu „= zbir" prelazi u drugi red (tri broja sa markicama od 48px su šira od telefona).
+
+### Tastatura i pristupačnost
+
+- Svaka markica je pravo dugme (Tab, Enter/Space) sa nazivom „Markice 10 do 3. reda" i `aria-pressed`; svaka mreža ima naziv („Bojenje markica: Prvi sabirak").
+- Cifre sabiraka imaju naziv („Prvi sabirak: 21"); polja zbira imaju skrivene oznake.
+- Obojena markica se razlikuje i bez boje (ispunjena / bela sa okvirom).
+
+### Poznata ograničenja
+
+- Na telefonu se zadatak skroluje (zbir je ispod sabiraka).
+

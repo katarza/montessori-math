@@ -22,6 +22,8 @@
     <script type="module" src="components/bead-exchange.js"></script>
     <script type="module" src="components/add-grid.js"></script>
     <script type="module" src="components/stamp-color.js"></script>
+    <script type="module" src="components/stamp-add.js"></script>
+    <script type="module" src="components/carry-intro.js"></script>
     <style>
       .sg-section {
         margin-block: var(--space-8);
@@ -85,11 +87,6 @@
         font-weight: 700;
         color: var(--color-text-muted);
         margin-bottom: var(--space-2);
-      }
-      .type--h1 {
-        font-size: var(--font-size-page-h1);
-        font-weight: 800;
-        line-height: 1.1;
       }
       .type--title {
         font-size: var(--font-size-title);
@@ -171,10 +168,6 @@
 
         <section class="sg-section">
           <h2>Tipografija</h2>
-          <div class="type-row">
-            <div class="type-row__label">--font-size-page-h1 · weight 800</div>
-            <div class="type--h1">Brojevi do 10</div>
-          </div>
           <div class="type-row">
             <div class="type-row__label">--font-size-title · weight 800</div>
             <div class="type--title">Postavi perle</div>
@@ -342,14 +335,6 @@
           <tens-units-add class="task-card" a="39" b="43" mode="write"></tens-units-add>
           <code>a="35" b="21" mode="draw-addends"</code>
           <tens-units-add class="task-card" a="35" b="21" mode="draw-addends"></tens-units-add>
-          <code>a="21" b="25" mode="draw-all" material="stamps"</code>
-          <tens-units-add
-            class="task-card"
-            a="21"
-            b="25"
-            mode="draw-all"
-            material="stamps"
-          ></tens-units-add>
           <code>a="27" b="2" mode="paint"</code>
           <tens-units-add class="task-card" a="27" b="2" mode="paint"></tens-units-add>
           <code>a="25" b="12" op="minus" mode="circle"</code>
@@ -385,6 +370,22 @@
           <h2>Komponenta: &lt;stamp-color&gt;</h2>
           <code>n="53"</code>
           <stamp-color class="task-card" n="53"></stamp-color>
+        </section>
+
+        <section class="sg-section sg-demo">
+          <h2>Komponenta: &lt;carry-intro&gt;</h2>
+          <code>a="14" b="48"</code>
+          <carry-intro class="task-card" a="14" b="48"></carry-intro>
+          <code>a="64" b="17" material="stamps"</code>
+          <carry-intro class="task-card" a="64" b="17" material="stamps"></carry-intro>
+        </section>
+
+        <section class="sg-section sg-demo">
+          <h2>Komponenta: &lt;stamp-add&gt;</h2>
+          <code>a="21" b="25"</code>
+          <stamp-add class="task-card" a="21" b="25"></stamp-add>
+          <code>a="64" b="17" (sa ostatkom)</code>
+          <stamp-add class="task-card" a="64" b="17"></stamp-add>
         </section>
 
         <section class="sg-section sg-demo">

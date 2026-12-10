@@ -82,7 +82,6 @@ To add a theme: add `[data-accent="name"] { … }` in `tokens.css` and a chip in
 | `--font-size-body` (18–20px) | body text, buttons |
 | `--font-size-instr` (18–22px, weight 700) | task instruction, feedback (weight 800) |
 | `--font-size-title` | section headings, celebration title |
-| `--font-size-page-h1` | home hero title |
 | `--font-size-num` (40–72px, weight 800, `tabular-nums`) | big target numbers |
 
 - Line height 1.5 for text, 1 – 1.1 for big numbers and operators. Instructions max ~50 characters per line (`max-width: 50ch`).
@@ -132,7 +131,7 @@ To add a theme: add `[data-accent="name"] { … }` in `tokens.css` and a chip in
 
 ### Home page
 
-- Header band with site title and script toggle; hero title + one-line subtitle; "Lekcije" section with the lesson grid `repeat(auto-fill, minmax(260px, 1fr))`.
+- Header band with "Montessori matematika · Lekcije" (the page's only `h1`, ellipsis on narrow phones) and script toggle; directly below it the lesson grid `repeat(auto-fill, minmax(260px, 1fr))`.
 - Lesson card: whole card is one link, accent-colored top border (`data-accent`), lifts on hover and focus.
 - Planned when there are more lessons: lesson number, topic chip, number of tasks, grouping by topic (Brojanje, Sabiranje, Oduzimanje…) when there are more than ~6 lessons.
 

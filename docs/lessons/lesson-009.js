@@ -1,5 +1,5 @@
 /**
- * Task list of lesson-009 – Promena 10 jedinica u 1 deseticu (workbook p. 36–37).
+ * Task list of lesson-009 – Jedinice i desetice (workbook p. 36–37).
  * Title and accent come from lessons.js. Workbook order; the worked examples
  * (14 and 53) are solved by the child too.
  */

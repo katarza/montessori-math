@@ -22,10 +22,7 @@ function updateTexts() {
   const str = t();
   const script = getScript();
   document.title = str.homeDocTitle;
-  document.getElementById('page-title').textContent = str.siteTitle;
-  document.getElementById('hero-title').textContent = str.heroTitle;
-  document.getElementById('hero-sub').textContent = str.heroSub;
-  document.getElementById('lessons-heading').textContent = str.lessonsHeading;
+  document.getElementById('page-title').textContent = `${str.siteTitle} · ${str.lessonsHeading}`;
   list.querySelectorAll('a').forEach((a, i) => {
     a.textContent = lessons[i].title[script];
   });

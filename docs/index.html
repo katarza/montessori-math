@@ -17,8 +17,8 @@
     <a href="#main" class="skip-link" id="skip-link">Preskoči na sadržaj</a>
 
     <header class="page-header">
-      <!-- Site name; the only h1 of the page is the hero title below -->
-      <span class="page-header__title" id="page-title">Montessori matematika</span>
+      <!-- Site name = the only h1 of the page -->
+      <h1 class="page-header__title" id="page-title">Montessori matematika · Lekcije</h1>
       <div class="script-toggle" role="group" aria-label="Pismo / Писмо">
         <button class="script-btn" data-script="lat" aria-pressed="true">Lat</button>
         <button class="script-btn" data-script="cyr" aria-pressed="false">Ћир</button>
@@ -27,15 +27,7 @@
 
     <main id="main">
       <div class="container">
-        <section class="hero">
-          <h1 id="hero-title">Izaberi lekciju!</h1>
-          <p id="hero-sub">Pritisni na lekciju i počni da učiš.</p>
-        </section>
-
-        <section aria-labelledby="lessons-heading">
-          <h2 id="lessons-heading" class="section-heading">Lekcije</h2>
-          <ul class="lesson-grid" id="lesson-list"></ul>
-        </section>
+        <ul class="lesson-grid" id="lesson-list" aria-labelledby="page-title"></ul>
       </div>
     </main>
 

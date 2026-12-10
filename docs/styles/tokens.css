@@ -87,13 +87,13 @@
   /* Responsive: ~19px at 390px so 10 beads fit in one row; full 2rem at ≥580px */
   --bead-size: clamp(1.25rem, 6vw, 2.25rem);
   --touch-target: 3.5rem; /* 56 px */
+  --touch-target-min: 3rem; /* 48 px: the minimum, for dense grids (18 stamps per number) */
 
   /* ── Typography ── */
   --font-body: 'Nunito', system-ui, 'Segoe UI', sans-serif;
   --font-size-body: clamp(1.125rem, 1rem + 0.4vw, 1.25rem);
   --font-size-instr: clamp(1.125rem, 1rem + 0.5vw, 1.375rem);
   --font-size-title: clamp(1.5rem, 1rem + 2vw, 2rem);
-  --font-size-page-h1: clamp(2rem, 1rem + 3vw, 3rem);
   --font-size-num: clamp(2.5rem, 2rem + 2vw, 4.5rem);
   --line-height: 1.5;
 

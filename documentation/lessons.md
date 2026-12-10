@@ -10,13 +10,13 @@
 | lesson-006  | Brojevi do 99 | Desetice i jedinice | input/lesson-006/ | 5 |
 | lesson-007  | Sabiranje bez ostatka | Sabiranje do 99 bez prenosa | input/lesson-007/ | 3 |
 | lesson-008  | Tabele oduzimanja | Oduzimanje do 18, tabla sa trakama | input/lesson-008/ | 3 |
-| lesson-009  | Promena 10 jedinica u 1 deseticu | Zamena jedinica deseticom | input/lesson-009/ | 2 |
+| lesson-009  | Jedinice i desetice | Zamena jedinica deseticom | input/lesson-009/ | 2 |
 | lesson-010  | Tabele sabiranja – ponavljanje | Sabiranje do 18, tabela 9 × 9 i računanje napamet | input/lesson-010/ | 2 |
-| lesson-011  | Sabiranje sa ostatkom | Sabiranje do 99 sa prenosom | input/lesson-011/ | 3 |
+| lesson-011  | Sabiranje sa ostatkom | Sabiranje do 99 sa prenosom | input/lesson-011/ | 3 + uvod |
 | lesson-012  | Brojevi do 99 – markice | Desetice i jedinice sa markicama | input/lesson-012/ | 4 |
 | lesson-013  | Sabiranje bez ostatka – markice | Sabiranje do 99 bez prenosa: markice, kôd boja, kolone | input/lesson-013/ | 3 |
 | lesson-014  | Oduzimanje bez ostatka | Oduzimanje do 99 bez pozajmljivanja, crte i tačke | input/lesson-014/ | 3 |
-| lesson-015  | Sabiranje postavljeno sa ostatkom | Sabiranje do 99 sa prenosom: markice, kôd boja, kolone | input/lesson-015/ | 3 |
+| lesson-015  | Sabiranje sa ostatkom – markice | Sabiranje do 99 sa prenosom: markice, kôd boja, kolone | input/lesson-015/ | 3 + uvod |
 
 ---
 
@@ -209,9 +209,9 @@ Sve crte i tačke su prebrojane na uvećanim isečcima fotografija. Nijedan zada
 |--------|-----------|------------|---------|
 | 1–3 | Aktivnost 24 (str. 31) — oboj sivu, pa plavu traku, upiši rezultat | `<strip-board-build op="minus">` | 17−4 (primer, traka već obojena), 15−9, 11−4 |
 | 4–17 | Aktivnost 25 (str. 32–33) — tablice oduzimanja uz tablu sa trakama | `<strip-board-table op="minus">` | umanjenici 1–3 (zajedno), 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16–18 (zajedno); umanjioci redom kao u radnom listu |
-| 18–29 | Aktivnost 26 (str. 34–35) — mešana oduzimanja | `<strip-board-table op="minus" firsts="…">` | 12 kolona iz radnog lista (4 sa str. 34, 8 sa str. 35), svaka kolona je jedan zadatak |
+| 18–29 | Aktivnost 26 (str. 34–35) — mešana oduzimanja | `<strip-board-table op="minus" firsts="…">` | 12 kolona iz radnog lista (4 sa str. 34, 8 sa str. 35), svaka kolona je jedan zadatak sa tačno 9 izraza (mreža 3 × 3) |
 
-Svi zadaci su prepisani i provereni. Svaki rezultat je između 0 i 9.
+Svi zadaci su prepisani i provereni. Svaki rezultat je između 0 i 9, osim 11 − 1 = 10 (vidi ispod). Nijedan zadatak nema isti izraz dva puta (test to proverava).
 
 ### Adaptacije (nastavnik da potvrdi)
 
@@ -222,14 +222,26 @@ Svi zadaci su prepisani i provereni. Svaki rezultat je između 0 i 9.
 
 ### Napomene iz radnog lista
 
-- U tablici za 11 zadatak **11 − 9 se pojavljuje dva puta**, a 11 − 1 nema (11 − 1 = 10 ne ide u tablice). Zadržano kao u radnom listu.
-- U 4. koloni na str. 34 **7 − 3 se pojavljuje dva puta**. Zadržano kao u radnom listu.
+- U tablici za 11 radni list ima **11 − 9 dva puta**, a 11 − 1 nema. Na sajtu je drugi 11 − 9 zamenjen sa **11 − 1** (odluka vlasnika, 2026-12-10), pa tablica ima 11 − 1 … 11 − 9, svaki jednom.
+- U 4. koloni na str. 34 radni list ima **7 − 3 dva puta**. Na sajtu je drugi zamenjen sa **7 − 2** (odluka vlasnika, 2026-12-10).
+- **Kolone sa str. 35 dopunjene do 9 izraza** (odluka vlasnika, 2026-12-10), da svaki zadatak popuni mrežu 3 × 3. Dodati izrazi stoje na kraju kolone (u kodu iza komentara `/* + */`):
 
-### Otvorena pitanja
+| Zadatak | Kolona | Dodato |
+|---------|--------|--------|
+| 22 | str. 35 gore, 1. | 10 − 7, 6 − 3 |
+| 23 | str. 35 gore, 2. | 14 − 8, 5 − 2 |
+| 24 | str. 35 gore, 3. | 12 − 3, 9 − 4 |
+| 25 | str. 35 gore, 4. | 16 − 9, 3 − 2 |
+| 26 | str. 35 dole, 1. | 14 − 7 |
+| 27 | str. 35 dole, 2. | 11 − 5 |
+| 28 | str. 35 dole, 3. | 8 − 3 |
+| 29 | str. 35 dole, 4. | 17 − 9 |
 
-- Da li treba ispraviti ponovljene zadatke (11 − 9, 7 − 3) ili ih ostaviti kao u radnom listu?
+- Tablice za jedan broj (zadaci 4–17) ostaju kao u radnom listu. Neke ne mogu imati 9 različitih izraza, npr. tablica za 4 ima samo 4 − 1 … 4 − 4.
 
-## lesson-009 – Promena 10 jedinica u 1 deseticu
+## lesson-009 – Jedinice i desetice
+
+Naziv na sajtu je promenjen 2026-12-10 (odluka vlasnika); u radnoj svesci se lekcija zove „Promena 10 jedinica u 1 deseticu".
 
 **Fajl:** `docs/lessons/lesson-009.html` + `lesson-009.js`
 **Izvor:** `input/lesson-009/` — 1.jpg = str. 36, 2.jpg = str. 37 (okrenuta).
@@ -281,18 +293,20 @@ Svi zadaci su prepisani i provereni. Zbirovi su od 2 do 18.
 
 **Fajl:** `docs/lessons/lesson-011.html` + `lesson-011.js`
 **Izvor:** `input/lesson-011/` — 1.jpg = str. 41, 2.jpg = str. 42 (okrenuta), 3.jpg = str. 43 (okrenuta).
-**Boja:** amber (žuto zaglavlje radnog lista; ista tema kao lekcija 6) · **14 zadataka** · redosled kao u radnom listu
+**Boja:** amber (žuto zaglavlje radnog lista; ista tema kao lekcija 6) · **15 zadataka** (uvod + 14) · redosled kao u radnom listu
 
 | Zadaci | Radni list | Komponenta | Sadržaj |
 |--------|-----------|------------|---------|
-| 1–6 | Aktivnost 31 (str. 41) — izbroj desetice i jedinice, upiši rezultat, pazi na ostatak | `<tens-units-add mode="count">` | 14+48 (primer), 18+64, 27+17, 58+32, 34+29, 47+28 |
-| 7–10 | Aktivnost 32 (str. 42) — upiši broj za svaki crtež, saberi, upiši rezultat | `<tens-units-add mode="write">` | 39+43 (primer), 45+19, 15+38, 47+26 |
-| 11–14 | Aktivnost 33 (str. 43) — nacrtaj brojeve, saberi, upiši rezultat | `<tens-units-add mode="draw-addends">` | 45+17 (primer), 36+19, 58+18, 29+16 |
+| 1 | **Uvod** (nije u radnom listu, na zahtev vlasnika) — animacija: 10 jedinica postaje 1 desetica | `<carry-intro>` | 14+48 (primer Akt. 31) |
+| 2–7 | Aktivnost 31 (str. 41) — izbroj desetice i jedinice, upiši rezultat, pazi na ostatak | `<tens-units-add mode="count">` | 14+48 (primer), 18+64, 27+17, 58+32, 34+29, 47+28 |
+| 8–11 | Aktivnost 32 (str. 42) — upiši broj za svaki crtež, saberi, upiši rezultat | `<tens-units-add mode="write">` | 39+43 (primer), 45+19, 15+38, 47+26 |
+| 12–15 | Aktivnost 33 (str. 43) — nacrtaj brojeve, saberi, upiši rezultat | `<tens-units-add mode="draw-addends">` | 45+17 (primer), 36+19, 58+18, 29+16 |
 
 Sve crte i tačke su prebrojane na uvećanim isečcima fotografija. U svakom zadatku jedinice daju 10 ili više (npr. 4 + 8 = 12), pa postoji ostatak. Test to proverava.
 
 ### Adaptacije (nastavnik da potvrdi)
 
+- **Uvod (zadatak 1):** dete pritisne „▶ Pokaži" i gleda četiri koraka sa natpisom: jedinice 4 i 8 se spoje (12), 10 jedinica se zaokruži, tih 10 tačaka postane jedna crta iste visine (desetica), a ona pređe kod desetica: 14 + 48 = 62. Može da se ponovi; „Sledeći" se pojavi posle prvog gledanja.
 - **Ostatak:** u radnom listu dete zaokruži „1" i doda crtu iznad desetica. Na sajtu dete upisuje cifre zbira. Ako zaboravi ostatak, dobija posebnu poruku. Kad je tačno, iznad desetica se pojavi „+1".
 - **Akt. 32:** u radnom listu dete upisuje cifre i ispod crteža i desno. Na sajtu se upisuju jednom, desno od crteža.
 - **Crtanje (Akt. 33):** dugmad − / + kao u lekciji 7. Zbir se nacrta sam posle tačnog odgovora.
@@ -343,7 +357,7 @@ Sve markice su prebrojane na fotografijama (desetice i jedinice posebno). Ponuđ
 
 | Zadaci | Radni list | Komponenta | Sadržaj |
 |--------|-----------|------------|---------|
-| 1–4 | Aktivnost 38 (str. 48) — sabiranje sa markicama | `<tens-units-add mode="draw-all" material="stamps">` | 21+25 (primer), 62+31, 17+32, 25+33 |
+| 1–4 | Aktivnost 38 (str. 48) — sabiranje sa markicama | `<stamp-add>` | 21+25 (primer), 62+31, 17+32, 25+33 |
 | 5–10 | Aktivnost 39 (str. 49) — oboj brojeve odgovarajućom bojom, saberi, upiši rezultat poštujući kôd boja | `<tens-units-add mode="paint">` | 25+20 (primer), 52+41, 46+30, 23+32, 10+54, 27+2 |
 | 11–16 | Aktivnost 40 (str. 50) — postavi data sabiranja kao u primeru, upiši rezultat poštujući kôd boja | `<tens-units-add mode="columns">` | 43+15 (primer), 25+31, 51+30, 47+2, 51+21, 32+4 |
 
@@ -351,7 +365,7 @@ Zbirovi (izračunati, proverava ih komponenta): 46, 93, 49, 58 · 45, 93, 76, 55
 
 ### Adaptacije (nastavnik da potvrdi)
 
-- **Akt. 38:** u radnom listu dete boji markice olovkom. Na sajtu dugmad − / + boje markice odozgo, isto kao crtanje u lekciji 7. Tap na pojedinačnu markicu (kao u lekciji 12) ovde nije moguć jer bi markice bile manje od 48 px (27 markica u jednom zadatku).
+- **Akt. 38:** u radnom listu dete boji markice olovkom. Na sajtu dete boji markice **dodirom**, kao u lekciji 12 (tap oboji markicu i sve iznad nje). Tri broja stoje jedan pored drugog (a + b = zbir), a ne jedan ispod drugog kao u radnom listu, da bi velike markice (najmanje 48 px) stale na ekran. Odluka vlasnika 2026-12-10 (ranije: dugmad − / +).
 - **Akt. 39:** „oboj brojeve" = tap na cifru: siva → plava (desetice) → zelena (jedinice) → siva. Zbir se upisuje u plavo i zeleno polje.
 - **Akt. 40:** dete prepisuje brojeve iz „25 + 31 = ?" u kolone (plavo polje za desetice, zeleno za jedinice). Kod 47 + 2 i 32 + 4 polje desetica za jednocifren broj sme da ostane prazno.
 - **Primeri** (21+25, 25+20, 43+15) nisu unapred rešeni.
@@ -383,7 +397,7 @@ Razlike (računa ih komponenta): 13, 23, 41, 21 · 52, 66, 24, 31 · 11, 41, 16,
 
 ### Adaptacije (nastavnik da potvrdi)
 
-- **Zaokruživanje i precrtavanje:** umesto olovke dete koristi dugmad − / + ispod gornjeg broja (kao precrtavanje perli u lekciji 5). Zaokružuju se, odnosno precrtavaju, **poslednje** crte i **donje** tačke; u radnom listu se zaokruži grupa bilo gde u broju.
+- **Zaokruživanje i precrtavanje:** umesto olovke dete **klikne na crtu ili tačku** gornjeg broja; klik na crtu označi nju i sve crte **levo** od nje, a klik na tačku nju i sve tačke ispod nje; klik na poslednju označenu je vraća. Zato se uvek zaokružuju, odnosno precrtavaju, **prve (leve)** crte i **donje** tačke (odluka vlasnika 2026-12-10); u radnom listu se zaokruži grupa bilo gde u broju. Sva tri broja su nacrtana iste veličine i poravnata (crta ispod crte, tačka ispod tačke); vlasnik je izabrao manji raspored u koloni, da zadatak stane na tablet (odluka 2026-12-10, ranije dugmad − / +). Uputstva kažu „klikni" / „klikom".
 - **Akt. 42:** u radnom listu je primer 79 − 27 nacrtan sa uokvirenim grupama (5 desetica + 2 desetice, 2 jedinice + 7 jedinica); na sajtu se zaokružuje direktno u crtežu gornjeg broja.
 - **Strelice iz primera** (zaokruženo → nacrtano ispod) nisu prenete; kad je zadatak rešen, ostaju zaokružene crte i tačke i nacrtana razlika.
 - **Primeri** (25−12, 79−27, 23−12) nisu unapred rešeni.
@@ -395,25 +409,29 @@ Razlike (računa ih komponenta): 13, 23, 41, 21 · 52, 66, 24, 31 · 11, 41, 16,
 
 ---
 
-## lesson-015 – Sabiranje postavljeno sa ostatkom
+## lesson-015 – Sabiranje sa ostatkom – markice
+
+Naziv na sajtu je promenjen 2026-12-10 (odluka vlasnika; „– markice" kao lekcija 13, jer se lekcija 11 već zove „Sabiranje sa ostatkom"); u radnoj svesci se lekcija zove „Sabiranje postavljeno sa ostatkom".
 
 **Fajl:** `docs/lessons/lesson-015.html` + `lesson-015.js`
 **Izvor:** `input/lesson-015/` — 1.jpg = str. 54 (okrenuta), 2.jpg = str. 55 (okrenuta), 3.jpg = str. 56 (okrenuta).
-**Boja:** berry (roze zaglavlje radnog lista; ista tema kao lekcije 5 i 10) · **15 zadataka** · redosled kao u radnom listu
+**Boja:** berry (roze zaglavlje radnog lista; ista tema kao lekcije 5 i 10) · **16 zadataka** (uvod + 15) · redosled kao u radnom listu
 
 Ista tri oblika zadatka kao u lekciji 13, ali sada **sa ostatkom** (jedinice daju 10 ili više).
 
 | Zadaci | Radni list | Komponenta | Sadržaj |
 |--------|-----------|------------|---------|
-| 1–3 | Aktivnost 44 (str. 54) — oboj brojeve i markice potrebne za proračun, upiši rezultat vodeći računa o ostatku | `<tens-units-add mode="draw-all" material="stamps">` | 64+17 (primer), 58+35, 39+15 |
-| 4–9 | Aktivnost 45 (str. 55) — oboj brojeve, saberi, upiši rezultat poštujući kôd boja | `<tens-units-add mode="paint">` | 34+38 (primer), 25+26, 48+27, 13+58, 47+26, 48+5 |
-| 10–15 | Aktivnost 46 (str. 56) — postavi sabiranja kao u primeru, upiši rezultat poštujući kôd boja | `<tens-units-add mode="columns">` | 46+45 (primer), 48+7, 24+29, 58+36, 26+17, 36+5 |
+| 1 | **Uvod** (nije u radnom listu, na zahtev vlasnika) — animacija: 10 markica „1" postaje 1 markica „10" | `<carry-intro material="stamps">` | 64+17 (primer Akt. 44) |
+| 2–4 | Aktivnost 44 (str. 54) — oboj brojeve i markice potrebne za proračun, upiši rezultat vodeći računa o ostatku | `<stamp-add>` | 64+17 (primer), 58+35, 39+15 |
+| 5–10 | Aktivnost 45 (str. 55) — oboj brojeve, saberi, upiši rezultat poštujući kôd boja | `<tens-units-add mode="paint">` | 34+38 (primer), 25+26, 48+27, 13+58, 47+26, 48+5 |
+| 11–16 | Aktivnost 46 (str. 56) — postavi sabiranja kao u primeru, upiši rezultat poštujući kôd boja | `<tens-units-add mode="columns">` | 46+45 (primer), 48+7, 24+29, 58+36, 26+17, 36+5 |
 
 Zbirovi (računa ih komponenta): 81, 93, 54 · 72, 51, 75, 71, 73, 53 · 91, 55, 53, 94, 43, 41. U svakom zadatku jedinice daju 10 ili više (test to proverava).
 
 ### Adaptacije (nastavnik da potvrdi)
 
-- **Akt. 44:** u radnom listu dete boji i cifre i markice. Na sajtu su cifre sabiraka već obojene, a dete boji markice (− / +) i upisuje zbir; bojenje cifara se vežba u Akt. 45. Zamena 10 jedinica deseticom (uokvirene jedinice i strelica „+10" u primeru) nije nacrtana: dete boji zbir odmah sa jednom deseticom više; ako zaboravi, dobija poruku „Ne zaboravi ostatak…".
+- **Akt. 44:** u radnom listu dete boji i cifre i markice. Na sajtu su cifre sabiraka već obojene, a dete boji markice dodirom (kao Akt. 38 u lekciji 13) i upisuje zbir; bojenje cifara se vežba u Akt. 45. Zamena 10 jedinica deseticom (uokvirene jedinice i strelica „+10" u primeru) nije nacrtana: dete boji zbir odmah sa jednom deseticom više; ako zaboravi, dobija poruku „Ne zaboravi ostatak…".
+- **Uvod (zadatak 1):** kao u lekciji 11, ali sa markicama: 10 zelenih markica „1" se zaokruži i postane jedna plava markica „10", koja pređe u kolonu desetica: 64 + 17 = 81.
 - **Ostatak** se, kao u lekciji 11, posle tačnog odgovora prikaže kao „+1" iznad desetica zbira (u radnom listu je zaokruženo „+1" iznad prvog broja).
 - **Primeri** (64+17, 34+38, 46+45) nisu unapred rešeni.
 

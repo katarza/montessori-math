@@ -8,7 +8,7 @@ import {
   srOnlyCSS,
   operatorCSS,
 } from '../scripts/component-styles.js';
-import { tensUnitsHTML, stampsHTML, stampHTML, placeValueCSS } from '../scripts/place-value.js';
+import { tensUnitsHTML, placeValueCSS, tapStamp } from '../scripts/place-value.js';
 import { ActivityElement } from './base-elements.js';
 
 /**
@@ -17,8 +17,8 @@ import { ActivityElement } from './base-elements.js';
  *            · 'none' (no picture, only digits)
  *   number:  'show' (colored digits) · 'input' (child types tens + units) · 'none'
  *            · 'paint' (grey digits; the child taps each one to color it blue or green)
- *   take:    (row a, subtraction) 'circle' · 'cross' — the child circles or crosses out
- *            in the top number what is taken away (−/+), see TAKES.
+ *   take:    (row a, subtraction) 'circle' · 'cross' — the child taps the lines and dots
+ *            of the top number to circle or cross out what is taken away, see TAKES.
  *   equation: true → "52 + 41 = ?" is written above the columns.
  */
 const MODES = {
@@ -45,12 +45,6 @@ const MODES = {
     a: { graphic: 'show', number: 'input' },
     b: { graphic: 'show', number: 'input' },
     s: { graphic: 'reveal', number: 'input' },
-  },
-  // Akt. 38 (lesson 13, with stamps): color both numbers and the sum, write the sum
-  'draw-all': {
-    a: { graphic: 'build', number: 'show' },
-    b: { graphic: 'build', number: 'show' },
-    s: { graphic: 'build', number: 'input' },
   },
   // Akt. 39 (lesson 13): color the digits (tens blue, units green), write the sum
   paint: {
@@ -106,58 +100,24 @@ const OPERATIONS = {
 
 /** Subtraction: how the part taken away is marked in the top number (i18n keys). */
 const TAKES = {
-  circle: {
-    group: 'takeCircleGroup',
-    addTen: 'takeCircleTen',
-    removeTen: 'takeCircleTenUndo',
-    addUnit: 'takeCircleUnit',
-    removeUnit: 'takeCircleUnitUndo',
-    desc: 'takeCircleDesc',
-    wrong: 'takeCircleMsg',
-  },
-  cross: {
-    group: 'takeCrossGroup',
-    addTen: 'takeCrossTen',
-    removeTen: 'takeCrossTenUndo',
-    addUnit: 'takeCrossUnit',
-    removeUnit: 'takeCrossUnitUndo',
-    desc: 'takeCrossDesc',
-    wrong: 'takeCrossMsg',
-  },
+  circle: { group: 'takeCircleGroup', desc: 'takeCircleDesc', wrong: 'takeCircleMsg' },
+  cross: { group: 'takeCrossGroup', desc: 'takeCrossDesc', wrong: 'takeCrossMsg' },
 };
 
-/**
- * How tens and units are drawn: lines and dots (lessons 7, 11) or stamps (lesson 13,
- * nine "10" and nine "1" per number, colored from the top). Texts are i18n keys.
- */
-const MATERIALS = {
-  graphic: {
-    draw: (n, taken) => tensUnitsHTML(n, taken),
-    icon: {
-      ten: '<span class="icon icon--ten"></span>',
-      unit: '<span class="icon icon--unit"></span>',
-    },
-    keys: {
-      group: 'tuDrawLabel',
-      addTen: 'tuAddTen',
-      removeTen: 'tuRemoveTen',
-      addUnit: 'tuAddUnit',
-      removeUnit: 'tuRemoveUnit',
-      wrong: 'tuDrawMsg',
-    },
-  },
-  stamps: {
-    draw: (n) => stampsHTML(n, 9),
-    icon: { ten: stampHTML('ten'), unit: stampHTML('unit') },
-    keys: {
-      group: 'stampDrawLabel',
-      addTen: 'stampAddTen',
-      removeTen: 'stampRemoveTen',
-      addUnit: 'stampAddUnit',
-      removeUnit: 'stampRemoveUnit',
-      wrong: 'stampsCountMsg',
-    },
-  },
+/** Icons on the −/+ buttons: a blue line (ten) and a green dot (unit). */
+const ICONS = {
+  ten: '<span class="icon icon--ten"></span>',
+  unit: '<span class="icon icon--unit"></span>',
+};
+
+/** i18n keys of the −/+ buttons that draw lines and dots. */
+const DRAW_KEYS = {
+  group: 'tuDrawLabel',
+  addTen: 'tuAddTen',
+  removeTen: 'tuRemoveTen',
+  addUnit: 'tuAddUnit',
+  removeUnit: 'tuRemoveUnit',
+  wrong: 'tuDrawMsg',
 };
 
 /** Tap order of a digit the child colors: grey → blue (tens) → green (units) → grey. */
@@ -185,8 +145,7 @@ const ROWS = ['a', 'b', 's'];
  * @attr {number} a    - First addend (1–99).
  * @attr {number} b    - Second addend (1–99); the sum must stay ≤ 99.
  * @attr {string} mode - 'count' (default) · 'draw-sum' · 'draw-addends' · 'write' ·
- *   'draw-all' · 'paint' · 'columns' (see MODES).
- * @attr {string} material - 'graphic' (default: lines and dots) · 'stamps' (see MATERIALS).
+ *   'paint' · 'columns' (see MODES).
  * @attr {string} op - 'plus' (default) · 'minus': a − b (b ≤ a); the modes 'circle',
  *   'draw-circle' and 'draw-cross' mark in a what is taken away (see TAKES).
  *
@@ -194,7 +153,6 @@ const ROWS = ['a', 'b', 's'];
  *
  * @example
  * <tens-units-add a="25" b="12" op="minus" mode="circle"></tens-units-add>
- * <tens-units-add a="62" b="31" mode="draw-all" material="stamps"></tens-units-add>
  * <tens-units-add a="52" b="41" mode="paint"></tens-units-add>
  * <tens-units-add a="34" b="23"></tens-units-add>
  * <tens-units-add a="61" b="35" mode="draw-sum"></tens-units-add>
@@ -216,8 +174,6 @@ class TensUnitsAdd extends ActivityElement {
     const mode = this.getAttribute('mode') ?? '';
     this._mode = Object.hasOwn(MODES, mode) ? MODES[mode] : MODES.count;
     this._take = TAKES[this._mode.a.take] ?? null;
-    const material = this.getAttribute('material') ?? '';
-    this._material = Object.hasOwn(MATERIALS, material) ? MATERIALS[material] : MATERIALS.graphic;
     this._digitsOnly = ROWS.every((row) => this._mode[row].graphic === 'none');
     this._resetDrawings();
   }
@@ -257,16 +213,18 @@ class TensUnitsAdd extends ActivityElement {
   }
 
   /**
-   * Circles / crosses out one more (or one less) ten (step ±10) or unit (±1) of row a.
-   * @param {number} step - ±10 or ±1
+   * A tap on a line or dot of the top number: that line and every line to its left,
+   * or that dot and every dot below it, are circled / crossed out; a tap on the last
+   * marked one takes back one. Works like the stamps (tapStamp).
+   * @param {HTMLButtonElement} button - .take with data-kind (ten|unit) and data-pos
+   *   (1 = the first line on the left / the bottom dot)
    */
-  _takeAway(step) {
+  _takeTap(button) {
     if (this._locked) return;
-    if (Math.abs(step) === 10) this._taken.tens += Math.sign(step);
-    else this._taken.units += step;
-    this._clampTaken();
+    const key = button.dataset.kind === 'ten' ? 'tens' : 'units';
+    this._taken[key] = tapStamp(this._taken[key], Number(button.dataset.pos));
     this._clearFeedback();
-    this._updateDrawing('a');
+    this._updateTakePad();
   }
 
   /** Never mark more than row a shows (it can shrink while the child draws it). */
@@ -319,7 +277,7 @@ class TensUnitsAdd extends ActivityElement {
       // The sum drawn one ten short: the 10 units were not exchanged for a ten
       const forgotCarry =
         this._carry && wrongDrawing === 's' && this._drawn.s === this._values.s - 10;
-      this._setFeedback('retry', forgotCarry ? 'carryMsg' : this._material.keys.wrong);
+      this._setFeedback('retry', forgotCarry ? 'carryMsg' : DRAW_KEYS.wrong);
       this._updateFeedback();
       root.querySelector(`[data-row="${wrongDrawing}"] .btn-step`)?.focus();
       return;
@@ -328,7 +286,7 @@ class TensUnitsAdd extends ActivityElement {
     if (this._take && (this._taken.tens !== b.tens || this._taken.units !== b.units)) {
       this._setFeedback('retry', this._take.wrong);
       this._updateFeedback();
-      root.querySelector('.btn-step[data-take]')?.focus();
+      root.querySelector('.take')?.focus();
       return;
     }
     const wrongInput = inputs.find((i) => this._typed(i) !== Number(i.dataset.expected));
@@ -374,7 +332,8 @@ class TensUnitsAdd extends ActivityElement {
     const value = this._rowValue(row);
     const { tens, units } = placeValue(value);
     const cell = root.querySelector(`.graphic[data-row="${row}"]`);
-    cell.innerHTML = this._material.draw(value, this._marks(row));
+    if (this._take) this._updateSlots();
+    cell.innerHTML = this._pictureHTML(row, value);
     cell.setAttribute('aria-label', this._graphicLabel(row, value));
     const builder = root.querySelector(`.builder[data-row="${row}"]`);
     builder?.querySelectorAll('.btn-step[data-step]').forEach((btn) => {
@@ -382,13 +341,68 @@ class TensUnitsAdd extends ActivityElement {
       const part = Math.abs(step) === 10 ? tens : units;
       btn.disabled = this._locked || (step > 0 ? part === 9 : part === 0);
     });
-    builder?.querySelectorAll('.btn-step[data-take]').forEach((btn) => {
-      const step = Number(btn.dataset.take);
-      const [taken, shown] =
-        Math.abs(step) === 10 ? [this._taken.tens, tens] : [this._taken.units, units];
-      btn.disabled = this._locked || (step > 0 ? taken === shown : taken === 0);
-    });
     this._updateFeedback();
+  }
+
+  /** Subtraction: all rows widen their tens area together when a row gets more lines. */
+  _updateSlots() {
+    this.shadowRoot.querySelector('.sum').style.setProperty('--slots', this._slots());
+  }
+
+  /** Marks the tapped lines and dots in place, so only the changed marks animate. */
+  _updateTakePad() {
+    const cell = this.shadowRoot.querySelector('.graphic[data-row="a"]');
+    cell.querySelectorAll('.take').forEach((btn) => {
+      const taken = btn.dataset.kind === 'ten' ? this._taken.tens : this._taken.units;
+      btn.setAttribute('aria-pressed', String(Number(btn.dataset.pos) <= taken));
+    });
+    cell.setAttribute('aria-label', this._graphicLabel('a', this._rowValue('a')));
+    this._updateFeedback();
+  }
+
+  /**
+   * Subtraction draws all three rows on the same grid (see _columnsHTML), so tens stand
+   * under tens and units under units; addition keeps the plain picture.
+   */
+  _pictureHTML(row, value) {
+    return this._take ? this._columnsHTML(row, value) : tensUnitsHTML(value);
+  }
+
+  /** Subtraction: how many ten-slots every row reserves (the most lines of any row). */
+  _slots() {
+    return Math.max(1, ...ROWS.map((row) => placeValue(this._rowValue(row)).tens));
+  }
+
+  /**
+   * The top number as buttons: one per line (as tall as 10 dots) and one per dot, each
+   * with a ring or slash that appears when it is taken away. Bigger than the plain
+   * picture, so a finger hits them.
+   */
+  _columnsHTML(row, value) {
+    const str = t();
+    const { tens, units } = placeValue(value);
+    const mark = this._mode.a.take;
+    const tappable = row === 'a';
+    const item = (kind, i, count) => {
+      const look = `<span class="item__${kind}"></span>`;
+      if (!tappable) return `<span class="item item--${kind}">${look}</span>`;
+      // Tens are taken from the left (1 = the first line), units from the bottom
+      const pos = kind === 'ten' ? i + 1 : count - i;
+      const taken = kind === 'ten' ? this._taken.tens : this._taken.units;
+      const label = str[kind === 'ten' ? 'takeTenItem' : 'takeUnitItem'](i + 1);
+      return `<button type="button" class="item item--${kind} take take--${kind}" data-kind="${kind}"
+          data-pos="${pos}" aria-pressed="${pos <= taken}" aria-label="${label}" ${this._locked ? 'disabled' : ''}>
+          ${look}<span class="take__mark take__mark--${mark}"></span>
+        </button>`;
+    };
+    const list = (kind, count) =>
+      Array.from({ length: count }, (_, i) => item(kind, i, count)).join('');
+    // The tens area always reserves --slots places, so the units column starts at the
+    // same spot in every row
+    return `<span class="pad">
+        <span class="pad__tens">${list('ten', tens)}</span>
+        <span class="pad__units">${list('unit', units)}</span>
+      </span>`;
   }
 
   /** "5 desetica i 4 jedinice", plus what is circled / crossed out. */
@@ -397,8 +411,11 @@ class TensUnitsAdd extends ActivityElement {
     const { tens, units } = placeValue(value);
     const words = str.pvWords(tens, units);
     const marks = this._marks(row);
-    if (!marks || marks.tens + marks.units === 0) return words;
-    return `${words}, ${str[this._take.desc](str.pvWords(marks.tens, marks.units))}`;
+    if (!marks) return words;
+    // The tappable top number names what it is for: "Zaokruživanje: Umanjenik – …"
+    const head = `${str[this._take.group](this._rowName(row))} – ${words}`;
+    if (marks.tens + marks.units === 0) return head;
+    return `${head}, ${str[this._take.desc](str.pvWords(marks.tens, marks.units))}`;
   }
 
   /** Colors one digit button in place and names its color (meaning not by color alone). */
@@ -422,9 +439,10 @@ class TensUnitsAdd extends ActivityElement {
     // _locked is set before the "solved" re-render (_solved only after it)
     if (kind === 'reveal' && !this._locked) return '<div class="graphic"></div>';
     const value = this._rowValue(row);
-    const cls = `graphic graphic--${kind}`;
-    return `<div class="${cls}" data-row="${row}" role="img"
-                 aria-label="${this._graphicLabel(row, value)}">${this._material.draw(value, this._marks(row))}</div>`;
+    const pad = row === 'a' && this._take;
+    const cls = `graphic graphic--${kind} ${pad ? 'graphic--take' : ''}`;
+    return `<div class="${cls}" data-row="${row}" role="${pad ? 'group' : 'img'}"
+                 aria-label="${this._graphicLabel(row, value)}">${this._pictureHTML(row, value)}</div>`;
   }
 
   /** Tens and units digits of a row: shown, typed by the child, or empty. */
@@ -472,33 +490,25 @@ class TensUnitsAdd extends ActivityElement {
    */
   _builderHTML(row) {
     if (this._digitsOnly) return '';
-    const draws = this._mode[row].graphic === 'build';
-    const takes = row === 'a' && this._take;
-    if ((!draws && !takes) || this._locked) return '<span class="builder builder--none"></span>';
-    return `
-      <div class="builder" data-row="${row}">
-        ${draws ? this._stepperGroupHTML(row, 'step', this._material.keys) : ''}
-        ${takes ? this._stepperGroupHTML(row, 'take', this._take, this._mode.a.take) : ''}
-      </div>`;
+    if (this._mode[row].graphic !== 'build' || this._locked) {
+      return '<span class="builder builder--none"></span>';
+    }
+    return `<div class="builder" data-row="${row}">${this._stepperGroupHTML(row)}</div>`;
   }
 
-  /**
-   * One group of −/+ buttons for tens and units: draw (data-step) or circle / cross
-   * out (data-take). `keys` are i18n keys; `mark` shows the ring or slash on the icons.
-   */
-  _stepperGroupHTML(row, action, keys, mark = '') {
+  /** −/+ buttons that draw one more / one less ten or unit (data-step). */
+  _stepperGroupHTML(row) {
     const str = t();
-    const { icon } = this._material;
     const btn = (step, key, text) =>
-      `<button type="button" class="btn-step" data-${action}="${step}" aria-label="${str[key]}">${text}</button>`;
+      `<button type="button" class="btn-step" data-step="${step}" aria-label="${str[key]}">${text}</button>`;
     const part = (place, step, remove, addKey) => `
         <div class="builder__part">
-          ${btn(-step, remove, '−')}<span class="builder__icon ${mark ? `builder__icon--${mark}` : ''}" aria-hidden="true">${icon[place]}</span>${btn(step, addKey, '+')}
+          ${btn(-step, remove, '−')}<span class="builder__icon" aria-hidden="true">${ICONS[place]}</span>${btn(step, addKey, '+')}
         </div>`;
     return `
-      <div class="builder__group" role="group" aria-label="${str[keys.group](this._rowName(row))}">
-        ${part('ten', 10, keys.removeTen, keys.addTen)}
-        ${part('unit', 1, keys.removeUnit, keys.addUnit)}
+      <div class="builder__group" role="group" aria-label="${str[DRAW_KEYS.group](this._rowName(row))}">
+        ${part('ten', 10, DRAW_KEYS.removeTen, DRAW_KEYS.addTen)}
+        ${part('unit', 1, DRAW_KEYS.removeUnit, DRAW_KEYS.addUnit)}
       </div>`;
   }
 
@@ -516,11 +526,7 @@ class TensUnitsAdd extends ActivityElement {
     const equation = this._mode.equation
       ? `<p class="equation" aria-hidden="true">${this._a} ${this._op.sign} ${this._b} = ${locked ? this._values.s : '?'}</p>`
       : '';
-    const sumClass = [
-      'sum',
-      this._digitsOnly ? 'sum--digits' : '',
-      this._material === MATERIALS.stamps ? 'sum--stamps' : '',
-    ].join(' ');
+    const sumClass = this._digitsOnly ? 'sum sum--digits' : `sum ${this._take ? 'sum--minus' : ''}`;
 
     const ops = { a: '', b: this._op.sign, s: '=' };
     const rows = ROWS.map(
@@ -598,10 +604,7 @@ class TensUnitsAdd extends ActivityElement {
           font-weight: 800;
           font-variant-numeric: tabular-nums;
         }
-        /* Stamps: nine per column, about as tall as ten dots */
-        .sum.sum--stamps { --stamp-size: 0.8rem; row-gap: var(--space-1); }
-        .sum--stamps .graphic { min-height: 0; }
-        .builder__icon { display: flex; --stamp-size: 1.1rem; }
+        .builder__icon { display: flex; }
 
         /* A digit the child colors: grey and dashed until tapped, then blue or green */
         button.paint {
@@ -642,34 +645,8 @@ class TensUnitsAdd extends ActivityElement {
           to   { opacity: 1; transform: none; }
         }
 
-        .digit {
-          font-size: clamp(1.6rem, 5vw, 2.25rem);
-          font-weight: 800;
-          font-variant-numeric: tabular-nums;
-          text-align: center;
-        }
-        .digit--ten { color: var(--pv-ten); }
-        .digit--unit { color: var(--pv-unit); }
         .sum input { width: 3rem; padding: 0; } /* blue/green colors: placeValueCSS */
-        /* The carried ten, like the circled "1" in the workbook */
-        .cell-ten { position: relative; }
-        .carry {
-          position: absolute;
-          top: -0.9rem;
-          left: 50%;
-          transform: translateX(-50%);
-          padding: 0 var(--space-1);
-          border: 2px solid var(--pv-ten);
-          border-radius: var(--radius-pill);
-          background: var(--color-surface);
-          color: var(--pv-ten);
-          font-size: 0.85rem;
-          font-weight: 800;
-          line-height: 1.2;
-          animation: carry-pop var(--duration-slow) var(--ease-bounce) both;
-        }
-        @keyframes carry-pop { from { opacity: 0; transform: translate(-50%, 8px) scale(0.5); } }
-        @media (prefers-reduced-motion: reduce) { .carry { animation: none; } }
+        .cell-ten { position: relative; } /* holds the "+1" of a carry */
 
         /* −/+ for tens and units, on one line under the row they draw.
            A row can have two groups (draw + circle / cross out): they stack. */
@@ -680,25 +657,125 @@ class TensUnitsAdd extends ActivityElement {
           align-items: center;
           gap: var(--space-2);
         }
-        .builder__group { display: flex; justify-content: center; gap: var(--space-4); }
-        /* The circle / cross-out buttons show the mark on their icon */
-        .builder__icon--circle .icon {
-          outline: 2px solid var(--color-text);
-          outline-offset: 2px;
-          border-radius: var(--radius-pill);
+        /* On a narrow phone the units buttons may move under the tens buttons */
+        .builder__group {
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: center;
+          gap: var(--space-2) var(--space-4);
         }
-        .builder__icon--cross { position: relative; }
-        .builder__icon--cross::after {
-          content: '';
+        /* Subtraction: "− ten +" on one line, "− unit +" under it, in the middle */
+        .sum--minus .builder__group { flex-direction: column; align-items: center; }
+
+        /*
+         * Subtraction: the three rows are drawn on one grid, the same size: every row
+         * keeps --slots places for lines (a line is as tall as 10 dots, --pitch = one
+         * dot's row), then the units column. So a line stands under a line and a dot
+         * under a dot, like written subtraction. The top number's lines and dots are
+         * buttons: the ring / slash grows in when one is taken away and fades out when
+         * it is given back; once solved, what was taken away turns pale.
+         */
+        /* --reserve = everything in a row except the lines: operator, units column,
+           digits, gaps; on wide cards also the −/+ column beside the drawing */
+        .sum--minus {
+          --pitch: 1.2rem;
+          --reserve: 15rem;
+          --slot-min: 0.875rem; /* phones: narrower lines, so the digits still fit */
+          --slot-w: clamp(var(--slot-min), calc((100cqi - var(--reserve)) / var(--slots, 9)), 2.25rem);
+        }
+        /* A drawing column exactly as wide as the drawing; on a very narrow phone the
+           rows scroll sideways inside the card instead of the digits covering dots */
+        .sum.sum--minus {
+          grid-template-columns: 1.5rem max-content 3rem 3rem;
+          max-width: 100%;
+          overflow-x: auto;
+          padding: var(--space-1); /* room for focus outlines inside the scroll box */
+          column-gap: var(--space-2);
+        }
+        /* Phones: the −/+ line under a drawing spans all columns; it must not widen the
+           drawing column (its buttons wrap instead) */
+        .sum--minus > .builder { contain: inline-size; }
+        @container (min-width: 620px) {
+          .sum--minus { --reserve: 37rem; --slot-min: 1.25rem; }
+          .sum.sum--minus {
+            grid-template-columns: 1.5rem max-content auto 3rem 3rem;
+            column-gap: var(--space-5);
+          }
+          .sum--minus > .builder { contain: none; }
+        }
+        /* Same padding and border in every row (also the dashed drawing areas) */
+        .sum--minus .graphic {
+          box-sizing: border-box;
+          min-height: calc(10 * var(--pitch) + 2 * var(--space-1) + 4px);
+          padding: var(--space-1) var(--space-2);
+          border: 2px solid transparent;
+          min-width: max-content; /* the drawing area always holds the whole drawing */
+        }
+        .sum--minus .graphic--build { border: 2px dashed var(--color-border); }
+        .pad { display: flex; flex-shrink: 0; align-items: flex-end; gap: var(--space-2); }
+        .pad > * { flex-shrink: 0; }
+        .pad__tens {
+          display: flex;
+          width: calc(var(--slots, 9) * var(--slot-w));
+          height: calc(10 * var(--pitch));
+        }
+        .pad__units { display: flex; flex-direction: column; width: 2.5rem; }
+        .item {
+          position: relative;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          box-sizing: border-box;
+        }
+        .item--ten { width: var(--slot-w); height: 100%; }
+        .item--unit { width: 2.5rem; height: var(--pitch); }
+        .item__ten { width: 5px; height: calc(100% - 4px); border-radius: 3px; background: var(--pv-ten); }
+        .item__unit { width: 12px; height: 12px; border-radius: 50%; background: var(--pv-unit); }
+        button.take {
+          padding: 0;
+          border: 0;
+          border-radius: var(--radius-sm);
+          background: transparent;
+          cursor: pointer;
+          transition: background var(--duration-fast) var(--ease-out);
+        }
+        /* After a tap or click the line / dot shows no focus ring (only for keyboard) */
+        .graphic--take[data-pointer] button.take:focus-visible { outline: none; }
+        /* Solved: only what was taken away turns pale (not the whole number) */
+        button.take:disabled { cursor: default; opacity: 1; }
+        .take__mark {
           position: absolute;
-          left: 50%;
-          top: 50%;
-          width: 18px;
-          height: 2px;
-          background: var(--color-text);
-          transform: translate(-50%, -50%) rotate(-55deg);
+          pointer-events: none;
+          opacity: 0;
+          transition: opacity var(--duration-base) var(--ease-out),
+            transform var(--duration-base) var(--ease-bounce);
         }
-        .builder__part { display: flex; align-items: center; gap: var(--space-1); }
+        /* A ring: drawn around the line / dot, it shrinks onto it */
+        .take__mark--circle {
+          box-sizing: border-box;
+          border: 3px solid var(--color-text);
+          border-radius: var(--radius-pill);
+          transform: scale(1.5);
+        }
+        .take--ten .take__mark--circle { width: 17px; height: 100%; }
+        .take--unit .take__mark--circle { width: 22px; height: 22px; }
+        /* A slash: it is drawn across from one end to the other */
+        .take__mark--cross {
+          height: 3px;
+          border-radius: 2px;
+          background: var(--color-text);
+          transform: rotate(-60deg) scaleX(0);
+        }
+        .take--ten .take__mark--cross { width: 4.5rem; transform: rotate(-75deg) scaleX(0); }
+        .take--unit .take__mark--cross { width: 24px; }
+        .take[aria-pressed='true'] .take__mark { opacity: 1; transform: none; }
+        .take--ten[aria-pressed='true'] .take__mark--cross { transform: rotate(-75deg); }
+        .take--unit[aria-pressed='true'] .take__mark--cross { transform: rotate(-60deg); }
+        .take[aria-pressed='true']:disabled .item__ten,
+        .take[aria-pressed='true']:disabled .item__unit { opacity: 0.3; }
+        /* The gap is wider than the focus ring (3px + 3px offset), so the ring never
+           covers the thin ten line or the stamp between − and + */
+        .builder__part { display: flex; align-items: center; gap: var(--space-3); }
         .icon { display: block; }
         .icon--ten { width: 4px; height: 1.6rem; border-radius: 2px; background: var(--pv-ten); }
         .icon--unit { width: 10px; height: 10px; border-radius: 50%; background: var(--pv-unit); }
@@ -707,7 +784,10 @@ class TensUnitsAdd extends ActivityElement {
         /* Narrower buttons so "Proveri" and "Pokušaj ponovo" share one row on phones */
         .actions button { padding: 0 var(--space-3); white-space: nowrap; }
 
-        @media (prefers-reduced-motion: reduce) { .graphic--reveal { animation: none; } }
+        @media (prefers-reduced-motion: reduce) {
+          .graphic--reveal { animation: none; }
+          button.take, .take__mark { transition: none; }
+        }
       </style>
 
       <div class="stage">
@@ -734,10 +814,9 @@ class TensUnitsAdd extends ActivityElement {
     });
     root.querySelectorAll('.builder').forEach((builder) => {
       builder.querySelectorAll('.btn-step').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          if (btn.dataset.take) this._takeAway(Number(btn.dataset.take));
-          else this._draw(builder.dataset.row, Number(btn.dataset.step));
-        });
+        btn.addEventListener('click', () =>
+          this._draw(builder.dataset.row, Number(btn.dataset.step)),
+        );
       });
     });
     // Form submit = "Proveri" button and the Enter key in any digit field.
@@ -746,6 +825,21 @@ class TensUnitsAdd extends ActivityElement {
       this._check();
     });
     root.querySelector('.btn-reset')?.addEventListener('click', () => this._reset());
+    if (this._take) this._updateSlots();
+    // Subtraction: one listener on the top number; its buttons are redrawn when it changes
+    const pad = root.querySelector('.graphic--take');
+    pad?.addEventListener('click', (e) => {
+      const button = e.target.closest('.take');
+      if (!button) return;
+      // A tap or mouse click (detail > 0, not Enter/Space): no focus ring on the line
+      if (e.detail > 0) pad.dataset.pointer = '';
+      this._takeTap(button);
+    });
+    // The ring comes back for keyboard use, or when focus leaves the top number
+    root.addEventListener('keydown', () => pad?.removeAttribute('data-pointer'));
+    pad?.addEventListener('focusout', (e) => {
+      if (!pad.contains(e.relatedTarget)) pad.removeAttribute('data-pointer');
+    });
   }
 }
 

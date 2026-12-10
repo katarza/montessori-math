@@ -1,5 +1,162 @@
 # Changelog
 
+## 2026-12-10 (36) – Oduzimanje: desetice sleva, bez okvira fokusa posle klika, dugmad jedno ispod drugog
+
+Na zahtev vlasnika (lekcija 14):
+
+- Desetice u umanjeniku se zaokružuju / precrtavaju **od leve strane** (klik na crtu označi nju i sve levo od nje). Jedinice i dalje odozdo.
+- Posle klika mišem ili prstom crta više nema plavi okvir fokusa ni ljubičastu pozadinu pod mišem; za tastaturu (Tab) okvir ostaje.
+- Dugmad − / + za crtanje stoje jedno ispod drugog, na sredini: „− desetica +", ispod „− jedinica +" (umanjilac i razlika). Na telefonu je zadatak zato nešto viši.
+- `docs/components/tens-units-add.js`, `docs/scripts/place-value.js` (uklonjene stare oznake krug/kosa crta na običnom crtežu, više se ne koriste), `tests/lesson-014.spec.js` (desetice sleva, nema okvira posle klika a ima za Tab, dugmad jedno ispod drugog)
+
+
+## 2026-12-10 (35) – Oduzimanje bez ostatka: umanjenik, umanjilac i razlika poravnati
+
+Na zahtev vlasnika (lekcija 14): gornji broj je bio mnogo veći od ostala dva, a jedinice nisu stajale jedna ispod druge. Sada:
+
+- Sva tri reda se crtaju na istoj mreži, iste veličine: crta ispod crte, tačka ispod tačke, kolona jedinica uvek na istom mestu (svaki red ostavlja mesto za onoliko crta koliko ima najveći red).
+- Isti okvir i razmak u svakom redu (i u isprekidanim poljima za crtanje), pa se ništa ne pomera.
+- Vlasnik je izabrao „kolona, ali manje": red tačaka je oko 19 px, crta 20–36 px široka (na telefonu najmanje 14 px). Tablet uspravno: zadatak staje na ekran; laptop 1024 × 768: skroluje se; telefon 360 px: zadaci 79 − 27 i 88 − 22 se pomeraju vodoravno unutar kartice.
+- `docs/components/tens-units-add.js` (`_columnsHTML`, `_slots`, `_updateSlots`; samo za `op="minus"`, sabiranje je isto), `tests/lesson-014.spec.js` (novi test poravnanja i da zadatak staje na tablet; test veličine meta prilagođen izboru)
+
+
+## 2026-12-10 (34) – Uvodna animacija: 10 jedinica postaje 1 desetica
+
+Na zahtev vlasnika lekcije sa sabiranjem sa ostatkom počinju uvodom koji dete gleda:
+
+- **Nova komponenta `<carry-intro>`:** „▶ Pokaži" pokreće četiri koraka sa natpisom (jedinice se spoje → 10 jedinica se zaokruži → postanu 1 desetica → desetica pređe kod desetica, „= zbir"). Može da se ponovi. U lekciji 11 sa crtama i tačkama (14 + 48), u lekciji 15 sa markicama (64 + 17); brojevi su primeri iz radnog lista.
+- `lesson-011`: 15 zadataka (uvod + 14); `lesson-015`: 16 zadataka (uvod + 15). Ostali zadaci su isti, samo pomereni za jedan.
+- `docs/scripts/i18n.js`: `instrCarryIntro`, `instrStampsIntro`, `introPlay`, `introStart`, `introJoin`, `introTen`, `introBecome`, `introMove`, `introTenStamps`, `introBecomeStamps`, `introMoveStamps` (lat i cyr)
+- `docs/lessons/lesson-011.*`, `lesson-015.*`, `docs/styleguide.html` (primer)
+- Testovi: `tests/lesson-011.spec.js`, `tests/lesson-015.spec.js` (uvod; brojevi zadataka pomereni za 1; uvod staje na 1024×768 i 390×844)
+
+### Otvoreno
+
+- Nastavnik da potvrdi tekstove natpisa i da li uvod treba i u lekciji 13 (bez ostatka nema zamene, pa verovatno ne).
+
+
+## 2026-12-10 (33) – Oduzimanje bez ostatka: zaokruživanje i precrtavanje klikom
+
+Na zahtev vlasnika (lekcija 14, svi zadaci):
+
+- Dete zaokružuje i precrtava **klikom na crtu ili tačku** gornjeg broja, umesto dugmadi − / +. Klik označi tu crtu (tačku) i sve posle nje; klik na prvu označenu je vraća (vlasnik je izabrao „klik od kraja").
+- Animacija: krug se spusti na crtu/tačku, kosa crta se prevuče preko nje; kad se vrati, oznaka izbledi. Posle tačnog odgovora oduzeti deo izbledi.
+- Gornji broj je veći (crta 280 px visoka, 28–44 px široka; tačka u redu od 28 px). Zato se zadatak na laptopu 1024×768 skroluje oko 200 px (ranije manje).
+- Uputstva: „Zaokruži ono što oduzimaš: klikni na crte i tačke. …", „… zaokruži ga gore klikom. …", „… precrtaj klikom ono što oduzimaš. …" (lat i cyr).
+- `docs/components/tens-units-add.js` (novo: `_takeTap`, `_takePadHTML`, `_updateTakePad`; uklonjena dugmad `data-take`), `docs/scripts/i18n.js` (novi `takeTenItem`, `takeUnitItem`; uklonjeno 8 tekstova starih dugmadi), `tests/lesson-014.spec.js`
+
+### Otvoreno
+
+- Nastavnik da potvrdi da je u redu što se uvek označavaju poslednje crte i donje tačke.
+
+
+## 2026-12-10 (32) – Lekcije 13 i 15: uputstvo kaže kako se cifra boji
+
+Na zahtev vlasnika uputstva `instrPaintAdd` (lekcija 13, zadaci 5–10) i `instrPaintCarry` (lekcija 15, zadaci 4–9) dobila su rečenicu „Klikni na cifru da promeni boju." / „Кликни на цифру да промени боју.". Ponašanje je isto (siva → plava → zelena → siva). Zadatak i dalje staje na telefon (360 i 390 px).
+
+- `docs/scripts/i18n.js`: `instrPaintAdd`, `instrPaintCarry` (lat i cyr; u lekciji 15 rečenica stoji pre „Pazi na ostatak.")
+
+
+## 2026-12-10 (31) – Sabiranje sa markicama: bojenje dodirom, velike markice, novi raspored
+
+Na zahtev vlasnika (lekcija 13, zadaci 1–4; isto i lekcija 15, zadaci 1–3, jer je to isti zadatak sa ostatkom):
+
+- **Nova komponenta `<stamp-add>`:** tri broja jedan pored drugog (a + b = zbir), cifre iznad svoje kolone, ispod po 9 + 9 velikih markica (najmanje 48px) koje se boje **dodirom** kao u lekciji 12. Nema dugmadi − / +. Na računaru su „Proveri" i poruka desno, pa zadatak staje na 1024×768 bez skrolovanja. Provera, poruke za ostatak i „+1" rade kao pre.
+- `docs/scripts/place-value.js`: zajednička mreža markica za bojenje dodirom (`stampGridHTML`, `paintStampCells`, `tapStamp`, `stampGridCSS`), koju koriste `stamp-color` i `stamp-add`; stilovi cifara (`.digit`) i oznake ostatka (`.carry`) premešteni ovde iz `tens-units-add`; `stampsHTML` više nema prazne markice (`slots`).
+- `docs/components/tens-units-add.js`: uklonjen atribut `material` (markice sa − / +) i režim `draw-all`, koji je koristio samo on; ostaju crte i tačke. Lekcije 7, 11 i 14 rade isto.
+- `docs/components/stamp-color.js`: koristi zajedničku mrežu (ponašanje isto).
+- `docs/styles/tokens.css`: novi token `--touch-target-min` (48px) za guste mreže.
+- `docs/scripts/i18n.js`: uklonjeni nekorišćeni `stampAddTen`, `stampRemoveTen`, `stampAddUnit`, `stampRemoveUnit`.
+- `lesson-013`, `lesson-015` (`.js` i `.html`), `docs/styleguide.html` (primer `<stamp-add>`)
+- Testovi: `tests/lesson-013.spec.js` (dodir, nema − / +, markice ≥ 48px i tri broja u jednom redu na laptopu, promena pisma i reset), `tests/lesson-015.spec.js`, `tests/shared.spec.js` (test okvira fokusa sada na lekciji 14)
+
+### Otvoreno
+
+- Na telefonu se zadatak sa markicama skroluje: „= zbir" je ispod sabiraka.
+
+
+## 2026-12-10 (30) – Markice i perle u tabeli se mogu prevlačiti
+
+Na zahtev vlasnika: u prvom zadatku lekcije 12 (markice) i lekcije 6 (perle), `place-value-table`, deo se sada može **prevući** u polje. Tap na deo pa na polje i tastatura rade kao pre.
+
+- `docs/scripts/drag-tap.js`: nova funkcija `dragToZones` (prevlačenje na više polja)
+- `docs/components/place-value-table.js`: prevlačenje; zajednička metoda `_place` za dva tapa i prevlačenje
+- **Ispravljena stara greška:** kopija koja prati prst se u širokim komponentama pojavljivala 160–270px ispod prsta (lekcija 3, prevlačenje trake). Uzrok: `container-type` na `:host` menja tačku od koje se meri `position: fixed`. `drag-tap.js` sada meri pravu početnu tačku (`cloneOrigin`).
+- `tests/lesson-012.spec.js`: prevlačenje u pogrešno i pravo polje; `tests/shared.spec.js`: kopija ostaje pod prstom (lekcije 3 i 12)
+- `documentation/components.md`, `architecture.md`
+
+
+## 2026-12-10 (29) – Popravka: markice u „Oboj markice…" su nestajale
+
+U lekciji 12 (zadaci 9–13, `stamp-color`) tap na markicu ju je „brisao" umesto da je oboji: markica je dobijala beli broj i providan okvir, ali ne i plavu/zelenu pozadinu. Uzrok: opšte pravilo `button.cell` (bela pozadina) u komponenti je jače od pravila `.stamp--ten` / `.stamp--unit` iz `place-value.js`, pa je ostajao beli broj na beloj pozadini.
+
+- `docs/components/stamp-color.js`: obojena markica dobija pozadinu `--pv-ten` / `--pv-unit` u pravilu iste jačine
+- `tests/lesson-012.spec.js`: novi test proverava stvarnu boju obojene markice (stari testovi su proveravali samo `aria-pressed` i klasu, zato greška nije uhvaćena; bez ispravke novi test pada)
+
+
+## 2026-12-10 (28) – Lekcija 9: uputstvo kaže kako se perla vraća
+
+Na zahtev vlasnika uputstvo `instrExchange` (zadaci 1–8 lekcije 9) dobilo je rečenicu „Klikni na deseticu ili jedinicu da je vratiš." / „Кликни на десетицу или јединицу да је вратиш.". Ponašanje je isto: jedan klik (dodir) na postavljenu deseticu ili jedinicu je uklanja.
+
+- `docs/scripts/i18n.js`: `instrExchange` (lat i cyr)
+- `instrExchangeWrite` (zadatak 9) nije menjan: sa još jednom rečenicom zadatak više ne bi stao na telefon 390×844 (test bi pao), a dete do tada već zna kako se perla vraća.
+
+
+## 2026-12-10 (27) – Tabele oduzimanja: bez ponovljenih izraza, vežbe sa 9 izraza
+
+Na zahtev vlasnika (lekcija 8):
+
+- Ponovljeni izrazi iz radnog lista su zamenjeni: drugi 7 − 3 (zadatak 21) → **7 − 2**, drugi 11 − 9 (zadatak 12) → **11 − 1**.
+- Vežbe sa str. 35 (zadaci 22–29) su dopunjene do 9 izraza, pa svaka vežba (zadaci 18–29) popunjava mrežu 3 × 3. Spisak dodatih izraza je u `documentation/lessons.md`.
+- Tablice za jedan broj (zadaci 4–17) nisu menjane.
+
+Fajlovi: `docs/lessons/lesson-008.js`, `tests/lesson-008.spec.js` (novi test: nijedan izraz dva puta u zadatku, vežbe imaju 9 izraza), `documentation/lessons.md`.
+
+
+## 2026-12-10 (26) – Okvir fokusa više ne prekriva sličicu desetice
+
+U zadacima gde dete crta ili boji (lekcije 7, 11, 13, 14, 15) okvir fokusa oko dugmeta − / + prelazio je preko tanke plave crte desetice (ili markice „10"): razmak je bio 4px, a okvir izlazi 6px van dugmeta.
+
+- `docs/components/tens-units-add.js`: razmak dugme–sličica 12px; na uskom telefonu grupa za jedinice prelazi u drugi red umesto da se dugmad odseku na ivici ekrana
+- `tests/shared.spec.js`: novi test — razmak veći od okvira fokusa i dugmad unutar kartice (360, 390, 1024px; crte i markice)
+- `documentation/components.md`: opis dugmadi − / +
+
+
+## 2026-12-10 (25) – Novi nazivi lekcija 9 i 15
+
+Na zahtev vlasnika promenjeni su nazivi dve lekcije (u radnoj svesci ostaju stari):
+
+| Lekcija | Bio je naziv (radna sveska) | Novi naziv |
+|---------|-----------------------------|------------|
+| lesson-009 | Promena 10 jedinica u 1 deseticu | Jedinice i desetice / Јединице и десетице |
+| lesson-015 | Sabiranje postavljeno sa ostatkom | Sabiranje sa ostatkom – markice / Сабирање са остатком – маркице |
+
+Lekcija 15 ima dodatak „– markice" (kao lekcija 13), jer se lekcija 11 već zove „Sabiranje sa ostatkom".
+
+- `docs/lessons/lessons.js`, `lesson-009.html` / `.js`, `lesson-015.html` / `.js`
+- `tests/lesson-009.spec.js`, `tests/lesson-015.spec.js`: naziv stranice
+- `documentation/lessons.md`: tabela i naslov lekcije, sa napomenom o nazivu iz radne sveske
+
+## 2026-12-10 (24) – Perle u jednačini se više ne lome na velikom ekranu
+
+U lekciji 5 (zadatak 16, 9 − 6) i lekciji 3 (jednačine) niz od 9 perli se na ekranima od 1024px naviše prelamao u dva reda: perle rastu sa širinom ekrana, a kartica je imala najviše 560px.
+
+- `docs/components/bead-add-equation.js`: `static wide = true` — šira kartica (do 960px), kao kod drugih zadataka sa više delova
+- `tests/shared.spec.js`: test „perle u jednačini u jednom redu" sada proverava i 1024px i 1440px (bez ispravke pada)
+- `documentation/components.md`: opis i ograničenja komponente `bead-add-equation`
+
+
+## 2026-12-10 (23) – Početna strana: bez uvodnog teksta, „Lekcije" u zaglavlju
+
+Na zahtev vlasnika uklonjen je uvodni blok „Izaberi lekciju!" / „Pritisni na lekciju i počni da učiš.", a natpis „Lekcije" je premešten u zaglavlje: ono sada glasi „Montessori matematika · Lekcije" i to je jedini `h1` na strani. Odmah ispod zaglavlja su kartice lekcija.
+
+- `docs/index.html`, `docs/scripts/home.js`: bez `.hero` bloka i bez naslova „Lekcije" iznad kartica; zaglavlje = `siteTitle · lessonsHeading`
+- `docs/scripts/i18n.js`: uklonjeni ključevi `heroTitle`, `heroSub`
+- `docs/styles/base.css`: uklonjeni stilovi `.hero` i `.section-heading`; `tokens.css`, `styleguide.html`: uklonjen nekorišćen token `--font-size-page-h1`
+- `tests/shared.spec.js`: test početne strane proverava zaglavlje „Монтесори математика · Лекције" kao `h1`
+- `documentation/design-guidelines.md`: opis početne strane
+
+
 ## 2026-12-10 (22) – lesson-015: Sabiranje postavljeno sa ostatkom
 
 Uvezeno iz `input/lesson-015/` (str. 54–56, Aktivnosti 44–46), 15 zadataka, svi sa ostatkom.

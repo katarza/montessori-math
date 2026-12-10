@@ -229,30 +229,6 @@ main {
 }
 
 /* ── Home page ── */
-.hero {
-  padding-block: var(--space-8);
-  text-align: center;
-}
-.hero h1 {
-  font-size: var(--font-size-page-h1);
-  font-weight: 800;
-  color: var(--color-primary);
-  letter-spacing: -0.025em;
-  line-height: 1.1;
-  margin-bottom: var(--space-3);
-}
-.hero p {
-  font-size: var(--font-size-instr);
-  color: var(--color-text-muted);
-}
-
-.section-heading {
-  font-size: var(--font-size-title);
-  font-weight: 800;
-  margin-bottom: var(--space-5);
-  color: var(--color-text);
-}
-
 /* ── Lesson card grid (home page) ── */
 .lesson-grid {
   list-style: none;

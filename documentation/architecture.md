@@ -43,10 +43,12 @@ docs/                         Statički sajt — jedino ovo ide na hosting (GitH
     bead-choice.js            Aktivnost: vidiš niz perli (ili markice), izaberi broj od tri ponuđena
     bead-match.js             Aktivnost: poveži parove (perle, broj, karta, reči, crte i tačke, markice)
     place-value-table.js      Aktivnost: tabela jedinice / desetice, stavi perle (ili markice) u prava polja
-    tens-units-add.js         Aktivnost: sabiranje i oduzimanje desetica i jedinica u kolonama (crte i tačke ili markice, zaokruživanje/precrtavanje, bojenje i upis cifara)
+    tens-units-add.js         Aktivnost: sabiranje i oduzimanje desetica i jedinica u kolonama (crte i tačke, zaokruživanje/precrtavanje, bojenje i upis cifara)
     bead-exchange.js          Aktivnost: zamena 10 jedinica deseticom (prevuci desetice i jedinice ispod broja)
     add-grid.js               Aktivnost: tabela sabiranja 9 × 9, jedan red po zadatku
     stamp-color.js            Aktivnost: oboj markice „10" i „1" da pokažu broj
+    stamp-add.js              Aktivnost: sabiranje sa markicama, a + b = zbir jedan pored drugog, markice se boje dodirom
+    carry-intro.js            Uvod (animacija): 10 jedinica postaje 1 desetica (crte i tačke ili markice)
     bead-add-input.js         Aktivnost: a + b, upiši zbir
     bead-add-build.js         Aktivnost: a + b, prevuci/tapni traku sa zbirom
     bead-add-equation.js      Aktivnost: upiši a, b i zbir ispod traka
@@ -63,8 +65,8 @@ docs/                         Statički sajt — jedino ovo ide na hosting (GitH
     math.js                   Čiste matematičke funkcije (add, subtract, placeValue, parseNumber, clamp, shuffle)
     component-styles.js       Zajednički CSS za komponente (dugmad, input, poruke, boje perli)
     strip-palette.js          Paleta traka 1…max + polje za rezultat (bead-add-build, bead-sub-cross)
-    place-value.js            Crteži desetica i jedinica: crte i tačke, brojna karta, zlatne perle, markice (bead-match, bead-choice, stamp-color, bead-count-input, place-value-table, tens-units-add, bead-exchange)
-    drag-tap.js               Prevlačenje sa tapom i tastaturom (bead-add-build, bead-exchange)
+    place-value.js            Crteži desetica i jedinica: crte i tačke, brojna karta, zlatne perle, markice i mreža markica za bojenje dodirom (bead-match, bead-choice, stamp-color, stamp-add, bead-count-input, place-value-table, tens-units-add, bead-exchange)
+    drag-tap.js               Prevlačenje sa tapom i tastaturom (bead-add-build, bead-exchange, place-value-table)
   styles/
     tokens.css                Svi CSS tokeni: boje, razmaci, radijusi, animacija, akcentne teme lekcija
     base.css                  Reset, @font-face (Nunito), zaglavlje, početna strana, .task-card

@@ -58,7 +58,7 @@ export const lessons = [
   },
   {
     id: 'lesson-009',
-    title: { lat: 'Promena 10 jedinica u 1 deseticu', cyr: 'Промена 10 јединица у 1 десетицу' },
+    title: { lat: 'Jedinice i desetice', cyr: 'Јединице и десетице' },
     file: 'lesson-009.html',
     accent: 'purple',
   },
@@ -94,7 +94,7 @@ export const lessons = [
   },
   {
     id: 'lesson-015',
-    title: { lat: 'Sabiranje postavljeno sa ostatkom', cyr: 'Сабирање постављено са остатком' },
+    title: { lat: 'Sabiranje sa ostatkom – markice', cyr: 'Сабирање са остатком – маркице' },
     file: 'lesson-015.html',
     accent: 'berry',
   },
