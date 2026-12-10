@@ -38,6 +38,66 @@ export const lessons = [
     file: 'lesson-005.html',
     accent: 'berry',
   },
+  {
+    id: 'lesson-006',
+    title: { lat: 'Brojevi do 99', cyr: 'Бројеви до 99' },
+    file: 'lesson-006.html',
+    accent: 'amber',
+  },
+  {
+    id: 'lesson-007',
+    title: { lat: 'Sabiranje bez ostatka', cyr: 'Сабирање без остатка' },
+    file: 'lesson-007.html',
+    accent: 'teal',
+  },
+  {
+    id: 'lesson-008',
+    title: { lat: 'Tabele oduzimanja', cyr: 'Табеле одузимања' },
+    file: 'lesson-008.html',
+    accent: 'plum',
+  },
+  {
+    id: 'lesson-009',
+    title: { lat: 'Promena 10 jedinica u 1 deseticu', cyr: 'Промена 10 јединица у 1 десетицу' },
+    file: 'lesson-009.html',
+    accent: 'purple',
+  },
+  {
+    id: 'lesson-010',
+    title: { lat: 'Tabele sabiranja – ponavljanje', cyr: 'Табеле сабирања – понављање' },
+    file: 'lesson-010.html',
+    accent: 'berry',
+  },
+  {
+    id: 'lesson-011',
+    title: { lat: 'Sabiranje sa ostatkom', cyr: 'Сабирање са остатком' },
+    file: 'lesson-011.html',
+    accent: 'amber',
+  },
+  {
+    id: 'lesson-012',
+    title: { lat: 'Brojevi do 99 – markice', cyr: 'Бројеви до 99 – маркице' },
+    file: 'lesson-012.html',
+    accent: 'teal',
+  },
+  {
+    id: 'lesson-013',
+    title: { lat: 'Sabiranje bez ostatka – markice', cyr: 'Сабирање без остатка – маркице' },
+    file: 'lesson-013.html',
+    accent: 'teal',
+  },
+  {
+    id: 'lesson-014',
+    title: { lat: 'Oduzimanje bez ostatka', cyr: 'Одузимање без остатка' },
+    file: 'lesson-014.html',
+    accent: 'plum',
+  },
+  {
+    id: 'lesson-015',
+    title: { lat: 'Sabiranje postavljeno sa ostatkom', cyr: 'Сабирање постављено са остатком' },
+    file: 'lesson-015.html',
+    accent: 'berry',
+  },
 ];
 
 /**

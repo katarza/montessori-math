@@ -43,10 +43,11 @@ Each lesson has one accent theme, chosen with `<body data-accent="name">` and li
 | Theme | `--accent` | Used by |
 |---|---|---|
 | `purple` | `#7854C8` | lesson-001 (white text 5.4:1) |
-| `teal` | `#147A74` | lesson-002 (white text 5.2:1) |
+| `teal` | `#147A74` | lesson-002, lesson-007 (white text 5.2:1; lesson 7 like its workbook header) |
 | `orange` | `#C2501D` | lesson-003 (white text 4.7:1) |
-| `plum` | `#8A3FA0` | lesson-004 (white text 6.4:1) |
-| `berry` | `#B83275` | lesson-005 (white text 5.6:1; darker than bead 3 pink so it is not confused with it) |
+| `plum` | `#8A3FA0` | lesson-004, lesson-008 (white text 6.4:1) |
+| `berry` | `#B83275` | lesson-005, lesson-010 (white text 5.6:1; darker than bead 3 pink so it is not confused with it) |
+| `amber` | `#9A5B00` | lesson-006 (white text 5.4:1; like the workbook header, much darker than the golden bead) |
 
 To add a theme: add `[data-accent="name"] { … }` in `tokens.css` and a chip in `styleguide.html`.
 
@@ -54,7 +55,7 @@ To add a theme: add `[data-accent="name"] { … }` in `tokens.css` and a chip in
 
 - **Contrast:** every text/background pair ≥ 4.5:1; ≥ 3:1 only for large text (≥ 24px, or ≥ 18.66px bold). Check a new accent with white text before using it, and record the ratio in `styleguide.html`.
 - Bright decoration colors carry **dark** text only.
-- **UI colors are separate from math colors.** Bead colors (`--bead-color-1…10`, plus `--bead-color-7-border` for the cream bead) come only from `documentation/pedagogy.md`, are applied only through `beadColorsCSS()`; strip board colors (`--strip-blue` = first addend, `--strip-red` = second addend) likewise. Math colors are never reused for buttons, accents or feedback (pick lesson accents far from blue and red), so a child never confuses "the red bead" with "the red button".
+- **UI colors are separate from math colors.** Bead colors (`--bead-color-1…10`, plus `--bead-color-7-border` for the cream bead) come only from `documentation/pedagogy.md`, are applied only through `beadColorsCSS()`; strip board colors (`--strip-blue` = first addend / subtrahend, `--strip-red` = second addend) and place-value colors (`--pv-ten` blue line/digit, `--pv-unit` green dot/digit, via `scripts/place-value.js`) likewise. Math colors are never reused for buttons, accents or feedback (pick lesson accents far from blue and red), so a child never confuses "the red bead" with "the red button".
 - Feedback colors are fixed: **success = green, try again = orange** in every component. Meaning is never carried by color alone (✓ icon + text).
 - Use soft tints for backgrounds; avoid large areas of fully saturated color (the header band is the exception).
 
@@ -67,6 +68,8 @@ To add a theme: add `[data-accent="name"] { … }` in `tokens.css` and a chip in
 | white on `orange` `#C2501D` | 4.7 | OK (was 3.6) |
 | white on `purple` / `plum` / any `-dk` hover color | 5.4–7.5 | OK |
 | success on white, muted text on bg, navy on strip colors | 4.6–6.0 | OK |
+| `--pv-ten` / `--pv-unit` digits on white | 5.0 / 4.6 | OK |
+| white on `amber` `#9A5B00` | 5.4 | OK |
 | `--color-retry` `#E07B00` text on white | 3.0 | **debt:** large/bold text only — feedback is 18px+ / weight 800, borderline |
 
 ## 3. Typography

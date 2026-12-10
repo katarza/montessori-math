@@ -22,9 +22,11 @@ Static site, vanilla ES modules, no build step. Lessons use a **single-task sequ
 | Base classes | `docs/components/base-elements.js` | `ScriptAwareElement` (display: `_intAttr`, `_intListAttr`), `ActivityElement` (activities: `_setFeedback`, `_clearFeedback`, `_feedbackRegion`, `_updateFeedback`, `_markSolved`) |
 | Shared component CSS | `docs/scripts/component-styles.js` | `stageCSS`, `buttonCSS` (`.btn-check`, `.btn-reset`, `.btn-step` for −/+), `operatorCSS` (`.op` for + − =), `columnsCSS` (two columns when the card is ≥ 800px), `numberInputCSS`, `feedbackCSS` (incl. ✓ celebrate + retry wiggle), `beadColorsCSS(prefix, border)`, `srOnlyCSS` |
 | Strip palette | `docs/scripts/strip-palette.js` | "pick the strip" UI: `stripPaletteHTML({ max, placed, locked, msgType, columns, str })` (`columns: 3` = compact, 3 rows), `resultSlotHTML(...)`, `stripPaletteCSS`, `smallBeadsHTML(n)` — strips never wrap; a chosen strip is only orange after a failed check |
+| Place value | `docs/scripts/place-value.js` | tens and units drawn like the workbook: `tensUnitsHTML(n, taken)` (blue lines + green dots, a line is as tall as 10 dots; `taken = { tens, units, mark: circle|cross }` rings or slashes the last lines / bottom dots for subtraction), `numberCardHTML(n)` (tens digit blue, units digit green), `tenBarHTML()` / `unitBeadHTML()` (golden bead material; a ten-bar has a wire outline `--gb-wire`), `stampHTML(kind)` / `stampsHTML(n, slots)` (stamps: blue "10", green "1", columns from the top, `slots` fills up with empty stamps; `--stamp-size`), `placeValueCSS` (`--tu-size`, `--tu-units-gap`, `--gb-size`, blue/green `input.in--ten` / `input.in--unit`) — plain HTML for use inside a component's buttons |
+| Drag & drop | `docs/scripts/drag-tap.js` | `makeDraggable(item, zone, { onPlace, createClone, isLocked })` — drag, tap and Enter/Space; `dragCloneCSS` |
 | Strings | `docs/scripts/i18n.js` | `t()`, `plural()`; every key in `lat` and `cyr` (a test enforces it) |
-| Math | `docs/scripts/math.js` | `add`, `subtract`, `parseNumber` (typed value → number or `null`), `clamp`, `shuffle` |
-| Tokens | `docs/styles/tokens.css` | colors, spacing, radii, motion, `--bead-color-1…10`, `--bead-color-7-border`, `--bead-plain`, `--bead-plain-border`, `--color-on-primary`, `--strip-blue`, `--strip-red`, `--strip-label`, accent themes `[data-accent="purple|teal|orange|plum|berry"]` |
+| Math | `docs/scripts/math.js` | `add`, `subtract`, `placeValue` (48 → `{ tens: 4, units: 8 }`), `parseNumber` (typed value → number or `null`), `clamp`, `shuffle` |
+| Tokens | `docs/styles/tokens.css` | colors, spacing, radii, motion, `--bead-color-1…10`, `--bead-color-7-border`, `--bead-plain`, `--bead-plain-border`, `--color-on-primary`, `--strip-blue`, `--strip-red`, `--strip-label`, `--pv-ten`, `--pv-unit`, `--gb-wire`, `--exchange-bead`, `--exchange-rest`, accent themes `[data-accent="purple|teal|orange|plum|berry|amber"]` |
 | Layout | `base.css` (`.task-card`, header, home) · `lesson.css` (lesson page, `.btn-next`, `.btn-restart`, celebration) | |
 
 Existing components (details and attributes in `documentation/components.md` — always check there first):
@@ -33,18 +35,23 @@ Existing components (details and attributes in `documentation/components.md` —
 |---|---|---|
 | `bead-bar` | (display) bead bar 0–19; 11–19 = golden ten + units | `count`, `plain` (outlined, uncolored); CSS vars `--bead-size`, `--bead-bar-padding`, `--bead-bar-gap` |
 | `bead-builder` | adds/removes beads to build a number | `target` 1–10 |
-| `bead-count-input` | types the number of beads | `count` 1–19, `no-reset` |
-| `bead-choice` | picks the number from options | `count`, `options="5,15,16"`, `no-reset` |
-| `bead-match` | pairs bead bars with numbers | `pairs='[1,9,15]'` |
+| `bead-count-input` | types the number of beads (or of tens + units) | `count` 1–19, `graphic` (lines + dots, 1–99), `no-reset` |
+| `bead-choice` | picks the number from options | `count`, `options="5,15,16"`, `no-reset`, `stamps` (shows stamps, count 1–99) |
+| `bead-match` | "connect with a line": pairs the same value shown two ways | `pairs='[1,9,15]'`, `left` / `right` = `beads` (default left) · `number` (default right) · `card` · `words` · `graphic` · `stamps`, `units-first='19'` |
+| `tens-units-add` | two-digit addition in columns, with or without carrying (lines + dots, blue/green digit fields); child counts, draws (−/+) or writes depending on `mode`; the sum is drawn when solved; carrying: own hint for a forgotten carry (typed tens digit or drawn/colored sum one ten short) and a "+1" over the tens | `a`, `b` 1–99 (sum ≤ 99), `mode` = `count` · `draw-sum` · `draw-addends` · `write` · `draw-all` (draw a, b and the sum) · `paint` (tap digits grey → blue → green; "a + b = ?" above) · `columns` (copy "a + b = ?" into the columns), `material` = `graphic` (lines + dots) · `stamps` (9 + 9 stamps per number, colored from the top with −/+); a one-digit number may leave its tens field empty; `op="minus"` (b ≤ a, rows umanjenik / umanjilac / razlika) with modes `circle` (both drawn, circle what is taken away with −/+, draw what is left) · `draw-circle` (draw b, circle it in a) · `draw-cross` (draw both, cross out in a) |
+| `bead-exchange` | the number as beads (ten-bars + a horizontal chain of 10–19 loose beads); child drags/taps ten-bars and single beads from a list into the field below until it is the same amount (tap a placed piece to take it away; a right answer lies bead under bead under the number) — only with ≤ 9 single beads ("Zameni 10 jedinica…"); optionally writes the number | `tens` 0–8, `units` 10–19, `write` |
+| `place-value-table` | table units / tens (number, dot / line); puts one golden bead and a ten-bar into the right column; with `stamps` the beads are shown and the child places stamps "1" / "10" | `stamps` |
 | `bead-add-input` | a + b, types the sum | `a`, `b` 1–9 |
 | `bead-add-build` | a + b, drags/taps the strip with the sum | `a`, `b` 1–9 |
 | `bead-add-equation` | writes a, b and the result under the bars | `a`, `b` 1–9, `op="minus"` for subtraction |
 | `bead-sub-cross` | subtraction: crosses out b beads of a (−/+), picks the strip that is left; rows aligned bead under bead | `a` 1–9, `b` 1–a, `sign`, `plain`, `preset` |
-| `strip-board` | (display) animated Montessori strip board 1–18: blue strip = first addend, red joins it, sum field lights up; `replay()` | `blue`, `red` 0–9, `highlight` |
-| `strip-board-build` | builds blue + red strip with −/+, writes the sum | `a`, `b` 1–9, `preset` |
-| `strip-board-table` | one addition table (9 rows); focused row slides its strips onto the board | `a` 1–9, `order="6,9,4,…"` |
+| `strip-board` | (display) animated Montessori strip board 1–18: blue strip = first addend, red joins it, sum field lights up; subtraction: the board has exactly `total` (minuend) fields, the blue strip (subtrahend) lies at its end; `replay()` | `blue`, `red` 0–9, `highlight`, `op="minus"` + `total` (minuend) |
+| `strip-board-build` | builds blue + red strip with −/+, writes the sum; `op="minus"`: blue strip at the end of a minuend-long board, writes the difference | `a`, `b` 1–9 (minus: `a` 1–18), `preset`, `op` |
+| `strip-board-table` | one table (rows of sums/differences); focused row slides its strips onto the board | `a`, `order="6,9,4,…"`, `firsts` (mixed columns), `op="minus"`, `no-board` (mental math) |
+| `add-grid` | 9 × 9 addition table, one row per task; active cell marked, the sum is typed in a big field under the table, then the next cell | `row` 1–9, `given="r,c,…"` (example cells) |
+| `stamp-color` | "color the stamps": taps stamps "10" / "1" (a tap colors that stamp and all above it; tap the last colored one to undo) until they show the number; wide layout | `n` 1–99 |
 
-Existing i18n instruction keys: `instrBuild`, `instrCount`, `instrChoice`, `instrMatch`, `instrJoin`, `instrJoinBuild`, `instrAdd`, `instrAddCount`, `instrAddEquation`, `instrStripBuild`, `instrStripTable`, `instrSubCross`, `instrSubEquation`. Feedback keys: `bravoMsg`, `tooManyMsg`, `needMore`, `correctMsg`, `addCorrectMsg`, `retryMsg`, `emptyMsg`, `stripBlueMsg`, `stripRedMsg`, `tableDoneMsg`, `tableRetryMsg`, `tableKeepGoing`, `crossMsg`, `pickStripMsg`, `subCorrectMsg` (a, b, result).
+Existing i18n instruction keys: `instrBuild`, `instrCount`, `instrChoice`, `instrMatch`, `instrJoin`, `instrJoinBuild`, `instrAdd`, `instrAddCount`, `instrAddEquation`, `instrStripBuild`, `instrStripTable`, `instrSubCross`, `instrSubEquation`, `instrPvTable`, `instrPvWords`, `instrPvSymbol`, `instrPvNumber`, `instrPvWrite`, `instrTuCount`, `instrTuDrawSum`, `instrTuDrawAddends`, `instrStripSub`, `instrStripSubTable`, `instrExchange`, `instrExchangeWrite`, `instrAddGrid`, `instrMental`, `instrCarryCount`, `instrCarryWrite`, `instrCarryDraw`, `instrPvStamps`, `instrStampsMatch`, `instrStampsChoice`, `instrStampsColor`, `instrStampsAdd`, `instrPaintAdd`, `instrColumnsAdd`, `instrSubCircle`, `instrSubDrawCircle`, `instrSubDrawCross`, `instrStampsCarry`, `instrPaintCarry`, `instrColumnsCarry`. Feedback keys: `bravoMsg`, `tooManyMsg`, `needMore`, `correctMsg`, `addCorrectMsg`, `retryMsg`, `emptyMsg`, `stripBlueMsg`, `stripRedMsg`, `tableDoneMsg`, `tableRetryMsg`, `tableKeepGoing`, `crossMsg`, `pickStripMsg`, `subCorrectMsg` (a, b, result), `pvCorrectMsg` (tens, units, n), `pvWrongPlace`, `pvTableDone`, `tuDrawMsg`, `tableAllDoneMsg`, `gridRowDoneMsg` (row), `carryMsg`, `carryCorrectMsg` (a, b, sum), `exCountMsg`, `exSwapMsg`, `exCorrectMsg` (tens, units, n), `pvStampsDone`, `pvStampWrongPlace`, `stampsCountMsg`, `paintMsg`, `takeCircleMsg`, `takeCrossMsg`. Words: `pvWords(tens, units, unitsFirst)` → "4 desetice i 8 jedinica".
 
 ## 1. Make sure the project foundation exists (first run only)
 
@@ -121,7 +128,7 @@ Rules learned from the existing code:
 - **Read attributes with `_intAttr(name, min, max, fallback)` / `_intListAttr(name, min, max)`** (never `JSON.parse` an attribute — a typo would crash the page); read typed answers with `parseNumber()`; compute results with `math.js` (`add`…), never hardcode answers.
 - **Feedback region = `${this._feedbackRegion()}`**; to change only the message use `this._updateFeedback()`. Never copy the feedback markup.
 - **Real `<button>` and `<input>` only** — no `div role="button"`, no `keydown` handlers. Enter = `<form>` submit. Buttons already handle Enter/Space.
-- **Drag and drop** = pointer events + tap alternative + keyboard (`click` with `e.detail === 0`). See `bead-add-build`.
+- **Drag and drop** = `makeDraggable()` from `scripts/drag-tap.js` (pointer events + tap + keyboard). The draggable is a real `<button>`.
 - **Don't wipe what the child typed:** if only the message changes, update just the feedback element (`this._updateFeedback()`, see `bead-add-equation`); keep typed values across a script-change re-render.
 - **Styles:** reuse `component-styles.js`; colors only via tokens (`var(--…)`), no hex values and no `#fff` (use `--color-on-primary`); bead colors only via `beadColorsCSS()`; new token → `tokens.css` + `styleguide.html`. No inline `style=""` in HTML.
 - **`innerHTML`** only with `t()` strings and numbers; anything else → `textContent`.
@@ -141,6 +148,12 @@ Rules learned from the existing code:
 - **Instructions are short:** one sentence a 6-year-old can follow ("Precrtaj perle, pa izaberi traku sa rezultatom."); the layout itself should make the rest obvious.
 - **Prefer "fits the phone screen" over scrolling** for a single task: compact palettes (3 columns), smaller gaps, buttons in one row — but never below 48px touch targets. Add a test that `#main` does not overflow at 390×844 and 360×740.
 - **Worked examples:** only the lesson's first task starts pre-solved (`preset`); later workbook examples are solved by the child.
+- **"Connect with a line" = `bead-match`** with the right `left` / `right` kinds — a new way to show a value is a new kind (one `_content` / `_label` branch), not a new matching component.
+- **Pictures inside buttons are plain HTML helpers** (`place-value.js`, `strip-palette.js`) with `aria-hidden`; the button carries the text label. A display component with its own Shadow DOM is only needed when it has state or animation.
+- **Success messages must fit the material:** `correctMsg` says "perli"; a tens/units task needs its own (`pvCorrectMsg`). Check every reused message against the new lesson.
+- **One component, several workbook activities:** when activities differ only in what is given and what the child fills in, use a `mode` attribute with a table of per-row roles (`MODES` in `tens-units-add`: graphic show/build/reveal, number show/input/none) instead of three components.
+- **Grid that changes between phone and computer:** with `grid-auto-flow: dense`, give *every* cell an explicit `grid-column` in the wide layout, and put the wide rules after (or more specific than) the phone rules — otherwise cells jump to other rows or the phone rule wins.
+- **`_markSolved()` re-renders before `_solved` is true:** in `_render()` use `this._locked` to show the solved state.
 - **Uncertain counts in photos:** crop and enlarge the region (PowerShell `System.Drawing`) and count again before writing numbers; colored Montessori bars can be cross-checked by color.
 
 ### 4c. Lesson page `docs/lessons/<id>.html`
@@ -218,7 +231,35 @@ Lessons learned so far (keep adding):
 - Screenshots at 360/390px find problems tests don't (wrapped strips, misleading colors); look at every new task type at phone width.
 - Bulk regex edits of imports must handle multi-line imports with a trailing comma (`srOnlyCSS,, operatorCSS`) — lint caught it.
 - When something doesn't fit, **measure in the browser** (`getBoundingClientRect`, `gridTemplateColumns` via a throw-away Playwright script) instead of guessing sizes: it revealed that the outlined bead 7 was 4px wider than the others (missing `box-sizing: border-box`), a bug in every lesson.
+- Photos taken sideways or upside down: after rotating a crop, check where the lines vs. dots are (dots right of lines) to get the page order right — the order of Aktivnost 20 depends on it.
+- Shell one-liners (`node -e`, heredocs) for code edits are still risky; if used, re-read the result and run lint at once.
+- Long bash heredocs with mixed quotes failed in this shell ("unexpected EOF"). For a multi-file doc update, write a small Node script with the Write tool into the scratchpad and run it — or use Edit.
+- Adding an element inside a row broke `:last-child` rules; mark the last visible cell with a class (`cell--last`) when cells can be hidden or added.
+- The owner may simplify a workbook convention (subtraction board without the grey strip). Record it in `pedagogy.md` as an adaptation with the date and "odluka vlasnika", and keep the workbook meaning (result = last free number).
+- Workbook typos (the same fact twice in one column) are kept as printed and listed under "Napomene iz radnog lista" in `lessons.md` — don't silently "fix" content.
+- A second operation in a family of components (subtraction on the strip board) = the same `op` option in each one (display, build, table), with one `OPERATIONS` table per component; old lessons' tests must pass unchanged.
+- **When the owner says a task "is not intuitive", ask with 2–3 concrete options (AskUserQuestion with ASCII previews) before rebuilding.** Lesson 9 went through three designs (−/+ steppers → tap 10 beads → drag pieces into a field under the number). What worked: show the number as the workbook does (horizontal chain), an empty field right under it, and a small list of pieces to drag in — the child builds, the check explains the exchange.
+- **Bead-under-bead alignment of two pictures:** same bead size and gap in both, same padding and border width on both containers (a transparent border on the one without a frame), left-aligned rows, and draw frames with `outline` (+ `outline-offset`) so they never shift beads. Lay out the answer with the same row rule as the question (each ten its own row, units on the last ten's row) and test the x positions.
+- Remove = tap the placed piece (owner preference) rather than separate − buttons; give small pieces a taller tap area with an absolutely positioned `::after`, so the layout does not move.
+- **A big grid of answers (81 cells) on a phone:** cells can't be 48px, so the table is a picture with a marked active cell and ONE big input under it ("7 + 5 = ?"); tapping a cell is only a secondary way. One row per task keeps progress visible.
+- Buttons inside a grid inherit `buttonCSS` (pill radius, press scale): reset `border-radius` and `transform` for cell buttons.
+- Message keys are named by what they say, not by the first lesson that used them (`subTableDoneMsg` → `tableAllDoneMsg` once addition used it too).
+- **The typical mistake deserves its own hint:** with carrying, a tens digit exactly one too small means "forgot the carry" — check for it before the generic "try again". Add a test that every task of a "with carrying" lesson really carries.
+- A check message can teach: "right amount, but not exchanged" got its own message (`exSwapMsg`) instead of a generic "try again".
+- When two components copy the same CSS or markup (golden beads, blue/green digit fields), move it to the shared module in the same change — the third user (`bead-exchange`) is the moment to do it.
+- Things that must look different must differ in shape, not only spacing: a ten-bar next to ten loose beads looked the same until it got a wire outline.
+- To make a task fit a phone, measure `#main` scroll height minus client height in a throw-away script and remove exactly that many pixels (gaps, icon sizes) — it took three small steps, not a redesign.
 - A slash, frame or highlight drawn with CSS on one element (`::after`, a positioned box driven by `--crossed`) animates the operation without re-rendering, like `strip-board`.
+- **A new material in an old component = all its texts follow.** `place-value-table stamps` still said "Ta perla ne ide u to polje" and "Polje za perle": keep the per-material i18n keys in one table (`TEXTS` in `place-value-table`) and test the wording of the new mode.
+- A lesson can be left half-built by an interrupted run (code without tests/docs). Before importing the next folder, check that the last lesson in `lessons.js` has a spec in `tests/` and a section in `documentation/lessons.md`, and finish it first.
+- A tall column of 48px buttons (9 stamps) does not fit a 1024×768 laptop: make the component `static wide` and put the number + buttons in the second column; use `order: -1` to keep the number on top in the one-column phone layout.
+- **A new material for drawing = a `MATERIALS` table** (draw function, button icons, i18n keys) next to `MODES`, like `TEXTS` in `place-value-table`: lesson 13 added stamps to `tens-units-add` without touching the lessons 7/11 behavior. Look at one old task after changing shared markup.
+- Tapping single small pictures (27 stamps in one task) would break the 48px rule; reuse the −/+ stepper that colors from the top instead, and say so in `lessons.md`.
+- A one-digit number in a column sum (47 + 2): the tens field is optional (`data-optional`, counts as 0) — test both "empty is fine" and "a two-digit number still needs its tens".
+- Workbook instructions can be misprinted (Akt. 38 repeats Akt. 36); write the child instruction from the activity goal and the example, and list it under "Napomene iz radnog lista".
+- **Subtraction in `tens-units-add` = `op="minus"` + an `OPERATIONS` table** (sign, calc, row names, message keys), and "circle / cross out" = a second −/+ group on row a (`TAKES` table, `data-take` buttons). Clamp the marks when the child shrinks the drawing, and never let marks exceed what is drawn. Avoid the word "ostatak" in subtraction instructions: in this workbook it means "carry / borrow" ("bez ostatka"); say "šta ostane".
+- Choose the lesson accent away from the math colors: a green workbook header (subtraction) would clash with green units and the green success color, so lesson 14 uses `plum`.
+- A later workbook chapter often repeats an earlier one with a twist (lesson 15 = lesson 13 + carrying). Check first whether the existing modes already cover it — then the work is the task list, the "every task carries" test, and making the typical-mistake hint reach the new material (drawn stamps one ten short → `carryMsg`).
 
 ## 8. Report
 

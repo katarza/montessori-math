@@ -1,14 +1,17 @@
 import './bead-bar.js';
 import { t } from '../scripts/i18n.js';
+import { placeValue } from '../scripts/math.js';
 import { stageCSS, buttonCSS, feedbackCSS } from '../scripts/component-styles.js';
+import { stampsHTML, placeValueCSS } from '../scripts/place-value.js';
 import { ActivityElement } from './base-elements.js';
 
 /**
  * @element bead-choice
- * @description Activity: child sees a bead bar and taps the matching number
- *              from three choices. Dispatches CustomEvent('solved') on correct answer.
+ * @description Activity: child sees a bead bar (or stamps) and taps the matching
+ *              number from the choices. Dispatches CustomEvent('solved') on correct answer.
  *
- * @attr {number}  count    - Number represented by the bead bar (1–19); also the correct answer.
+ * @attr {number}  count    - Number shown (1–19 as beads, 1–99 with `stamps`); also the correct answer.
+ * @attr {boolean} stamps   - Show stamps ("10" and "1", lesson 12) instead of a bead bar.
  * @attr {string}  options  - Comma-separated list of numbers to show as choices, e.g. "5,15,6".
  * @attr {boolean} no-reset - When present, the "↺ Pokušaj ponovo" button is hidden.
  *
@@ -17,7 +20,8 @@ import { ActivityElement } from './base-elements.js';
  */
 class BeadChoice extends ActivityElement {
   _init() {
-    this._count = this._intAttr('count', 1, 19, 1);
+    this._stamps = this.hasAttribute('stamps');
+    this._count = this._intAttr('count', 1, this._stamps ? 99 : 19, 1);
     this._options = this._intListAttr('options', 0, 99);
     this._noReset = this.hasAttribute('no-reset');
   }
@@ -27,7 +31,12 @@ class BeadChoice extends ActivityElement {
   _choose(value) {
     if (this._locked) return;
     if (value === this._count) {
-      this._setFeedback('success', 'correctMsg', this._count);
+      if (this._stamps) {
+        const { tens, units } = placeValue(this._count);
+        this._setFeedback('success', 'pvCorrectMsg', tens, units, this._count);
+      } else {
+        this._setFeedback('success', 'correctMsg', this._count);
+      }
       this._markSolved();
       return;
     }
@@ -42,6 +51,13 @@ class BeadChoice extends ActivityElement {
   }
 
   // ── View ───────────────────────────────────────────────────────────────
+
+  /** What the child counts: a bead bar, or stamps (lesson 12). */
+  _pictureHTML() {
+    if (!this._stamps) return `<bead-bar count="${this._count}"></bead-bar>`;
+    const { tens, units } = placeValue(this._count);
+    return `<div class="picture" role="img" aria-label="${t().pvWords(tens, units)}">${stampsHTML(this._count)}</div>`;
+  }
 
   _render() {
     const { _count: count, _options: options, _locked: locked, _noReset: noReset } = this;
@@ -59,6 +75,8 @@ class BeadChoice extends ActivityElement {
         ${stageCSS}
         ${buttonCSS}
         ${feedbackCSS}
+        ${placeValueCSS}
+        .picture { --stamp-size: clamp(1.1rem, 4vw, 1.5rem); padding: var(--space-2); }
 
         .options {
           display: flex;
@@ -93,7 +111,7 @@ class BeadChoice extends ActivityElement {
       </style>
 
       <div class="stage">
-        <bead-bar count="${count}"></bead-bar>
+        ${this._pictureHTML()}
 
         <div class="options" role="group" aria-label="${str.chooseNum}">
           ${optionButtons}

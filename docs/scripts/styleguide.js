@@ -57,11 +57,18 @@ renderChips('strip-chips', [
   ['Plava traka', '--strip-blue'],
   ['Crvena traka', '--strip-red'],
 ]);
+renderChips('pv-chips', [
+  ['Desetica (crta, cifra)', '--pv-ten'],
+  ['Jedinica (tačka, cifra)', '--pv-unit'],
+  ['Žica desetice (zlatni materijal)', '--gb-wire'],
+  ['Perla pre zamene / desetica', '--exchange-bead'],
+  ['Jedinica posle zamene', '--exchange-rest'],
+]);
 renderChips('ui-chips', uiColors);
 // Accent chips: data-accent on the chip activates that theme's --accent variable.
 renderChips(
   'accent-chips',
-  ['purple', 'teal', 'orange', 'plum', 'berry'].map((n) => [n, '--accent']),
+  ['purple', 'teal', 'orange', 'plum', 'berry', 'amber'].map((n) => [n, '--accent']),
   (chip, name) => {
     chip.dataset.accent = name;
     return chip;

@@ -50,3 +50,72 @@ Nijanse su meke, bliske svetloplavoj i lososovoj iz radnog lista; broj na traci 
 | Rezultat se prikazuje kao traka u Montessori boji tog broja (npr. 2 = zelena) | **potvrđeno** | radni list str. 20–21 |
 | Akt. 13 crta neobojene perle (samo obris); token `--bead-plain` / `--bead-plain-border` | **potvrđeno** (izgled) / privremeno (nijansa obrisa) | radni list str. 20 |
 | Kosa crta preko perle je tamna (u radnom listu crvena) | privremeno | da se ne meša sa crvenom perlom 1 |
+
+## Desetice i jedinice (lesson-006)
+
+| Konvencija | Vrednost | Status | Izvor |
+|------------|----------|--------|-------|
+| Desetica u grafičkom prikazu = uspravna plava crta | `--pv-ten` `#2A72B5` | **potvrđeno** (značenje) / privremeno (nijansa) | radni list str. 23–27 |
+| Jedinica u grafičkom prikazu = zelena tačka | `--pv-unit` `#3B8526` | **potvrđeno** (značenje) / privremeno (nijansa) | radni list str. 23–27 |
+| Na brojnoj karti cifra desetica je plava, cifra jedinica zelena | iste boje | **potvrđeno** | radni list str. 25–26 |
+| Crta je visoka kao stubac od 10 tačaka; tačke stoje desno od crta | — | privremeno | radni list (crte su duže od stubca od 9 tačaka); izabrano da se vidi „desetica = 10 jedinica" |
+| Perle jedinice i desetice su zlatne (Montessori zlatni materijal) | `--bead-color-10` | privremeno | str. 61 (perle za isecanje) nije fotografisana |
+
+Plava i zelena su tamnije od radnog lista da bi cifre imale kontrast ≥ 4.5:1 na beloj pozadini. Zelena jedinica je žutozelena i razlikuje se od tirkiznozelene boje za tačan odgovor. Ove boje su matematičke i ne koriste se za dugmad.
+
+## Tabla sa trakama za oduzimanje (lesson-008)
+
+| Konvencija | Vrednost | Status | Izvor |
+|------------|----------|--------|-------|
+| Na tabli se vide samo brojevi **do umanjenika** | — | **potvrđeno** | radni list str. 31 (brojevi su ispisani samo do 17, 15 i 11) |
+| Tabla ima tačno onoliko polja koliki je umanjenik (polja iste veličine, tabla kraća) | — | privremeno (adaptacija) | odluka vlasnika 2026-12-09: umesto sive trake preko brojeva posle umanjenika |
+| Plava traka = umanjilac, leži **na kraju** table (završava se na umanjeniku) | `--strip-blue` | **potvrđeno** | str. 31: plava traka na poljima 14–17 |
+| Rezultat = poslednji broj levo od plave trake | — | **potvrđeno** | str. 31 (17 − 4 = 13) |
+| Siva traka iz radnog lista (pokriva brojeve posle umanjenika) | — | izostavljeno | odluka vlasnika: kraća tabla pokazuje isto, jednostavnije |
+
+## Zlatni materijal i zamena (lesson-009)
+
+| Konvencija | Vrednost | Status | Izvor |
+|------------|----------|--------|-------|
+| 10 jedinica = 1 desetica (zamena) | — | **potvrđeno** | radni list str. 36–37 („Promena 10 jedinica u 1 deseticu") |
+| Broj je prikazan kao vodoravan niz perli | — | **potvrđeno** | radni list str. 36 |
+| Perle su bež; posle zamene desetica je bež, a preostale jedinice žute | `--exchange-bead`, `--exchange-rest` | **potvrđeno** (značenje) / privremeno (nijanse) | radni list str. 36, primer 14 = 10 + 4 |
+| Desetica je spojena (kopče na krajevima), slobodne jedinice imaju kopče sa strane | okvir `--gb-wire` oko desetice | privremeno (izgled) | radni list str. 37; na sajtu jasnija razlika: okvir oko desetice |
+| U lekciji 6 jedinica i desetica su zlatne | `--bead-color-10` | privremeno | str. 61 nije fotografisana |
+
+## Markice (lesson-012)
+
+| Konvencija | Vrednost | Status | Izvor |
+|------------|----------|--------|-------|
+| Markica „10" = desetica, plava | `--pv-ten` | **potvrđeno** (značenje) / privremeno (nijansa) | radni list str. 44–47 |
+| Markica „1" = jedinica, zelena | `--pv-unit` | **potvrđeno** (značenje) / privremeno (nijansa) | radni list str. 44–47 |
+| Broj u markicama: stubac „10" levo, stubac „1" desno, oba počinju gore | — | **potvrđeno** | radni list str. 45–47 |
+| Bojenje markica ide odozgo nadole | — | **potvrđeno** | primer 95 na str. 47 |
+| Izgled markica za isecanje (str. 61) | nacrtane kao na str. 45–47 | privremeno | str. 61 nije fotografisana |
+
+Plava i zelena su iste boje kao crte, tačke i cifre iz lekcije 6, pa dete u celoj knjizi vidi isto: plavo = desetice, zeleno = jedinice.
+
+## Sabiranje sa markicama i kôd boja (lesson-013)
+
+| Konvencija | Vrednost | Status | Izvor |
+|------------|----------|--------|-------|
+| Svaki broj u sabiranju ima stubac od 9 markica „10" i stubac od 9 markica „1"; boji se onoliko koliko broj ima desetica i jedinica | — | **potvrđeno** | radni list str. 48, primer 21 + 25 = 46 |
+| Kôd boja: cifra desetica plava, cifra jedinica zelena (i u zbiru) | `--pv-ten`, `--pv-unit` | **potvrđeno** | radni list str. 49–50 („poštujući kôd boja") |
+| Jednocifren broj stoji u koloni jedinica (47 + 2) | — | **potvrđeno** | radni list str. 49 (27 + 2) |
+| Neobojena cifra: siva sa isprekidanim okvirom | `--color-text-muted`, `--color-border` | privremeno | u radnom listu cifre su samo obrisi |
+
+## Oduzimanje desetica i jedinica (lesson-014)
+
+| Konvencija | Vrednost | Status | Izvor |
+|------------|----------|--------|-------|
+| Oduzimanje u kolonama: umanjenik gore, umanjilac ispod, razlika ispod crte; desetice plave crte, jedinice zelene tačke, cifre u kôdu boja | `--pv-ten`, `--pv-unit` | **potvrđeno** | radni list str. 51–53 |
+| Ono što se oduzima se u gornjem broju **zaokruži** (Akt. 41–42) ili **precrta** (Akt. 43) | krug / kosa crta u boji `--color-text` | **potvrđeno** (značenje) / privremeno (izgled) | radni list str. 51–53 |
+| Zaokružuju se poslednje crte i donje tačke | — | privremeno | radni list ne propisuje mesto; izabrano da bude uvek isto |
+| Razlika se crta posebno, ispod crte | — | **potvrđeno** | primeri na str. 51–53 |
+
+## Sabiranje sa ostatkom i markice (lesson-015)
+
+| Konvencija | Vrednost | Status | Izvor |
+|------------|----------|--------|-------|
+| 10 obojenih markica „1" se menja za 1 markicu „10" („+10" u primeru); zbir ima jednu deseticu više | — | **potvrđeno** | radni list str. 54, primer 64 + 17 = 81 |
+| Ostatak se zapisuje kao zaokruženo „+1" iznad desetica | na sajtu „+1" iznad desetica zbira | **potvrđeno** (značenje) / privremeno (mesto) | radni list str. 55–56 (iznad prvog broja) |

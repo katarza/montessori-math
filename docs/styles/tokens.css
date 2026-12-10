@@ -29,6 +29,18 @@
   --strip-red-edge: #c9503f;
   --strip-label: #1a2d50; /* number written at the end of a strip */
 
+  /* ── Place value: tens and units (workbook p. 23–27, see documentation/pedagogy.md) ── */
+  /* MATH colors: ten = blue line / blue digit, unit = green dot / green digit */
+  --pv-ten: #2a72b5; /* white 5.0:1 */
+  --pv-unit: #3b8526; /* white 4.6:1 — yellow-green, unlike the teal-green success color */
+  /* Golden bead material: the wire that holds a ten-bar together (darker gold) */
+  --gb-wire: #a86f00;
+  /* Exchange (workbook p. 36): loose beads and the new ten-bar are beige,
+     the units left after the exchange are yellow, like the workbook example */
+  --exchange-bead: #f0c27e;
+  --exchange-rest: #ffd23f;
+  --exchange-edge: #b0823f;
+
   /* ── UI palette – pastel blue, child-friendly ── */
   --color-bg: #f4f8ff; /* soft blue-white */
   --color-surface: #ffffff;
@@ -127,6 +139,13 @@
   --accent-dk: #8e2259;
   --accent-soft: #fbe6f0;
   --accent-rgb: 184 50 117;
+}
+/* white 5.4:1 — workbook "Brojevi do 99" pages are amber; much darker than the golden bead */
+[data-accent='amber'] {
+  --accent: #9a5b00;
+  --accent-dk: #7a4800;
+  --accent-soft: #fbeed8;
+  --accent-rgb: 154 91 0;
 }
 
 /* On a lesson page the accent replaces the whole primary color family. */

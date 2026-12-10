@@ -1,5 +1,5 @@
 import { t } from '../scripts/i18n.js';
-import { add, parseNumber } from '../scripts/math.js';
+import { add, subtract, parseNumber } from '../scripts/math.js';
 import {
   stageCSS,
   buttonCSS,
@@ -9,6 +9,12 @@ import {
 } from '../scripts/component-styles.js';
 import { ActivityElement } from './base-elements.js';
 import { mountStripBoard } from './strip-board.js';
+
+/** Addition table or subtraction table (same rows, other sign, other board). */
+const OPERATIONS = {
+  plus: { sign: '+', calc: add, maxFirst: 9, labelKey: 'addInputLabel' },
+  minus: { sign: '−', calc: subtract, maxFirst: 18, labelKey: 'subInputLabel' },
+};
 
 /**
  * @element strip-board-table
@@ -20,17 +26,36 @@ import { mountStripBoard } from './strip-board.js';
  *   turn orange and keep their value so the child can fix them.
  *   Dispatches CustomEvent('solved') when all rows are correct.
  *
- * @attr {number} a     - First addend of the whole table (1–9).
- * @attr {string} order - Second addends in workbook order, e.g. "6,9,4,8,5,2,7,3,1".
+ *   With op="minus" it is a subtraction table (workbook p. 32–35): the board has
+ *   as many fields as the row's minuend and the blue strip of the subtrahend at its end.
+ *
+ * @attr {number} a      - First number of every row (addition 1–9, subtraction 1–18).
+ * @attr {string} firsts - Instead of `a`: one first number per row, for mixed columns
+ *                         (e.g. "9,6,16" with order="4,6,8" = 9−4, 6−6, 16−8).
+ * @attr {string} order  - Second numbers in workbook order, e.g. "6,9,4,8,5,2,7,3,1".
+ * @attr {string} op     - 'minus' for subtraction; addition otherwise.
+ * @attr {boolean} no-board - Without the strip board ("izračunaj napamet", lesson-010).
  *
  * @example
  * <strip-board-table a="1" order="6,9,4,8,5,2,7,3,1"></strip-board-table>
+ * <strip-board-table op="minus" a="11" order="7,4,9,2,5,3,8,9,6"></strip-board-table>
  */
 class StripBoardTable extends ActivityElement {
   _init() {
-    this._a = this._intAttr('a', 1, 9, 1);
-    this._order = this._intListAttr('order', 1, 9);
-    this._values = this._order.map(() => ''); // what the child typed per row
+    const op = this.getAttribute('op') ?? '';
+    this._op = Object.hasOwn(OPERATIONS, op) ? OPERATIONS[op] : OPERATIONS.plus;
+    this._minus = this._op === OPERATIONS.minus;
+    this._a = this._intAttr('a', 1, this._op.maxFirst, 1);
+    const order = this._intListAttr('order', 1, 9);
+    const firsts = this._intListAttr('firsts', 1, this._op.maxFirst);
+    // First number of each row; a subtraction never takes more than there is.
+    this._rows = order.map((second, i) => {
+      const first = firsts[i] ?? this._a;
+      return { first, second: this._minus ? Math.min(second, first) : second };
+    });
+    this._mixed = firsts.length > 0;
+    this._withBoard = !this.hasAttribute('no-board');
+    this._values = this._rows.map(() => ''); // what the child typed per row
     this._correct = new Set(); // row indexes solved
     this._wrong = new Set(); // row indexes checked and wrong
     this._active = 0; // row shown on the board
@@ -40,24 +65,26 @@ class StripBoardTable extends ActivityElement {
 
   /** Shows the strips of row i on the board (animated). */
   _activate(i) {
-    if (i === this._active) return; // already on the board
+    if (i === this._active || !this._board) return; // already on the board / no board
     this._active = i;
     this._showActiveOnBoard();
     this._board.replay();
   }
 
   _check() {
-    this._order.forEach((b, i) => {
+    this._rows.forEach(({ first, second }, i) => {
       if (this._correct.has(i)) return;
       const value = parseNumber(this._values[i]);
       this._wrong.delete(i);
       if (value === null) return; // empty row: not checked yet
-      if (value === add(this._a, b)) this._correct.add(i);
+      if (value === this._op.calc(first, second)) this._correct.add(i);
       else this._wrong.add(i);
     });
 
-    if (this._correct.size === this._order.length) {
-      this._setFeedback('success', 'tableDoneMsg', this._a);
+    if (this._correct.size === this._rows.length) {
+      // "Tabela sabiranja sa 3" only fits an addition table with one first addend
+      if (this._minus || this._mixed) this._setFeedback('success', 'tableAllDoneMsg');
+      else this._setFeedback('success', 'tableDoneMsg', this._a);
       this._markSolved();
       return;
     }
@@ -84,7 +111,7 @@ class StripBoardTable extends ActivityElement {
   _firstOpenRow() {
     const wrong = [...this._wrong].sort((x, y) => x - y)[0];
     if (wrong !== undefined) return wrong;
-    return this._order.findIndex((_, i) => !this._correct.has(i));
+    return this._rows.findIndex((_, i) => !this._correct.has(i));
   }
 
   _focusRow(i) {
@@ -94,19 +121,28 @@ class StripBoardTable extends ActivityElement {
   // ── View ───────────────────────────────────────────────────────────────
 
   _showActiveOnBoard() {
-    this._board.setAttribute('blue', this._a);
-    this._board.setAttribute('red', this._order[this._active] ?? 0);
+    if (!this._board) return;
+    const { first, second } = this._rows[this._active] ?? { first: 0, second: 0 };
+    if (this._minus) {
+      // Board of `first` fields, blue strip (subtrahend) at its end
+      this._board.setAttribute('op', 'minus');
+      this._board.setAttribute('total', first);
+      this._board.setAttribute('blue', second);
+    } else {
+      this._board.setAttribute('blue', first);
+      this._board.setAttribute('red', second);
+    }
     this._board.toggleAttribute('highlight', this._correct.has(this._active));
   }
 
-  _row(b, i, str) {
+  _row({ first, second }, i, str) {
     const state = this._correct.has(i) ? 'row--correct' : this._wrong.has(i) ? 'row--retry' : '';
     const done = this._correct.has(i) || this._locked;
     return `
       <label class="row ${state}">
-        <span class="row__eq" aria-hidden="true">${this._a} + ${b} =</span>
-        <span class="sr-only">${str.addInputLabel(this._a, b)}</span>
-        <input type="number" inputmode="numeric" min="2" max="18" data-row="${i}"
+        <span class="row__eq" aria-hidden="true">${first} ${this._op.sign} ${second} =</span>
+        <span class="sr-only">${str[this._op.labelKey](first, second)}</span>
+        <input type="number" inputmode="numeric" min="0" max="18" data-row="${i}"
                value="${this._values[i]}" ${done ? 'disabled' : ''}>
       </label>`;
   }
@@ -161,11 +197,13 @@ class StripBoardTable extends ActivityElement {
         .row--retry input { border-color: var(--color-retry); }
 
         .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
+        /* Narrower buttons so "Proveri" and "Pokušaj ponovo" share one row on phones */
+        .actions button { padding: 0 var(--space-3); white-space: nowrap; }
       </style>
 
       <form class="stage" novalidate>
-        <span class="board-slot"></span>
-        <div class="rows">${this._order.map((b, i) => this._row(b, i, str)).join('')}</div>
+        ${this._withBoard ? '<span class="board-slot"></span>' : ''}
+        <div class="rows">${this._rows.map((row, i) => this._row(row, i, str)).join('')}</div>
         ${
           locked
             ? ''
@@ -180,7 +218,9 @@ class StripBoardTable extends ActivityElement {
     `;
 
     const root = this.shadowRoot;
-    this._board = mountStripBoard(root.querySelector('.board-slot'), previous);
+    this._board = this._withBoard
+      ? mountStripBoard(root.querySelector('.board-slot'), previous)
+      : null;
     this._showActiveOnBoard();
 
     root.querySelectorAll('input[data-row]').forEach((input) => {

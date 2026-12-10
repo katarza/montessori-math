@@ -24,6 +24,15 @@ export function subtract(a, b) {
 }
 
 /**
+ * Splits a number 0–99 into tens and units: 48 → { tens: 4, units: 8 }.
+ * @param {number} n
+ * @returns {{ tens: number, units: number }}
+ */
+export function placeValue(n) {
+  return { tens: Math.floor(n / 10), units: n % 10 };
+}
+
+/**
  * Reads a whole number typed by the child.
  * @param {string} raw - input value, e.g. "12" or ""
  * @returns {number|null} the number, or null when the field is empty / not a number

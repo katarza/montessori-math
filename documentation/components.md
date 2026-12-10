@@ -93,15 +93,16 @@ CSS promenljive koje roditelj može da postavi: `--bead-size` (prečnik perle), 
 ## `<bead-count-input>`
 
 **Fajl:** `docs/components/bead-count-input.js`
-**Lekcije:** lesson-001, lesson-002
+**Lekcije:** lesson-001, lesson-002, lesson-006 (`graphic`)
 
-**Aktivnost:** Dete vidi niz perli i upisuje odgovarajući broj u polje za unos.
+**Aktivnost:** Dete vidi niz perli (ili desetice i jedinice) i upisuje odgovarajući broj u polje za unos.
 
 ### Atributi
 
 | Atribut | Tip    | Obavezan | Primer | Opis |
 |---------|--------|----------|--------|------|
-| `count` | number | da       | `15`   | Broj perli koji se prikazuje (1–19); ujedno i tačan odgovor. |
+| `count` | number | da       | `15`   | Broj koji se prikazuje (1–19 perli, 1–99 sa `graphic`); ujedno i tačan odgovor. |
+| `graphic` | boolean | ne | `graphic` | Umesto niza perli crta desetice (plave crte) i jedinice (zelene tačke), kao radni list „Brojevi do 99". Poruka: „Tačno! 6 desetica i 7 jedinica je 67." |
 | `no-reset` | boolean | ne | `no-reset` | Sakriva dugme "Pokušaj ponovo". |
 
 ### Ponašanje
@@ -130,15 +131,16 @@ CSS promenljive koje roditelj može da postavi: `--bead-size` (prečnik perle), 
 ## `<bead-choice>`
 
 **Fajl:** `docs/components/bead-choice.js`
-**Lekcije:** lesson-002
+**Lekcije:** lesson-002, lesson-012 (sa markicama)
 
-**Aktivnost:** Dete vidi niz perli (može biti teen broj 11–19) i bira tačan broj kliktanjem jednog od tri ponuđena dugmeta.
+**Aktivnost:** Dete vidi niz perli (može biti teen broj 11–19) ili markice (do 99) i bira tačan broj kliktanjem jednog od tri ponuđena dugmeta.
 
 ### Atributi
 
 | Atribut   | Tip    | Obavezan | Primer       | Opis |
 |-----------|--------|----------|--------------|------|
-| `count`   | number | da       | `15`         | Broj koji traka perli prikazuje (1–19); ujedno i tačan odgovor. |
+| `count`   | number | da       | `15`         | Broj koji traka perli prikazuje (1–19, sa `stamps` 1–99); ujedno i tačan odgovor. |
+| `stamps`  | boolean | ne      | `stamps`     | Umesto perli prikazuje markice: plave „10" i zelene „1" (lekcija 12). Slika ima naziv „7 desetica i 6 jedinica". |
 | `options` | string | da       | `"5,15,16"`  | Tri broja razdvojena zarezom koji se prikazuju kao dugmad za izbor. |
 | `no-reset` | boolean | ne | `no-reset` | Sakriva dugme "Pokušaj ponovo" (lesson-002 ga koristi). |
 
@@ -172,15 +174,31 @@ CSS promenljive koje roditelj može da postavi: `--bead-size` (prečnik perle), 
 ## `<bead-match>`
 
 **Fajl:** `docs/components/bead-match.js`
-**Lekcije:** lesson-002
+**Lekcije:** lesson-002, lesson-006, lesson-012
 
-**Aktivnost:** Levo su nizovi perli, desno brojevi (oba stupca su promešana). Dete tapne niz pa broj (ili broj pa niz) da ih spoji.
+**Aktivnost:** „Poveži linijom": levo i desno su iste vrednosti, prikazane na dva načina (oba stupca su promešana). Dete tapne stavku levo pa desno (ili obrnuto) da ih spoji. Podrazumevano: levo nizovi perli, desno brojevi.
 
 ### Atributi
 
 | Atribut | Tip | Obavezan | Primer | Opis |
 |---------|-----|----------|--------|------|
-| `pairs` | JSON niz | da | `'[1,9,15]'` | Brojevi koje treba upariti. |
+| `pairs` | lista brojeva | da | `'[1,9,15]'` | Vrednosti koje treba upariti (0–19 sa perlama, inače 0–99). |
+| `left` | tekst | ne | `words` | Kako levi stubac prikazuje vrednost (podrazumevano `beads`). |
+| `right` | tekst | ne | `graphic` | Kako desni stubac prikazuje vrednost (podrazumevano `number`). |
+| `units-first` | lista brojeva | ne | `'19'` | Za ove vrednosti reči prvo navode jedinice: „9 jedinica i 1 desetica" (kao radni list str. 25). |
+
+Načini prikaza (`left` / `right`):
+
+| Vrednost | Prikaz |
+|---|---|
+| `beads` | Montessori niz perli (`<bead-bar>`, do 19) |
+| `number` | broj |
+| `card` | brojna karta: cifra desetica plava, cifra jedinica zelena |
+| `words` | „4 desetice i 8 jedinica" (oba pisma, pravilna množina) |
+| `graphic` | desetice kao plave crte, jedinice kao zelene tačke |
+| `stamps` | markice: stubac plavih „10" pored stupca zelenih „1" (lekcija 12) |
+
+Nepoznata vrednost atributa daje podrazumevani prikaz (ne ruši stranu).
 
 ### Ponašanje
 
@@ -279,7 +297,7 @@ CSS promenljive koje roditelj može da postavi: `--bead-size` (prečnik perle), 
 ## `<strip-board>`
 
 **Fajl:** `docs/components/strip-board.js`
-**Lekcije:** lesson-004 (unutar `strip-board-build` i `strip-board-table`)
+**Lekcije:** lesson-004, lesson-008 (unutar `strip-board-build` i `strip-board-table`)
 
 Montessori **tabla sa trakama** (prikaz, ne aktivnost): red polja 1–18 sa debelom linijom posle 10. Plava traka (prvi sabirak) počinje od polja 1, crvena traka (drugi sabirak) se nadovezuje na nju. Polje gde se crvena traka završava je zbir.
 
@@ -289,7 +307,9 @@ Montessori **tabla sa trakama** (prikaz, ne aktivnost): red polja 1–18 sa debe
 |---------|-----|---------------|--------|------|
 | `blue` | number | `0` | `6` | Dužina plave trake (0–9). |
 | `red` | number | `0` | `5` | Dužina crvene trake (0–9). |
-| `highlight` | boolean | — | `highlight` | Zbirno polje postaje zeleno i „iskoči". |
+| `highlight` | boolean | — | `highlight` | Polje rezultata postaje zeleno i „iskoči". |
+| `op` | tekst | — | `minus` | Oduzimanje (lekcija 8): tabla ima tačno onoliko polja koliki je umanjenik (polja ostaju iste veličine, tabla je kraća), plava traka (umanjilac) leži na kraju table, a rezultat je poslednji slobodan broj. Crvena traka se ne koristi. |
+| `total` | number | `18` | `17` | Samo uz `op="minus"`: umanjenik = broj polja na tabli. |
 
 ```html
 <strip-board blue="6" red="5" highlight></strip-board>
@@ -316,7 +336,7 @@ Montessori **tabla sa trakama** (prikaz, ne aktivnost): red polja 1–18 sa debe
 ## `<strip-board-build>`
 
 **Fajl:** `docs/components/strip-board-build.js`
-**Lekcije:** lesson-004 (Aktivnost 9)
+**Lekcije:** lesson-004 (Aktivnost 9), lesson-008 (Aktivnost 24, `op="minus"`)
 
 **Aktivnost:** Iznad table piše `a + b = [ ]`. Dete dugmadima − / + pravi plavu traku dužine `a` i crvenu traku dužine `b` (svaki korak se animira na tabli), pa upisuje rezultat.
 
@@ -327,6 +347,7 @@ Montessori **tabla sa trakama** (prikaz, ne aktivnost): red polja 1–18 sa debe
 | `a` | number | `3` | Prvi sabirak = plava traka (1–9). |
 | `b` | number | `9` | Drugi sabirak = crvena traka (1–9). |
 | `preset` | boolean | `preset` | Trake su već postavljene (primer iz radnog lista). |
+| `op` | tekst | `minus` | Oduzimanje: `a` = umanjenik (1–18), `b` = umanjilac (1–9). Tabla pokazuje brojeve 1 … `a`. Dete „oboji" plavu traku dužine `b` (− / +, raste ulevo od kraja table) i upiše rezultat. Poruke: „Plava traka treba da bude duga 9.", „Tačno! 15 − 9 = 6." |
 
 ### Ponašanje
 
@@ -346,7 +367,7 @@ Montessori **tabla sa trakama** (prikaz, ne aktivnost): red polja 1–18 sa debe
 ## `<strip-board-table>`
 
 **Fajl:** `docs/components/strip-board-table.js`
-**Lekcije:** lesson-004 (Aktivnosti 10–12)
+**Lekcije:** lesson-004 (Aktivnosti 10–12), lesson-008 (Aktivnosti 25–26, `op="minus"`), lesson-010 (Aktivnost 30, `no-board`)
 
 **Aktivnost:** Jedna tabela sabiranja iz radnog lista (jedna kolona = 9 sabiranja sa istim prvim sabirkom). Iznad je tabla sa trakama.
 
@@ -355,7 +376,10 @@ Montessori **tabla sa trakama** (prikaz, ne aktivnost): red polja 1–18 sa debe
 | Atribut | Tip | Primer | Opis |
 |---------|-----|--------|------|
 | `a` | number | `1` | Prvi sabirak cele tabele (1–9). |
-| `order` | string | `"6,9,4,8,5,2,7,3,1"` | Drugi sabirci redom kao u radnom listu. |
+| `order` | string | `"6,9,4,8,5,2,7,3,1"` | Drugi brojevi redom kao u radnom listu. |
+| `firsts` | string | `"9,6,16"` | Umesto `a`: prvi broj za svaki red posebno (mešane kolone iz radnog lista, npr. 9−4, 6−6, 16−8). |
+| `no-board` | boolean | `no-board` | Bez table sa trakama: „izračunaj napamet" (lekcija 10). Poruka na kraju je „Bravo! Svi rezultati su tačni." |
+| `op` | tekst | `minus` | Tablica oduzimanja: `a` = umanjenik (1–18). Tabla ima onoliko polja koliki je umanjenik reda u kom je kursor, sa plavom trakom na kraju. Kad je sve tačno: „Bravo! Svi rezultati su tačni." |
 
 ### Ponašanje
 
@@ -422,4 +446,223 @@ Komponente sa mnogo delova mogu da se na računaru prikažu u **dve kolone**, a 
 
 Kako se uključuje: komponenta ima `static wide = true` (sequencer joj tada daje širu karticu `.task-wrap--wide`), ugradi `columnsCSS` iz `component-styles.js` i podeli sadržaj u `<div class="columns"><div class="col">…</div><div class="col">…</div></div>`. Odluka o broju kolona zavisi od **širine same kartice** (CSS container query), ne od ekrana.
 
-Koriste ga: `<bead-sub-cross>` (lekcija 5), `<bead-add-build>` (lekcija 3).
+Koriste ga: `<bead-sub-cross>` (lekcija 5), `<bead-add-build>` (lekcija 3), `<place-value-table>` (lekcije 6 i 12), `<tens-units-add>` (lekcija 7), `<stamp-color>` (lekcija 12).
+
+---
+
+## `<place-value-table>`
+
+**Fajl:** `docs/components/place-value-table.js`
+**Lekcije:** lesson-006 (Aktivnost 16), lesson-012 (Aktivnost 34, sa markicama)
+
+**Aktivnost:** Uvod u jedinice i desetice. Tabela ima kolone **Jedinice** i **Desetice** i redove **Brojevi** (1 / 10), **Grafički prikaz** (tačka / crta) i **Perle**. Red „Perle" je prazan. Ispod tabele (na računaru desno) su jedna zlatna perla i niz od deset zlatnih perli. Dete stavlja perlu u kolonu Jedinice, a niz u kolonu Desetice.
+
+Sa `stamps` (lekcija 12): perle su već nacrtane, a prazan je novi red **Markice**. Dete stavlja zelenu markicu „1" u kolonu Jedinice i plavu markicu „10" u kolonu Desetice. Sve poruke tada govore o markicama („Ta markica ne ide u to polje.", „Bravo! Markica 1 je jedinica, a markica 10 desetica.").
+
+### Atributi
+
+| Atribut | Tip | Podrazumevano | Primer | Opis |
+|---|---|---|---|---|
+| `stamps` | boolean | — | `stamps` | Dete postavlja markice umesto perli (red „Markice"). |
+
+### Ponašanje
+
+- Tap na perlu, pa na polje (ili prvo polje, pa perla). Drugi tap na istu stavku poništava izbor.
+- Pogrešno polje: „Ta perla ne ide u to polje. Pokušaj ponovo." (narandžasto), perla ostaje dole.
+- Tačno polje: perla „sleti" u polje i ono postaje zeleno. Kad su obe na mestu: „Bravo! Jedinica je jedna perla, a desetica niz od deset perli." i `solved`.
+- Široki prikaz (`static wide = true`): na računaru tabela levo, perle desno.
+
+### Tastatura i pristupačnost
+
+- Prava `<table>` sa zaglavljima (`th scope`). Polja i perle su prava dugmad (`aria-pressed` za izbor), Enter/Space radi.
+- Nazivi: „Jedna perla", „Niz od deset perli", „Polje za perle: Jedinice".
+- `prefers-reduced-motion`: bez animacije sletanja.
+
+### Poznata ograničenja
+
+- Perle su zlatne (Montessori zlatni materijal) — **privremeno**, perle za isecanje sa str. 61 nisu fotografisane.
+
+---
+
+## Zajednički modul `scripts/place-value.js`
+
+Crteži desetica i jedinica, bez sopstvenog Shadow DOM-a (komponenta ih stavlja u svoja dugmad i daje im tekstualni naziv):
+
+| Funkcija | Crta |
+|---|---|
+| `tensUnitsHTML(n, taken)` | desetice kao plave uspravne crte, jedinice kao stubac zelenih tačaka; crta je visoka kao 10 tačaka (jedna desetica = deset jedinica). Sa `taken = { tens, units, mark }` poslednje crte i tačke dobiju krug (`circle`) ili kosu crtu (`cross`) — za oduzimanje |
+| `numberCardHTML(n)` | brojna karta: cifra desetica plava, cifra jedinica zelena |
+| `placeValueCSS` | stilovi za sve crteže; veličina tačke `--tu-size`, razmak crta–tačke `--tu-units-gap`, veličina zlatne perle `--gb-size`; plava/zelena polja za cifre (`input.in--ten`, `input.in--unit`) |
+| `tenBarHTML()`, `unitBeadHTML()` | zlatni materijal: desetica (10 perli spojenih „žicom", token `--gb-wire`) i jedna perla |
+| `stampHTML(kind)`, `stampsHTML(n, slots)` | markice: plava „10" (desetica) i zelena „1" (jedinica); `stampsHTML(76)` = stubac od 7 plavih pored stupca od 6 zelenih, oba počinju gore. Sa `slots` (npr. 9) stubac se dopuni praznim markicama, kao u radnom listu. Veličina: `--stamp-size` |
+
+Boje: `--pv-ten`, `--pv-unit` u `tokens.css`. Rastavljanje broja: `placeValue(n)` u `math.js` (48 → 4 desetice, 8 jedinica).
+
+---
+
+## `<tens-units-add>`
+
+**Fajl:** `docs/components/tens-units-add.js`
+**Lekcije:** lesson-007 (Aktivnosti 21–23), lesson-011 (Aktivnosti 31–33, sa ostatkom), lesson-013 (Aktivnosti 38–40, markice i cifre), lesson-014 (Aktivnosti 41–43, oduzimanje), lesson-015 (Aktivnosti 44–46, markice i cifre sa ostatkom)
+
+**Aktivnost:** Sabiranje dvocifrenih brojeva bez ostatka (lekcija 7) i sa ostatkom (lekcija 11), a uz `op="minus"` i oduzimanje bez ostatka (lekcija 14), napisano u kolonama kao u radnoj svesci. Desetice su plave crte, jedinice zelene tačke. Broj se piše u dva polja: plavo za cifru desetica, zeleno za cifru jedinica.
+
+### Atributi
+
+| Atribut | Tip | Podrazumevano | Primer | Opis |
+|---|---|---|---|---|
+| `a` | number | 1 | `34` | Prvi sabirak (1–99) |
+| `b` | number | 1 | `23` | Drugi sabirak (1–99); zbir najviše 99. Kod oduzimanja: umanjilac (1–`a`) |
+| `op` | tekst | `plus` | `minus` | `minus` = oduzimanje: redovi su umanjenik, umanjilac i razlika, znak je „−", poruka „Tačno! 25 − 12 = 13." |
+| `mode` | tekst | `count` | `draw-sum` | Šta je dato, a šta dete popunjava (tabela ispod) |
+| `material` | tekst | `graphic` | `stamps` | Kako se crtaju desetice i jedinice: `graphic` = plave crte i zelene tačke, `stamps` = markice (po 9 praznih „10" i „1" za svaki broj, boje se odozgo) |
+
+| `mode` | Sabirci | Zbir |
+|---|---|---|
+| `count` (Akt. 21) | nacrtani (crte i tačke) | dete upisuje cifre; posle tačnog odgovora zbir se nacrta |
+| `draw-sum` (Akt. 22) | nacrtani, dete upisuje njihove cifre | dete crta zbir (−/+) i upisuje cifre |
+| `draw-addends` (Akt. 23) | dati kao brojevi, dete ih crta (−/+) | dete upisuje cifre; posle tačnog odgovora zbir se nacrta |
+| `write` (lekcija 11, Akt. 32) | nacrtani, dete upisuje njihove cifre | dete upisuje cifre; posle tačnog odgovora zbir se nacrta |
+| `draw-all` (lekcija 13, Akt. 38) | dati kao brojevi, dete ih crta / boji markice (−/+) | dete boji i zbir, pa upisuje cifre |
+| `paint` (lekcija 13, Akt. 39) | sive cifre; dete tapne svaku cifru da je oboji (siva → plava → zelena → siva) | dete upisuje cifre; nema crteža |
+| `columns` (lekcija 13, Akt. 40) | iznad piše „25 + 31 = ?"; dete upisuje oba broja jedan ispod drugog | dete upisuje cifre; nema crteža |
+
+| `circle` (lekcija 14, Akt. 41, uz `op="minus"`) | oba broja nacrtana; dete u gornjem broju zaokruži (− / +) ono što oduzima | dete crta šta ostane (− / +) i upisuje cifre |
+| `draw-circle` (lekcija 14, Akt. 42) | gornji broj nacrtan; dete crta donji broj i zaokruži ga u gornjem | dete crta šta ostane i upisuje cifre |
+| `draw-cross` (lekcija 14, Akt. 43) | dete crta oba broja i precrta u gornjem ono što oduzima | dete crta šta ostane i upisuje cifre |
+
+U načinima `paint` i `columns` iznad kolona piše sabiranje („52 + 41 = ?"); kad je zadatak rešen, umesto „?" stoji zbir. Jednocifren broj (47 + **2**) nema cifru desetica: u `paint` za nju nema dugmeta, a u `columns` polje desetica sme da ostane prazno (ili 0).
+
+### Ponašanje
+
+- Crtanje: za svaki red koji dete crta postoje dugmad − / + za desetice (plava crtica) i za jedinice (zelena tačka). Polje za crtanje ima isprekidan okvir.
+- „Proveri" (ili Enter u polju): prazno polje daje „Upiši broj.", pogrešan crtež „Nacrtaj tačan broj desetica i jedinica.", a pogrešna cifra „Pokušaj ponovo." Kursor ide na prvo pogrešno polje, upisane cifre ostaju.
+- Tačno: „Tačno! 34 + 23 = 57.", polja se zaključaju, a zbir se nacrta (crte i tačke se pojave ispod crte). Tako dete vidi da su se desetice i jedinice sabrale.
+- **Sa ostatkom** (jedinice daju 10 ili više): ako je cifra desetica zbira manja tačno za 1, poruka je „Ne zaboravi ostatak: 10 jedinica je 1 desetica." Kad je tačno, iznad cifre desetica zbira pojavi se „+1" (kao zaokruženo 1 u radnom listu), a poruka je „Tačno! 39 + 43 = 82. 10 jedinica je postalo 1 desetica."
+- **Markice** (`material="stamps"`): dugmad − / + boje markice „10" i „1" odozgo nadole; dugme ima sličicu markice. Pogrešno obojene markice: „Prebroj markice još jednom." Ako je kod sabiranja sa ostatkom zbir obojen tačno jednu deseticu manje (10 jedinica nije zamenjeno deseticom), poruka je „Ne zaboravi ostatak…" (isto važi za crte i tačke).
+- **Bojenje cifara** (`paint`): pogrešna ili neobojena cifra daje „Oboj desetice plavo, a jedinice zeleno." Obojena cifra ima pun okvir, a neobojena isprekidan.
+- **Zaokruživanje / precrtavanje** (oduzimanje): ispod gornjeg broja je druga grupa dugmadi − / +; ikonica na njima ima krug ili kosu crtu. Zaokružuju se (precrtavaju) poslednje crte i donje tačke. Ne može se označiti više nego što gornji broj ima; ako dete smanji crtež, oznake se smanje. Pogrešno: „Zaokruži onoliko desetica i jedinica koliko oduzimaš." (ili „Precrtaj…"). Redosled provere: prazna polja → boje cifara → crteži → zaokruživanje → cifre.
+- „↺ Pokušaj ponovo" briše crteže, boje, oznake i cifre.
+- Široki prikaz (`static wide = true`): na računaru su dugmad za crtanje u istom redu kao crtež, a na telefonu ispod crteža.
+
+### Tastatura i pristupačnost
+
+- Prava dugmad i polja. Svako polje ima naziv („Zbir: Desetice"), a dugmad „Nacrtaj deseticu", „Obriši jedinicu" itd. (sa markicama: „Oboj markicu 10", „Skini boju sa markice 1").
+- Crtež kaže i šta je označeno: „2 desetice i 5 jedinica, zaokruženo: 1 desetica i 2 jedinice". Dugmad: „Zaokruži deseticu", „Skini krug sa jedinice", „Precrtaj deseticu", „Vrati jedinicu".
+- Cifra za bojenje je dugme sa nazivom koji kaže i boju: „Cifra 5: plava, desetice" (značenje nije samo u boji).
+- Crtež ima tekstualni opis („5 desetica i 7 jedinica").
+- `prefers-reduced-motion`: zbir se pojavi bez animacije.
+
+### Poznata ograničenja
+
+- Zbir mora biti ≤ 99 (komponenta to ne proverava). U crtežu se jedinice crtaju najviše do 9, pa i crtanje zbira sa ostatkom traži zamenu 10 jedinica za deseticu.
+
+---
+
+## `<bead-exchange>`
+
+**Fajl:** `docs/components/bead-exchange.js`
+**Lekcije:** lesson-009 (Aktivnosti 27–28)
+
+**Aktivnost:** Zamena 10 jedinica jednom deseticom. Gore je broj prikazan perlama: svaka desetica u svom redu, pa **vodoravan niz** od 10–19 slobodnih perli. Ispod je prazno polje (isprekidan okvir). Iz liste (jedna desetica, jedna perla) dete **prevlači** — ili tapne — desetice i jedinice u polje dok ne bude isto perli. **Tap na postavljenu deseticu ili jedinicu je uklanja.** Nema natpisa ni dugmadi „−".
+
+**Poravnanje:** broj i polje imaju istu veličinu perli, isti razmak i isti levi početak. Svaka desetica je u svom redu, a jedinice su u redu poslednje desetice. Tačan odgovor zato leži **perla ispod perle**: niz od 14 je tačno iznad „desetica + 4 jedinice". Okvir („žica") desetice je nacrtan tako da ne pomera perle. Uz `write` dete upisuje i broj („Magija broja", plava cifra desetica, zelena cifra jedinica).
+
+### Atributi
+
+| Atribut | Tip | Podrazumevano | Primer | Opis |
+|---|---|---|---|---|
+| `tens` | number | `0` | `4` | Desetice pre zamene (0–8) |
+| `units` | number | `10` | `13` | Slobodne perle pre zamene (10–19) |
+| `write` | boolean | — | `write` | Dete upisuje i broj |
+
+### Ponašanje
+
+- Postavljene desetice su bež perle spojene „žicom" (`--gb-wire`). Postavljene jedinice su žute (`--exchange-rest`), kao u primeru 14 = 10 + 4 iz radnog lista. Novi deo „iskoči" u polju.
+- „Proveri": ako je pogrešan broj perli, poruka je „Prebroj perle još jednom." Ako je broj perli dobar, ali bez zamene (npr. 14 jedinica), poruka je „Zameni 10 jedinica jednom deseticom." Prazna ili pogrešna cifra daje „Upiši broj." ili „Pokušaj ponovo."
+- Tačno: „Tačno! 10 jedinica = 1 desetica. 1 desetica i 4 jedinice je 14."
+- „↺ Pokušaj ponovo" prazni polje i cifre.
+- Raspored je uvek jedno ispod drugog (gore broj, dole polje). Na 390×844 zadatak staje ceo dok dete slaže. Posle tačnog odgovora i na 360×740, u Akt. 28 sa 7–8 desetica, malo se skroluje.
+
+### Tastatura i pristupačnost
+
+- Delovi liste su prava dugmad („Dodaj deseticu", „Dodaj jedinicu"): prevlačenje, tap ili Enter/Space. Prevlačenje je iz zajedničkog modula `scripts/drag-tap.js`.
+- Postavljeni delovi su takođe dugmad („Skloni deseticu", „Skloni jedinicu"). Jedinica je mala, pa je površina za tap proširena iznad i ispod perle; širina ostaje kao perla, da bi poravnanje ostalo.
+- Broj i polje imaju tekstualni opis („4 desetice i 13 jedinica").
+- `prefers-reduced-motion`: bez animacije.
+
+### Poznata ograničenja
+
+- Pre zamene uvek ima 10–19 slobodnih perli (jedna zamena po zadatku), kao u radnom listu.
+- Postavljena jedinica je uža od 48 px (širina perle, zbog poravnanja), ali je površina za tap viša.
+
+---
+
+## Zajednički modul `scripts/drag-tap.js`
+
+Prevlačenje sa zamenom za tap i tastaturu: `makeDraggable(item, zone, { onPlace, createClone, isLocked })` i `dragCloneCSS` (kopija koja prati prst/miš). Pomeranje veće od 8 px je prevlačenje, a kraće je tap koji odmah postavlja deo. Enter i Space na dugmetu takođe ga postavljaju. Koriste ga `<bead-add-build>` (lekcija 3) i `<bead-exchange>` (lekcija 9).
+
+---
+
+## `<add-grid>`
+
+**Fajl:** `docs/components/add-grid.js`
+**Lekcije:** lesson-010 (Aktivnost 29)
+
+**Aktivnost:** Tabela sabiranja 9 × 9 iz radnog lista („tabela prstiju"). Gore su plava zaglavlja (drugi sabirak 1–9), levo crvena (prvi sabirak 1–9). Jedan zadatak popunjava jedan red. Redovi iznad su već popunjeni, a primeri iz radnog lista (1+1, 1+3, 1+7, 7+5) se vide od početka.
+
+### Atributi
+
+| Atribut | Tip | Podrazumevano | Primer | Opis |
+|---|---|---|---|---|
+| `row` | number | `1` | `7` | Red koji dete popunjava (1–9) |
+| `given` | lista | — | `"1,1,1,3,1,7,7,5"` | Polja koja su već popunjena, kao parovi red,kolona |
+
+### Ponašanje
+
+- Aktivno polje je uokvireno, a uokvirena su i zaglavlja njegovog reda i kolone. Ispod tabele je veliko polje: „7 + 5 = [ ]".
+- Tačan zbir: polje postane zeleno, a prelazi se na sledeće prazno polje u redu. Pogrešan: „Pokušaj ponovo.", polje ostaje prazno.
+- Tap na polje reda bira taj zbir (ovo je dodatni način, glavni je redom).
+- Ceo red: „Bravo! Red sa 7 je gotov." i `solved`. „↺ Pokušaj ponovo" briše red.
+
+### Tastatura i pristupačnost
+
+- Upis i Enter u velikom polju (pravi `<input>` u `<form>`). Polja reda su prava dugmad („Koliko je 7 plus 5?").
+- Tabela je slika sa nazivom „Tabela sabiranja". Svaki zbir se čita i iz jednačine iznad polja za unos.
+
+### Poznata ograničenja
+
+- Polja tabele su manja od 48 px na telefonu (10 kolona na 360 px). Zato je glavni način rada veliko polje za unos, a tap na polje je samo dodatak.
+
+---
+
+## `<stamp-color>`
+
+**Fajl:** `docs/components/stamp-color.js`
+**Lekcije:** lesson-012 (Aktivnost 37)
+
+**Aktivnost:** „Oboj markice odgovarajućom bojom." Gore je broj (brojna karta, npr. 53). Ispod su dve kolone praznih markica: 9 markica „10" i 9 markica „1". Dete boji markice odozgo: plave desetice i zelene jedinice, dok ne pokažu broj (53 = 5 plavih „10" i 3 zelene „1").
+
+### Atributi
+
+| Atribut | Tip | Podrazumevano | Primer | Opis |
+|---|---|---|---|---|
+| `n` | number | `1` | `53` | Broj koji dete pokazuje markicama (1–99) |
+
+### Ponašanje
+
+- Tap na markicu oboji nju i sve iznad nje u toj koloni (tap na treću „10" = tri plave desetice). Tako je obojeno uvek odozgo, kao u primeru iz radnog lista.
+- Tap na poslednju obojenu markicu je briše (jedna manje).
+- „Proveri": tačno → „Tačno! 5 desetica i 3 jedinice je 53." (zeleno, ✓), markice se zaključaju, `solved`. Netačno → „Prebroj markice još jednom." (narandžasto), obojene markice ostaju.
+- „↺ Pokušaj ponovo" briše sve boje.
+- Široki prikaz (`static wide = true`): na računaru markice levo, broj i dugmad desno; na telefonu broj gore, markice ispod.
+
+### Tastatura i pristupačnost
+
+- Svaka markica je pravo dugme (Tab, Enter/Space), sa nazivom „Markice 10 do 3. reda" i `aria-pressed` (obojena ili ne).
+- Obojena markica se razlikuje i bez boje: ispunjena je, a prazna je bela sa okvirom.
+- `prefers-reduced-motion`: boja se menja bez prelaza.
+
+### Poznata ograničenja
+
+- 9 redova po 48 px: na telefonu 360×740 zadatak se malo skroluje.

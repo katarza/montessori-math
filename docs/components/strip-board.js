@@ -14,17 +14,26 @@ const FIELDS = 18;
  *   `replay()` (or the "▶ Pokaži ponovo" button) lets the blue strip grow first
  *   and then the red strip join it. With prefers-reduced-motion the end state is shown.
  *
+ *   Subtraction (`op="minus"`, workbook p. 31): the board has exactly as many
+ *   fields as the minuend (`total`; fields keep their size, so the board gets
+ *   shorter). The blue strip (subtrahend) lies at the end of the board, and the
+ *   last free number on its left is the result. On replay the blue strip grows
+ *   to the left from the end.
+ *
  * @attr {number}  blue      - Length of the blue strip (0–9).
- * @attr {number}  red       - Length of the red strip (0–9).
- * @attr {boolean} highlight - When present, the field of the sum is highlighted.
+ * @attr {number}  red       - Length of the red strip (0–9); not used with op="minus".
+ * @attr {string}  op        - 'minus' for subtraction; addition otherwise.
+ * @attr {number}  total     - Subtraction: the minuend (1–18) = number of fields.
+ * @attr {boolean} highlight - When present, the field of the result is highlighted.
  * @cssprop --strip-blue, --strip-red, --strip-label - strip colors (tokens.css)
  *
  * @example
  * <strip-board blue="6" red="5" highlight></strip-board>
+ * <strip-board op="minus" total="17" blue="4" highlight></strip-board>
  */
 class StripBoard extends ScriptAwareElement {
   static get observedAttributes() {
-    return ['blue', 'red', 'highlight'];
+    return ['blue', 'red', 'highlight', 'op', 'total'];
   }
 
   disconnectedCallback() {
@@ -40,7 +49,19 @@ class StripBoard extends ScriptAwareElement {
     return this._intAttr('blue', 0, 9, 0);
   }
   get _red() {
-    return this._intAttr('red', 0, 9, 0);
+    return this._minus ? 0 : this._intAttr('red', 0, 9, 0);
+  }
+  get _minus() {
+    return this.getAttribute('op') === 'minus';
+  }
+  /** Number of fields on the board: the minuend for subtraction, 18 for addition. */
+  get _total() {
+    return this._minus ? this._intAttr('total', 1, FIELDS, FIELDS) : FIELDS;
+  }
+
+  /** The field that shows the result: sum, or (subtraction) the last free field. */
+  get _resultField() {
+    return this._minus ? this._total - this._blue : this._blue + this._red;
   }
 
   /**
@@ -65,13 +86,26 @@ class StripBoard extends ScriptAwareElement {
   _update() {
     const root = this.shadowRoot;
     const board = root.querySelector('.board');
-    const blue = this._blue;
+    const total = this._total;
+    const blue = this._minus ? Math.min(this._blue, total) : this._blue;
     const red = this._red;
-    const sum = blue + red;
+    const result = this._resultField;
 
+    board.classList.toggle('board--minus', this._minus);
     board.style.setProperty('--blue', blue);
     board.style.setProperty('--red', red);
-    board.setAttribute('aria-label', t().boardLabel(blue, red));
+    board.style.setProperty('--fields', total);
+    // Subtraction: only fields 1…minuend are on the board
+    for (const selector of ['.num', '.field']) {
+      root.querySelectorAll(selector).forEach((cell, i) => {
+        cell.classList.toggle('cell--off', i >= total);
+        cell.classList.toggle('cell--last', i === total - 1);
+      });
+    }
+    board.setAttribute(
+      'aria-label',
+      this._minus ? t().boardMinusLabel(total, blue) : t().boardLabel(blue, red),
+    );
     for (const [color, length] of [
       ['blue', blue],
       ['red', red],
@@ -82,7 +116,7 @@ class StripBoard extends ScriptAwareElement {
     }
 
     root.querySelectorAll('.num').forEach((cell, i) => {
-      cell.classList.toggle('num--sum', this.hasAttribute('highlight') && i + 1 === sum);
+      cell.classList.toggle('num--sum', this.hasAttribute('highlight') && i + 1 === result);
     });
   }
 
@@ -98,10 +132,13 @@ class StripBoard extends ScriptAwareElement {
       <style>
         :host { display: block; width: 100%; }
 
+        /* Fields keep one size: a subtraction board with fewer fields is just shorter */
         .board {
           --fields: ${FIELDS};
           --field: calc(100% / var(--fields));
-          width: 100%;
+          width: calc(100% * var(--fields) / ${FIELDS});
+          margin-inline: auto;
+          transition: width var(--duration-base) var(--ease-out);
           border: 2px solid var(--color-border);
           border-radius: var(--radius-sm);
           overflow: hidden;
@@ -125,7 +162,6 @@ class StripBoard extends ScriptAwareElement {
           border-right: 1px solid var(--color-border);
           border-bottom: 1px solid var(--color-border);
         }
-        .num:last-child { border-right: none; }
         .num--sum {
           background: var(--color-success-soft);
           color: var(--color-success);
@@ -143,7 +179,10 @@ class StripBoard extends ScriptAwareElement {
         /* Row 2: the track where the strips lie */
         .track { position: relative; height: clamp(2.75rem, 9vw, 3.75rem); }
         .field { border-right: 1px solid var(--color-border); }
-        .field:nth-child(${FIELDS}) { border-right: none; } /* not :last-child — the strips come after */
+
+        /* Fields after the minuend are not on a subtraction board; the last field has no line */
+        .cell--off { display: none; }
+        .num.cell--last, .field.cell--last { border-right: none; }
 
         .strip {
           position: absolute;
@@ -172,6 +211,10 @@ class StripBoard extends ScriptAwareElement {
           background: var(--strip-red);
           border: 2px solid var(--strip-red-edge);
         }
+        /* ── Subtraction: the blue strip lies at the end of the board, grows to the left ── */
+        .board--minus .strip--blue { left: calc((var(--fields) - var(--blue)) * var(--field)); }
+        .board--minus .strip--red { display: none; }
+
         .strip__label { padding-inline: 0.3em; }
         .strip { box-sizing: border-box; box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.08); }
         .strip--empty { border-width: 0; box-shadow: none; } /* length 0: no leftover outline */
@@ -203,7 +246,7 @@ class StripBoard extends ScriptAwareElement {
         .footer { display: flex; justify-content: center; }
 
         @media (prefers-reduced-motion: reduce) {
-          .strip, .board--sequence .strip--red { transition: none; }
+          .board, .strip, .board--sequence .strip--red { transition: none; }
           .num--sum { animation: none; }
         }
       </style>

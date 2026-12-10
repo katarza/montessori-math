@@ -1,6 +1,7 @@
 import './bead-bar.js';
 import { t } from '../scripts/i18n.js';
-import { parseNumber } from '../scripts/math.js';
+import { parseNumber, placeValue } from '../scripts/math.js';
+import { tensUnitsHTML, placeValueCSS } from '../scripts/place-value.js';
 import {
   stageCSS,
   buttonCSS,
@@ -12,18 +13,23 @@ import { ActivityElement } from './base-elements.js';
 
 /**
  * @element bead-count-input
- * @description Activity: child sees a bead bar and types the matching number.
- *              The correct answer equals the `count` attribute.
+ * @description Activity: child sees a bead bar (or tens and units) and types the
+ *              matching number. The correct answer equals the `count` attribute.
  *
- * @attr {number}  count    - Number of beads shown (1–19); also the correct answer.
+ * @attr {number}  count    - Number shown (1–19 beads, 1–99 with `graphic`); also the answer.
+ * @attr {boolean} graphic  - Show tens as blue lines and units as green dots
+ *                            (workbook "Brojevi do 99") instead of a bead bar.
  * @attr {boolean} no-reset - When present, the "↺ Pokušaj ponovo" button is hidden.
  *
  * @example
  * <bead-count-input count="5"></bead-count-input>
+ * <bead-count-input count="67" graphic></bead-count-input>
  */
 class BeadCountInput extends ActivityElement {
   _init() {
-    this._count = this._intAttr('count', 1, 19, 1);
+    this._graphic = this.hasAttribute('graphic');
+    this._max = this._graphic ? 99 : 19;
+    this._count = this._intAttr('count', 1, this._max, 1);
     this._noReset = this.hasAttribute('no-reset');
   }
 
@@ -34,7 +40,12 @@ class BeadCountInput extends ActivityElement {
     if (value === null) {
       this._setFeedback('retry', 'emptyMsg');
     } else if (value === this._count) {
-      this._setFeedback('success', 'correctMsg', this._count);
+      if (this._graphic) {
+        const { tens, units } = placeValue(this._count);
+        this._setFeedback('success', 'pvCorrectMsg', tens, units, this._count);
+      } else {
+        this._setFeedback('success', 'correctMsg', this._count);
+      }
       this._markSolved();
       return;
     } else {
@@ -57,8 +68,15 @@ class BeadCountInput extends ActivityElement {
 
   // ── View ───────────────────────────────────────────────────────────────
 
+  /** The picture to count: bead bar, or tens (lines) and units (dots). */
+  _pictureHTML() {
+    if (!this._graphic) return `<bead-bar count="${this._count}"></bead-bar>`;
+    const { tens, units } = placeValue(this._count);
+    return `<div class="picture" role="img" aria-label="${t().pvWords(tens, units)}">${tensUnitsHTML(this._count)}</div>`;
+  }
+
   _render() {
-    const { _count: count, _locked: locked, _noReset: noReset } = this;
+    const { _locked: locked, _noReset: noReset } = this;
     const str = t();
 
     this.shadowRoot.innerHTML = `
@@ -68,6 +86,8 @@ class BeadCountInput extends ActivityElement {
         ${numberInputCSS}
         ${feedbackCSS}
         ${srOnlyCSS}
+        ${placeValueCSS}
+        .picture { --tu-size: clamp(8px, 2.4vw, 12px); padding: var(--space-2); }
 
         .stage { user-select: none; }
 
@@ -85,23 +105,26 @@ class BeadCountInput extends ActivityElement {
           font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2.5rem);
         }
 
-        /* Button row: Proveri and Pokušaj ponovo have the same width */
+        /* Button row: Proveri and Pokušaj ponovo side by side, full width */
         .btn-row {
           display: flex;
+          flex-wrap: wrap;
+          justify-content: center;
           gap: var(--space-3);
           width: 100%;
         }
-        .btn-row button { flex: 1; padding: 0; }
+        /* Grow to equal-ish widths, but never break "↺ Pokušaj ponovo" into two lines */
+        .btn-row button { flex: 1 1 auto; padding: 0 var(--space-4); white-space: nowrap; }
       </style>
 
       <div class="stage">
-        <bead-bar count="${count}"></bead-bar>
+        ${this._pictureHTML()}
 
         <form novalidate>
           <label>
             <span class="sr-only">${str.writeNum}</span>
-            <input type="number" inputmode="numeric" min="1" max="19"
-                   aria-label="${str.howMany}" ${locked ? 'disabled' : ''}>
+            <input type="number" inputmode="numeric" min="1" max="${this._max}"
+                   aria-label="${this._graphic ? str.pvHowMuch : str.howMany}" ${locked ? 'disabled' : ''}>
           </label>
           ${
             locked

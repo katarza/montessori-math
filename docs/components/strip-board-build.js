@@ -1,5 +1,5 @@
 import { t } from '../scripts/i18n.js';
-import { add, parseNumber } from '../scripts/math.js';
+import { add, subtract, parseNumber } from '../scripts/math.js';
 import {
   stageCSS,
   buttonCSS,
@@ -10,33 +10,83 @@ import {
 import { ActivityElement } from './base-elements.js';
 import { mountStripBoard } from './strip-board.js';
 
+/** Number of fields on the board. */
+const FIELDS = 18;
+
+/**
+ * Addition: blue strip (a) + red strip (b).
+ * Subtraction (workbook p. 31): the board has a fields, the blue strip (b) lies at
+ * its end. `strips` = the strips the child builds, in order.
+ */
+const OPERATIONS = {
+  plus: {
+    sign: '+',
+    strips: ['blue', 'red'],
+    calc: add,
+    correctKey: 'addCorrectMsg',
+    labelKey: 'addInputLabel',
+  },
+  minus: {
+    sign: '−',
+    strips: ['blue'],
+    calc: subtract,
+    correctKey: 'subCorrectMsg',
+    labelKey: 'subInputLabel',
+  },
+};
+
+/** i18n keys for each strip's stepper and its "wrong length" message. */
+const STRIP_KEYS = {
+  blue: { label: 'blueStrip', add: 'addBlue', remove: 'removeBlue', msg: 'stripBlueMsg' },
+  red: { label: 'redStrip', add: 'addRed', remove: 'removeRed', msg: 'stripRedMsg' },
+};
+
+/** Longest strip. */
+const MAX_STRIP = 9;
+
 /**
  * @element strip-board-build
  * @description Activity (workbook "oboj trake"): the child builds a blue strip
  *   (first addend) and a red strip (second addend) on the strip board with
  *   +/− buttons — each step animates on the board — and then writes the sum.
- *   Dispatches CustomEvent('solved') when both strips and the sum are correct.
+ *   With op="minus": the board shows exactly the minuend (a fields); the child
+ *   builds the blue strip of the subtrahend at its end and writes the result
+ *   (the last free number).
+ *   Dispatches CustomEvent('solved') when both strips and the result are correct.
  *
- * @attr {number}  a      - First addend = length of the blue strip (1–9).
- * @attr {number}  b      - Second addend = length of the red strip (1–9).
+ * @attr {number}  a      - First addend = blue strip (1–9); with op="minus": minuend (1–18).
+ * @attr {number}  b      - Second addend = red strip (1–9); with op="minus": subtrahend = blue strip (1–9, ≤ a).
+ * @attr {string}  op     - 'minus' for subtraction; addition otherwise.
  * @attr {boolean} preset - Strips are already placed (worked example from the workbook).
  *
  * @example
  * <strip-board-build a="3" b="9"></strip-board-build>
+ * <strip-board-build a="17" b="4" op="minus" preset></strip-board-build>
  */
 class StripBoardBuild extends ActivityElement {
   _init() {
-    this._a = this._intAttr('a', 1, 9, 1);
-    this._b = this._intAttr('b', 1, 9, 1);
-    this._sum = add(this._a, this._b);
+    const op = this.getAttribute('op') ?? '';
+    this._op = Object.hasOwn(OPERATIONS, op) ? OPERATIONS[op] : OPERATIONS.plus;
+    this._minus = this._op === OPERATIONS.minus;
+    this._a = this._intAttr('a', 1, this._minus ? FIELDS : 9, 1);
+    this._b = this._intAttr('b', 1, this._minus ? Math.min(9, this._a) : 9, 1);
+    this._result = this._op.calc(this._a, this._b);
+    // Correct length of each strip
+    this._target = this._minus ? { blue: this._b } : { blue: this._a, red: this._b };
     this._preset = this.hasAttribute('preset');
     this._resetStrips();
   }
 
   _resetStrips() {
-    this._blue = this._preset ? this._a : 0;
-    this._red = this._preset ? this._b : 0;
+    this._strips = Object.fromEntries(
+      this._op.strips.map((color) => [color, this._preset ? this._target[color] : 0]),
+    );
     this._typed = '';
+  }
+
+  /** Longest blue strip: 9, and on a subtraction board never longer than the board. */
+  _maxLength(color) {
+    return color === 'blue' && this._minus ? Math.min(MAX_STRIP, this._a) : MAX_STRIP;
   }
 
   // ── Actions ────────────────────────────────────────────────────────────
@@ -44,23 +94,22 @@ class StripBoardBuild extends ActivityElement {
   /** @param {'blue'|'red'} color  @param {1|-1} delta */
   _changeStrip(color, delta) {
     if (this._locked) return;
-    const key = color === 'blue' ? '_blue' : '_red';
-    this[key] = Math.min(9, Math.max(0, this[key] + delta));
+    const next = this._strips[color] + delta;
+    this._strips[color] = Math.min(this._maxLength(color), Math.max(0, next));
     this._clearFeedback();
     this._updateControls(); // no full re-render: the board animates the change
   }
 
   _check() {
-    if (this._blue !== this._a) {
-      this._setFeedback('retry', 'stripBlueMsg', this._a);
-    } else if (this._red !== this._b) {
-      this._setFeedback('retry', 'stripRedMsg', this._b);
+    const wrongStrip = this._op.strips.find((c) => this._strips[c] !== this._target[c]);
+    if (wrongStrip) {
+      this._setFeedback('retry', STRIP_KEYS[wrongStrip].msg, this._target[wrongStrip]);
     } else {
       const value = parseNumber(this._typed);
       if (value === null) {
         this._setFeedback('retry', 'emptyMsg');
-      } else if (value === this._sum) {
-        this._setFeedback('success', 'addCorrectMsg', this._a, this._b);
+      } else if (value === this._result) {
+        this._setFeedback('success', this._op.correctKey, this._a, this._b, this._result);
         this._markSolved();
         return;
       } else {
@@ -82,33 +131,39 @@ class StripBoardBuild extends ActivityElement {
   /** Syncs board, +/− buttons and the feedback line with the state. */
   _updateControls() {
     const root = this.shadowRoot;
-    this._board.setAttribute('blue', this._blue);
-    this._board.setAttribute('red', this._red);
-    this._board.toggleAttribute('highlight', this._locked); // locked = solved: light up the sum
-    const set = (sel, disabled) => {
-      root.querySelector(sel).disabled = this._locked || disabled;
-    };
-    set('[data-strip="blue"][data-delta="-1"]', this._blue === 0);
-    set('[data-strip="blue"][data-delta="1"]', this._blue === 9);
-    set('[data-strip="red"][data-delta="-1"]', this._red === 0);
-    set('[data-strip="red"][data-delta="1"]', this._red === 9);
+    const { blue, red } = this._strips;
+    this._board.setAttribute('blue', blue);
+    if (this._minus) {
+      this._board.setAttribute('op', 'minus');
+      this._board.setAttribute('total', this._a); // the board shows exactly the minuend
+    } else {
+      this._board.setAttribute('red', red);
+    }
+    this._board.toggleAttribute('highlight', this._locked); // locked = solved: light up the result
+    root.querySelectorAll('.btn-step').forEach((btn) => {
+      const color = btn.dataset.strip;
+      const length = this._strips[color];
+      const atEnd = btn.dataset.delta === '1' ? length === this._maxLength(color) : length === 0;
+      btn.disabled = this._locked || atEnd;
+    });
     this._updateFeedback();
   }
 
-  _stepper(color, label, addLabel, removeLabel) {
+  _stepper(color, str) {
+    const keys = STRIP_KEYS[color];
     return `
-      <div class="stepper" role="group" aria-label="${label}">
+      <div class="stepper" role="group" aria-label="${str[keys.label]}">
         <button type="button" class="btn-step" data-strip="${color}" data-delta="-1"
-                aria-label="${removeLabel}">−</button>
+                aria-label="${str[keys.remove]}">−</button>
         <span class="swatch swatch--${color}" aria-hidden="true"></span>
-        <span class="sr-only">${label}</span>
+        <span class="sr-only">${str[keys.label]}</span>
         <button type="button" class="btn-step" data-strip="${color}" data-delta="1"
-                aria-label="${addLabel}">+</button>
+                aria-label="${str[keys.add]}">+</button>
       </div>`;
   }
 
   _render() {
-    const { _a: a, _b: b, _locked: locked } = this;
+    const { _a: a, _b: b, _locked: locked, _op: op } = this;
     const str = t();
     const previous = this.shadowRoot.querySelector('strip-board');
 
@@ -149,16 +204,15 @@ class StripBoardBuild extends ActivityElement {
         .swatch--blue { background: var(--strip-blue); border: 2px solid var(--strip-blue-edge); }
         .swatch--red  { background: var(--strip-red);  border: 2px solid var(--strip-red-edge); }
 
-
         .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); }
       </style>
 
       <form class="stage" novalidate>
         <div class="equation">
-          <span aria-hidden="true">${a} + ${b} =</span>
+          <span aria-hidden="true">${a} ${op.sign} ${b} =</span>
           <label>
-            <span class="sr-only">${str.addInputLabel(a, b)}</span>
-            <input type="number" inputmode="numeric" min="1" max="18"
+            <span class="sr-only">${str[op.labelKey](a, b)}</span>
+            <input type="number" inputmode="numeric" min="0" max="${FIELDS}"
                    value="${this._typed}" ${locked ? 'disabled' : ''}>
           </label>
         </div>
@@ -166,8 +220,7 @@ class StripBoardBuild extends ActivityElement {
         <span class="board-slot"></span>
 
         <div class="steppers">
-          ${this._stepper('blue', str.blueStrip, str.addBlue, str.removeBlue)}
-          ${this._stepper('red', str.redStrip, str.addRed, str.removeRed)}
+          ${op.strips.map((color) => this._stepper(color, str)).join('')}
         </div>
 
         <div class="actions">

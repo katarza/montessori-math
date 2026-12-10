@@ -8,17 +8,8 @@ import {
   resultSlotHTML,
   stripPaletteCSS,
 } from '../scripts/strip-palette.js';
+import { makeDraggable, dragCloneCSS } from '../scripts/drag-tap.js';
 import { ActivityElement } from './base-elements.js';
-
-/** Pointer must move this many px before a tap becomes a drag. */
-const DRAG_THRESHOLD = 8;
-
-/** Is the point (x, y) inside the element's box? */
-function isInside(el, x, y) {
-  if (!el) return false;
-  const r = el.getBoundingClientRect();
-  return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
-}
 
 /**
  * @element bead-add-build
@@ -75,56 +66,13 @@ class BeadAddBuild extends ActivityElement {
     return clone;
   }
 
-  /**
-   * Makes a palette strip draggable. A short tap (no movement) places it directly.
-   * @param {HTMLButtonElement} item
-   * @param {HTMLElement} zone - the drop zone
-   */
+  /** Palette strip: drag onto the slot, tap, or Enter/Space (scripts/drag-tap.js). */
   _makeDraggable(item, zone) {
     const count = parseInt(item.dataset.count, 10);
-    let startX = 0;
-    let startY = 0;
-    let clone = null; // exists only while dragging
-
-    const stopDrag = () => {
-      clone?.remove();
-      clone = null;
-      zone.classList.remove('dragover');
-    };
-
-    item.addEventListener('pointerdown', (e) => {
-      if (this._locked) return;
-      e.preventDefault();
-      item.setPointerCapture(e.pointerId);
-      startX = e.clientX;
-      startY = e.clientY;
-    });
-
-    item.addEventListener('pointermove', (e) => {
-      if (!item.hasPointerCapture(e.pointerId)) return;
-      if (!clone && Math.hypot(e.clientX - startX, e.clientY - startY) > DRAG_THRESHOLD) {
-        clone = this._createDragClone(count);
-      }
-      if (!clone) return;
-      clone.style.left = `${e.clientX - clone.offsetWidth / 2}px`;
-      clone.style.top = `${e.clientY - clone.offsetHeight / 2}px`;
-      zone.classList.toggle('dragover', isInside(zone, e.clientX, e.clientY));
-    });
-
-    item.addEventListener('pointerup', (e) => {
-      if (!item.hasPointerCapture(e.pointerId)) return;
-      const wasDragging = clone !== null;
-      stopDrag();
-      // Tap → place directly; drag → place only when dropped on the zone.
-      if (!wasDragging || isInside(zone, e.clientX, e.clientY)) this._place(count);
-    });
-
-    item.addEventListener('pointercancel', stopDrag);
-
-    // Keyboard (Enter / Space) fires a click with detail === 0.
-    // Mouse/touch clicks (detail > 0) are already handled by pointerup above.
-    item.addEventListener('click', (e) => {
-      if (e.detail === 0) this._place(count);
+    makeDraggable(item, zone, {
+      onPlace: () => this._place(count),
+      createClone: () => this._createDragClone(count),
+      isLocked: () => this._locked,
     });
   }
 
@@ -166,20 +114,7 @@ class BeadAddBuild extends ActivityElement {
         .pal-item:active:not(:disabled) { cursor: grabbing; }
 
         /* Strip that follows the finger / mouse while dragging */
-        .drag-clone {
-          position: fixed;
-          z-index: 10;
-          pointer-events: none;
-          display: flex;
-          align-items: center;
-          gap: 3px;
-          padding: var(--space-2) var(--space-3);
-          background: var(--color-surface);
-          border-radius: var(--radius-sm);
-          box-shadow: var(--shadow-raised);
-          opacity: 0.92;
-          transform: rotate(-3deg);
-        }
+        ${dragCloneCSS}
         .drag-clone .pc { width: 20px; height: 20px; }
       </style>
 

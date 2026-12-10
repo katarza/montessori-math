@@ -1,31 +1,64 @@
 import './bead-bar.js';
-import { shuffle } from '../scripts/math.js';
+import { shuffle, placeValue } from '../scripts/math.js';
 import { t } from '../scripts/i18n.js';
+import {
+  tensUnitsHTML,
+  numberCardHTML,
+  stampsHTML,
+  placeValueCSS,
+} from '../scripts/place-value.js';
 import { ActivityElement } from './base-elements.js';
 
 /** How long a wrong number stays highlighted (ms). */
 const WRONG_FLASH_MS = 500;
 
 /**
+ * How a value can be shown in a column:
+ *   beads   – Montessori bead bar (0–19)
+ *   number  – the plain number
+ *   card    – number card, tens digit blue, units digit green
+ *   words   – "4 desetice i 8 jedinica"
+ *   graphic – tens as blue lines, units as green dots
+ *   stamps  – stamps: blue "10" stamps and green "1" stamps (lesson 12)
+ */
+const KINDS = ['beads', 'number', 'card', 'words', 'graphic', 'stamps'];
+
+/**
  * @element bead-match
- * @description Activity: child matches bead bars (left column) to their numbers
- *              (right column). The child can tap a bar first or a number first.
+ * @description Activity: child matches each item of the left column with the item
+ *              of the right column that has the same value ("connect with a line").
+ *              The child can tap either side first.
  *              Dispatches CustomEvent('solved') when all pairs are matched.
  *
- * @attr {string} pairs - JSON array of numbers to match, e.g. '[1,9,15]'.
+ * @attr {string} pairs       - Values to match (0–99), e.g. '[1,9,15]'.
+ * @attr {string} left        - How the left column shows them (see KINDS). Default 'beads'.
+ * @attr {string} right       - How the right column shows them. Default 'number'.
+ * @attr {string} units-first - Values whose words name the units first
+ *                              ("9 jedinica i 1 desetica"), e.g. '19'.
  *
  * @example
  * <bead-match pairs="[1,9,15]"></bead-match>
+ * <bead-match pairs="[70,52,9,36]" left="words" right="graphic"></bead-match>
  */
 class BeadMatch extends ActivityElement {
   _init() {
-    const counts = this._intListAttr('pairs', 0, 19); // '[1,9,15]' — never throws on a typo
+    this._leftKind = this._kindAttr('left', 'beads');
+    this._rightKind = this._kindAttr('right', 'number');
+    const max = [this._leftKind, this._rightKind].includes('beads') ? 19 : 99;
+    const counts = this._intListAttr('pairs', 0, max); // '[1,9,15]' — never throws on a typo
+    this._unitsFirst = new Set(this._intListAttr('units-first', 0, 99));
     this._left = shuffle([...counts]); // bead bars
     this._right = shuffle([...counts]); // numbers, shuffled independently
     this._matched = new Set();
     this._selected = { left: null, right: null }; // currently selected value per side
     this._wrong = null; // number that is flashing "wrong"
     this._timer = null;
+  }
+
+  /** Reads 'left' / 'right'; an unknown value falls back to the default. */
+  _kindAttr(name, fallback) {
+    const value = this.getAttribute(name);
+    return KINDS.includes(value) ? value : fallback;
   }
 
   disconnectedCallback() {
@@ -94,29 +127,52 @@ class BeadMatch extends ActivityElement {
               ${matched ? 'disabled' : ''}>${content}</button>`;
   }
 
+  /** Words for a value, e.g. "4 desetice i 8 jedinica". */
+  _words(value) {
+    const { tens, units } = placeValue(value);
+    return t().pvWords(tens, units, this._unitsFirst.has(value));
+  }
+
+  /** Accessible name of an item. */
+  _label(kind, value) {
+    if (kind === 'beads') return t().beadLabel(value);
+    if (['words', 'graphic', 'stamps'].includes(kind)) return this._words(value);
+    return String(value);
+  }
+
+  /** Visible content of an item. */
+  _content(kind, value) {
+    if (kind === 'beads') return `<bead-bar count="${value}"></bead-bar>`;
+    if (kind === 'card') return numberCardHTML(value);
+    if (kind === 'graphic') return tensUnitsHTML(value);
+    if (kind === 'stamps') return stampsHTML(value);
+    if (kind === 'words') return `<span class="words">${this._words(value)}</span>`;
+    return `<span class="big">${value}</span>`;
+  }
+
+  _cell(side, kind, value) {
+    return this._itemButton(side, value, this._label(kind, value), this._content(kind, value));
+  }
+
   _render() {
-    const str = t();
+    const { _leftKind: leftKind, _rightKind: rightKind } = this;
     const rows = this._left
-      .map((leftValue, i) => {
-        const rightValue = this._right[i];
-        return (
-          this._itemButton(
-            'left',
-            leftValue,
-            str.beadLabel(leftValue),
-            `<bead-bar count="${leftValue}"></bead-bar>`,
-          ) + this._itemButton('right', rightValue, String(rightValue), rightValue)
-        );
-      })
+      .map(
+        (leftValue, i) =>
+          this._cell('left', leftKind, leftValue) + this._cell('right', rightKind, this._right[i]),
+      )
       .join('');
+    // A plain number only needs a narrow column; pictures and words share the width.
+    const rightWidth = rightKind === 'number' ? '3.5rem' : '1fr';
 
     this.shadowRoot.innerHTML = `
       <style>
+        ${placeValueCSS}
         :host { display: block; }
 
         .pairs {
           display: grid;
-          grid-template-columns: 1fr 3.5rem;
+          grid-template-columns: 1fr ${rightWidth};
           gap: var(--space-3);
           padding: var(--space-3) var(--space-4);
           align-items: center;
@@ -164,10 +220,13 @@ class BeadMatch extends ActivityElement {
           --bead-size: clamp(0.75rem, 3.6vw, 2.25rem);
         }
 
-        /* Right: numbers */
-        .num {
-          width: 3.5rem;
-          padding: 0;
+        /* Pictures, cards and words */
+        .item, .num { --tu-size: clamp(5px, 1.6vw, 8px); --stamp-size: clamp(0.85rem, 2.6vw, 1.1rem); }
+        .words { padding: var(--space-2); font-size: var(--font-size-body); font-weight: 700; }
+
+        /* Plain numbers (either column) */
+        .num { min-width: 3.5rem; padding: var(--space-1) var(--space-2); }
+        .big {
           font-size: clamp(1.3rem, 4vw, 1.6rem);
           font-weight: 800;
           font-variant-numeric: tabular-nums;

@@ -39,9 +39,14 @@ docs/                         Statički sajt — jedino ovo ide na hosting (GitH
     base-elements.js          Bazne klase ScriptAwareElement i ActivityElement (zajednička logika)
     bead-bar.js               Prikazuje niz perli (1–19) u Montessori bojama
     bead-builder.js           Aktivnost: napravi broj dodavanjem perli (+ / −)
-    bead-count-input.js       Aktivnost: vidiš niz perli, upiši broj
-    bead-choice.js            Aktivnost: vidiš niz perli, izaberi broj od tri ponuđena
-    bead-match.js             Aktivnost: poveži nizove perli sa brojevima
+    bead-count-input.js       Aktivnost: vidiš niz perli (ili desetice i jedinice), upiši broj
+    bead-choice.js            Aktivnost: vidiš niz perli (ili markice), izaberi broj od tri ponuđena
+    bead-match.js             Aktivnost: poveži parove (perle, broj, karta, reči, crte i tačke, markice)
+    place-value-table.js      Aktivnost: tabela jedinice / desetice, stavi perle (ili markice) u prava polja
+    tens-units-add.js         Aktivnost: sabiranje i oduzimanje desetica i jedinica u kolonama (crte i tačke ili markice, zaokruživanje/precrtavanje, bojenje i upis cifara)
+    bead-exchange.js          Aktivnost: zamena 10 jedinica deseticom (prevuci desetice i jedinice ispod broja)
+    add-grid.js               Aktivnost: tabela sabiranja 9 × 9, jedan red po zadatku
+    stamp-color.js            Aktivnost: oboj markice „10" i „1" da pokažu broj
     bead-add-input.js         Aktivnost: a + b, upiši zbir
     bead-add-build.js         Aktivnost: a + b, prevuci/tapni traku sa zbirom
     bead-add-equation.js      Aktivnost: upiši a, b i zbir ispod traka
@@ -55,9 +60,11 @@ docs/                         Statički sajt — jedino ovo ide na hosting (GitH
     script-toggle.js          Dugme Lat / Ћир: initScriptToggle(onChange) — koriste ga početna strana i sequencer
     home.js                   Početna strana: kartice lekcija iz lessons.js + prevod
     styleguide.js             Style guide: uzorci boja i primeri nizova perli
-    math.js                   Čiste matematičke funkcije (add, subtract, parseNumber, clamp, shuffle)
+    math.js                   Čiste matematičke funkcije (add, subtract, placeValue, parseNumber, clamp, shuffle)
     component-styles.js       Zajednički CSS za komponente (dugmad, input, poruke, boje perli)
     strip-palette.js          Paleta traka 1…max + polje za rezultat (bead-add-build, bead-sub-cross)
+    place-value.js            Crteži desetica i jedinica: crte i tačke, brojna karta, zlatne perle, markice (bead-match, bead-choice, stamp-color, bead-count-input, place-value-table, tens-units-add, bead-exchange)
+    drag-tap.js               Prevlačenje sa tapom i tastaturom (bead-add-build, bead-exchange)
   styles/
     tokens.css                Svi CSS tokeni: boje, razmaci, radijusi, animacija, akcentne teme lekcija
     base.css                  Reset, @font-face (Nunito), zaglavlje, početna strana, .task-card

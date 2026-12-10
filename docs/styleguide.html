@@ -17,6 +17,11 @@
     <script type="module" src="components/strip-board-build.js"></script>
     <script type="module" src="components/strip-board-table.js"></script>
     <script type="module" src="components/bead-sub-cross.js"></script>
+    <script type="module" src="components/place-value-table.js"></script>
+    <script type="module" src="components/tens-units-add.js"></script>
+    <script type="module" src="components/bead-exchange.js"></script>
+    <script type="module" src="components/add-grid.js"></script>
+    <script type="module" src="components/stamp-color.js"></script>
     <style>
       .sg-section {
         margin-block: var(--space-8);
@@ -135,9 +140,19 @@
         <section class="sg-section">
           <h2>Boje table sa trakama</h2>
           <p class="sg-note">
-            Plava = prvi sabirak, crvena = drugi sabirak. Takođe samo za matematiku.
+            Plava = prvi sabirak (kod oduzimanja: umanjilac, na kraju table), crvena = drugi
+            sabirak. Takođe samo za matematiku.
           </p>
           <div class="sg-row" id="strip-chips"></div>
+        </section>
+
+        <section class="sg-section">
+          <h2>Boje desetica i jedinica</h2>
+          <p class="sg-note">
+            Desetica = plava crta / plava cifra, jedinica = zelena tačka / zelena cifra (radni list
+            „Brojevi do 99"). Samo za matematiku.
+          </p>
+          <div class="sg-row" id="pv-chips"></div>
         </section>
 
         <section class="sg-section">
@@ -255,6 +270,121 @@
           <h2>Komponenta: &lt;bead-add-equation op="minus"&gt;</h2>
           <code>a="7" b="6" op="minus"</code>
           <bead-add-equation class="task-card" a="7" b="6" op="minus"></bead-add-equation>
+        </section>
+
+        <section class="sg-section sg-demo">
+          <h2>Komponenta: &lt;place-value-table&gt;</h2>
+          <code>(bez atributa)</code>
+          <place-value-table class="task-card"></place-value-table>
+        </section>
+
+        <section class="sg-section sg-demo">
+          <h2>Komponenta: &lt;bead-match&gt; sa deseticama i jedinicama</h2>
+          <code>pairs="[48,5,19,30]" left="words" right="card" units-first="19"</code>
+          <bead-match
+            class="task-card"
+            pairs="[48,5,19,30]"
+            left="words"
+            right="card"
+            units-first="19"
+          ></bead-match>
+          <code>pairs="[84,25,58,16]" left="card" right="graphic"</code>
+          <bead-match
+            class="task-card"
+            pairs="[84,25,58,16]"
+            left="card"
+            right="graphic"
+          ></bead-match>
+        </section>
+
+        <section class="sg-section sg-demo">
+          <h2>Komponenta: &lt;bead-count-input graphic&gt;</h2>
+          <code>count="67" graphic</code>
+          <bead-count-input class="task-card" count="67" graphic></bead-count-input>
+        </section>
+
+        <section class="sg-section sg-demo">
+          <h2>Komponenta: tabla sa trakama za oduzimanje (op="minus")</h2>
+          <code>&lt;strip-board op="minus" total="17" blue="4" highlight&gt;</code>
+          <strip-board class="task-card" op="minus" total="17" blue="4" highlight></strip-board>
+          <code>&lt;strip-board-build a="15" b="9" op="minus"&gt;</code>
+          <strip-board-build class="task-card" a="15" b="9" op="minus"></strip-board-build>
+          <code>&lt;strip-board-table op="minus" firsts="9,6,16" order="4,6,8"&gt;</code>
+          <strip-board-table
+            class="task-card"
+            op="minus"
+            firsts="9,6,16"
+            order="4,6,8"
+          ></strip-board-table>
+        </section>
+
+        <section class="sg-section sg-demo">
+          <h2>Komponenta: &lt;add-grid&gt;</h2>
+          <code>row="7" given="1,1,1,3,1,7,7,5"</code>
+          <add-grid class="task-card" row="7" given="1,1,1,3,1,7,7,5"></add-grid>
+        </section>
+
+        <section class="sg-section sg-demo">
+          <h2>Komponenta: &lt;bead-exchange&gt;</h2>
+          <code>tens="0" units="14"</code>
+          <bead-exchange class="task-card" tens="0" units="14"></bead-exchange>
+          <code>tens="4" units="13" write</code>
+          <bead-exchange class="task-card" tens="4" units="13" write></bead-exchange>
+        </section>
+
+        <section class="sg-section sg-demo">
+          <h2>Komponenta: &lt;tens-units-add&gt;</h2>
+          <code>a="34" b="23" (mode="count")</code>
+          <tens-units-add class="task-card" a="34" b="23"></tens-units-add>
+          <code>a="61" b="35" mode="draw-sum"</code>
+          <tens-units-add class="task-card" a="61" b="35" mode="draw-sum"></tens-units-add>
+          <code>a="39" b="43" mode="write" (sa ostatkom)</code>
+          <tens-units-add class="task-card" a="39" b="43" mode="write"></tens-units-add>
+          <code>a="35" b="21" mode="draw-addends"</code>
+          <tens-units-add class="task-card" a="35" b="21" mode="draw-addends"></tens-units-add>
+          <code>a="21" b="25" mode="draw-all" material="stamps"</code>
+          <tens-units-add
+            class="task-card"
+            a="21"
+            b="25"
+            mode="draw-all"
+            material="stamps"
+          ></tens-units-add>
+          <code>a="27" b="2" mode="paint"</code>
+          <tens-units-add class="task-card" a="27" b="2" mode="paint"></tens-units-add>
+          <code>a="25" b="12" op="minus" mode="circle"</code>
+          <tens-units-add class="task-card" a="25" b="12" op="minus" mode="circle"></tens-units-add>
+          <code>a="23" b="12" op="minus" mode="draw-cross"</code>
+          <tens-units-add
+            class="task-card"
+            a="23"
+            b="12"
+            op="minus"
+            mode="draw-cross"
+          ></tens-units-add>
+          <code>a="47" b="2" mode="columns"</code>
+          <tens-units-add class="task-card" a="47" b="2" mode="columns"></tens-units-add>
+        </section>
+
+        <section class="sg-section sg-demo">
+          <h2>Markice (lekcija 12)</h2>
+          <code>&lt;place-value-table stamps&gt;</code>
+          <place-value-table class="task-card" stamps></place-value-table>
+          <code>&lt;bead-match pairs="[37,79,42,96]" left="stamps" right="card"&gt;</code>
+          <bead-match
+            class="task-card"
+            pairs="[37,79,42,96]"
+            left="stamps"
+            right="card"
+          ></bead-match>
+          <code>&lt;bead-choice count="76" options="67,76,15" stamps&gt;</code>
+          <bead-choice class="task-card" count="76" options="67,76,15" stamps></bead-choice>
+        </section>
+
+        <section class="sg-section sg-demo">
+          <h2>Komponenta: &lt;stamp-color&gt;</h2>
+          <code>n="53"</code>
+          <stamp-color class="task-card" n="53"></stamp-color>
         </section>
 
         <section class="sg-section sg-demo">
